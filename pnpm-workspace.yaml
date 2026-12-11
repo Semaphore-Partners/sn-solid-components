@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+  # Neither needs its install script here: the docs build uses sass and the
+  # seismic packages without them.
+  "@parcel/watcher": false
+  sn-http-request: false

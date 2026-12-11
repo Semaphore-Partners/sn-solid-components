@@ -1,0 +1,216 @@
+/*
+ * The written half of the docs site: how to install the library, host it on a
+ * ServiceNow UI page, and the handful of patterns that differ from what a
+ * React or plain-Solid developer would guess. Text marks code with backticks.
+ */
+
+export type Block = { p: string } | { code: string } | { list: string[] };
+
+export interface GuideSection {
+  id: string;
+  title: string;
+  blocks: Block[];
+}
+
+export const guide: GuideSection[] = [
+  {
+    id: 'install',
+    title: 'Install',
+    blocks: [
+      {
+        p: 'The library has no runtime dependencies of its own. It needs Solid 2 and its web renderer, which your app installs.',
+      },
+      {
+        code: `pnpm add @semaphore-partners/sn-solid-components solid-js @solidjs/web`,
+      },
+      {
+        p: 'This is the Solid 2 line. For an app still on Solid 1.9, install `@semaphore-partners/sn-solid-components@solid-1`.',
+      },
+      {
+        p: 'You do not install the ServiceNow components. The library refers to `now-button`, `now-input` and the rest by tag name, and the instance supplies them when the page loads.',
+      },
+    ],
+  },
+  {
+    id: 'setup',
+    title: 'Set up a UI page',
+    blocks: [
+      {
+        p: 'The wrappers run on a ServiceNow SDK UI page (SDK 4 or newer). A page is an HTML entry, a Solid entry module, a build step that compiles JSX, and a Fluent record that publishes it.',
+      },
+      { p: 'The HTML entry loads ServiceNow\'s globals, then your module:' },
+      {
+        code: `<html>
+  <head>
+    <title>Incident workbench</title>
+    <sdk:now-ux-globals></sdk:now-ux-globals>
+    <script src="./main.tsx" type="module"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>`,
+      },
+      { p: 'The entry module mounts the app. In Solid 2, `render` comes from `@solidjs/web`:' },
+      {
+        code: `import { render } from '@solidjs/web';
+import App from './app';
+
+render(() => <App />, document.getElementById('root')!);`,
+      },
+      {
+        p: 'The SDK builds client code with Rollup in `now.prebuild.mjs`. Compile JSX there with Solid\'s Babel plugin, ahead of ServiceNow\'s own plugins:',
+      },
+      {
+        code: `import babel from '@rollup/plugin-babel';
+
+// inside the rollup({ plugins: [...] }) call
+babel({
+  extensions: ['.js', '.jsx', '.ts', '.tsx'],
+  babelHelpers: 'bundled',
+  plugins: ['@solidjs/babel-plugin'],
+  presets: ['@babel/preset-typescript'],
+}),
+servicenowFrontEndPlugins({ scope: config.scope, rootDir: clientDir, registerExplicitId }),`,
+      },
+      { p: 'Point TypeScript at Solid\'s JSX types in the client `tsconfig.json`:' },
+      {
+        code: `{
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "moduleResolution": "bundler"
+  }
+}`,
+      },
+      { p: 'Then publish the page with a Fluent record:' },
+      {
+        code: `import '@servicenow/sdk/global';
+import { UiPage } from '@servicenow/sdk/core';
+import page from '../../client/index.html';
+
+UiPage({
+  $id: Now.ID['incident-workbench'],
+  endpoint: 'x_acme_app_workbench.do',
+  html: page,
+  direct: true,
+});`,
+      },
+    ],
+  },
+  {
+    id: 'handlers',
+    title: 'Handlers and events',
+    blocks: [
+      {
+        p: 'ServiceNow\'s components announce changes with custom events named like `NOW_BUTTON#CLICKED`. Each wrapper gives those a prop name (`onClicked`, `onValueSet`) and calls your handler with the payload first and the raw event second.',
+      },
+      {
+        code: `<Input
+  label="Short description"
+  onValueSet={({ value }) => setTitle(value)}
+/>
+
+<Button
+  label="Save"
+  variant="primary"
+  onClicked={(payload, event) => {
+    event.stopPropagation(); // the CustomEvent is still there when you need it
+    save();
+  }}
+/>`,
+      },
+      {
+        p: 'This is the one place the API differs from ServiceNow\'s React library, where handlers receive the event and read `event.detail.payload`.',
+      },
+      {
+        p: 'A handler can change at any time without the listener being re-attached: the wrapper looks up the current handler when the event arrives.',
+      },
+    ],
+  },
+  {
+    id: 'values',
+    title: 'Who owns a field\'s value',
+    blocks: [
+      {
+        p: 'A field shows what you pass in `value`. When the user types, the component tells you with `onValueSet` and waits for you to pass the new value back. Keep it in a signal:',
+      },
+      {
+        code: `const [title, setTitle] = createSignal('');
+
+<Input label="Short description" value={title()}
+  onValueSet={({ value }) => setTitle(value)} />`,
+      },
+      {
+        p: 'If you only need the value when the form is submitted, add `manageValue` and the component keeps its own state. Other props follow the same naming: `manageSelectedItem`, `manageChecked`, `manageOpened`.',
+      },
+      {
+        code: `<Input label="Short description" value="Printer offline" manageValue />`,
+      },
+    ],
+  },
+  {
+    id: 'records',
+    title: 'Records and forms',
+    blocks: [
+      {
+        p: '`RecordProvider` loads one record and shares it with everything inside. The form components read from it, so a working form is the provider plus the pieces you want:',
+      },
+      {
+        code: `<RecordProvider table="incident" sysId={sysId()}>
+  <FormActionBar />
+  <FormColumnLayout />
+  <ActivityStream />
+  <Attachments />
+</RecordProvider>`,
+      },
+      {
+        p: 'Your own components read the same record with `useRecord()`. Read its properties inside JSX or an effect, where Solid can track them, and only what you read will update:',
+      },
+      {
+        code: `function SaveHint() {
+  const record = useRecord();
+  return (
+    <Show when={record.form.state.isDirty}>
+      <Alert status="info" content="This record has unsaved changes." />
+    </Show>
+  );
+}`,
+      },
+      {
+        p: 'Records need an instance, so these components cannot run on this site. Their entries below show usage only.',
+      },
+    ],
+  },
+  {
+    id: 'solid-rules',
+    title: 'Solid habits that matter here',
+    blocks: [
+      {
+        list: [
+          'Do not destructure `props`. Read `props.label` where it is used, or the value stops updating.',
+          'A component function runs once. Put changing values in signals and read them in JSX.',
+          'Pass objects and arrays (`items`, `configAria`) as stable references. A new array on every read makes the component re-render its list.',
+          'In tests, call `flush()` from `solid-js` after a write or a dispatched event, before asserting. Solid 2 batches writes.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'from-react',
+    title: 'Coming from the React library',
+    blocks: [
+      {
+        p: 'Component, prop and handler names match `@servicenow/react-components`, so most of a migration is changing the import and deleting React plumbing.',
+      },
+      {
+        list: [
+          '`useState` becomes `createSignal`; read the value by calling it.',
+          '`useCallback` and `useMemo` go away. Handlers are plain functions.',
+          '`useEffect` becomes `createEffect`, in Solid 2\'s two-part form: what to watch, then what to do.',
+          'Handlers take the payload first, not the event.',
+        ],
+      },
+    ],
+  },
+];

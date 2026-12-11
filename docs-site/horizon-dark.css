@@ -1,0 +1,179 @@
+/*
+ * A dark theme for the Horizon components in the gallery.
+ *
+ * The published seismic 19.8 packages ship one light theme and nothing else.
+ * Their components read every colour from the --now-color custom properties,
+ * as "r, g, b" triplets, so redefining the base ramps here re-colours them
+ * without touching the components. The values are this gallery's own
+ * derivation from the light ramps, not a ServiceNow theme: an instance's real
+ * dark theme will differ.
+ */
+:root[data-theme='dark'] {
+  /* Neutral ramp, turned over: 0 is the darkest surface and 21 is white. */
+  --now-color--neutral-0: 22, 27, 28;
+  --now-color--neutral-1: 30, 36, 37;
+  --now-color--neutral-2: 37, 45, 46;
+  --now-color--neutral-3: 51, 62, 63;
+  --now-color--neutral-4: 58, 71, 72;
+  --now-color--neutral-5: 73, 88, 90;
+  --now-color--neutral-6: 80, 97, 99;
+  --now-color--neutral-7: 99, 114, 116;
+  --now-color--neutral-8: 117, 130, 132;
+  --now-color--neutral-9: 135, 147, 148;
+  --now-color--neutral-10: 154, 164, 165;
+  --now-color--neutral-11: 172, 180, 181;
+  --now-color--neutral-12: 191, 197, 198;
+  --now-color--neutral-13: 200, 205, 206;
+  --now-color--neutral-14: 209, 214, 214;
+  --now-color--neutral-15: 218, 222, 224;
+  --now-color--neutral-16: 228, 230, 231;
+  --now-color--neutral-17: 237, 238, 238;
+  --now-color--neutral-18: 246, 247, 247;
+  --now-color--neutral-19: 250, 250, 250;
+  --now-color--neutral-20: 253, 253, 253;
+  --now-color--neutral-21: 255, 255, 255;
+
+  /* Brand ramps: the 0 step becomes a dark tint and the rest lighten as they step up. */
+  --now-color--primary-0: 20, 58, 48;
+  --now-color--primary-1: 63, 174, 147;
+  --now-color--primary-2: 88, 189, 164;
+  --now-color--primary-3: 127, 207, 186;
+  --now-color--secondary-0: 15, 54, 64;
+  --now-color--secondary-1: 58, 165, 184;
+  --now-color--secondary-2: 92, 184, 201;
+  --now-color--secondary-3: 134, 205, 217;
+  --now-color_selection--primary-0: 20, 58, 48;
+  --now-color_selection--primary-1: 30, 106, 88;
+  --now-color_selection--primary-2: 63, 174, 147;
+  --now-color_selection--primary-3: 88, 189, 164;
+  --now-color_selection--primary-4: 127, 207, 186;
+  --now-color_selection--secondary-0: 27, 34, 35;
+  --now-color_selection--secondary-1: 33, 42, 43;
+  --now-color_selection--secondary-2: 40, 50, 51;
+  --now-color_selection--secondary-3: 47, 59, 60;
+  --now-color_selection--secondary-4: 55, 68, 69;
+  --now-color--interactive-0: 15, 54, 64;
+  --now-color--interactive-1: 29, 106, 122;
+  --now-color--interactive-2: 58, 165, 184;
+  --now-color--interactive-3: 92, 184, 201;
+  --now-color--interactive-4: 134, 205, 217;
+  --now-color--link-1: 43, 142, 162;
+  --now-color--link-2: 79, 179, 198;
+  --now-color--link-3: 108, 194, 210;
+  --now-color--link-4: 143, 210, 222;
+  --now-color--focus-1: 43, 142, 162;
+  --now-color--focus-2: 79, 179, 198;
+  --now-color--focus-3: 108, 194, 210;
+
+  /* Alert ramps: 0 and 1 take the light theme's deepest steps as backgrounds, and 2 upward take its palest, so the solid step stays readable under dark text. */
+  --now-color_alert--critical-0: 80, 24, 22;
+  --now-color_alert--critical-1: 120, 36, 32;
+  --now-color_alert--critical-2: 221, 133, 129;
+  --now-color_alert--critical-3: 241, 206, 205;
+  --now-color_alert--critical-4: 241, 206, 205;
+  --now-color_alert--critical-5: 241, 206, 205;
+  --now-color_alert--high-0: 88, 58, 14;
+  --now-color_alert--high-1: 133, 87, 20;
+  --now-color_alert--high-2: 234, 186, 117;
+  --now-color_alert--high-3: 247, 228, 200;
+  --now-color_alert--high-4: 247, 228, 200;
+  --now-color_alert--high-5: 247, 228, 200;
+  --now-color_alert--warning-0: 99, 92, 11;
+  --now-color_alert--warning-1: 149, 139, 17;
+  --now-color_alert--warning-2: 227, 218, 96;
+  --now-color_alert--warning-3: 244, 240, 191;
+  --now-color_alert--warning-4: 244, 240, 191;
+  --now-color_alert--warning-5: 244, 240, 191;
+  --now-color_alert--moderate-0: 34, 34, 83;
+  --now-color_alert--moderate-1: 50, 52, 124;
+  --now-color_alert--moderate-2: 148, 149, 225;
+  --now-color_alert--moderate-3: 212, 213, 243;
+  --now-color_alert--moderate-4: 212, 213, 243;
+  --now-color_alert--moderate-5: 212, 213, 243;
+  --now-color_alert--info-0: 6, 48, 78;
+  --now-color_alert--info-1: 8, 72, 118;
+  --now-color_alert--info-2: 104, 171, 218;
+  --now-color_alert--info-3: 195, 221, 240;
+  --now-color_alert--info-4: 195, 221, 240;
+  --now-color_alert--info-5: 195, 221, 240;
+  --now-color_alert--positive-0: 15, 52, 17;
+  --now-color_alert--positive-1: 22, 79, 26;
+  --now-color_alert--positive-2: 119, 178, 123;
+  --now-color_alert--positive-3: 201, 224, 202;
+  --now-color_alert--positive-4: 201, 224, 202;
+  --now-color_alert--positive-5: 201, 224, 202;
+  --now-color_alert--low-0: 41, 41, 41;
+  --now-color_alert--low-1: 61, 61, 61;
+  --now-color_alert--low-2: 159, 159, 159;
+  --now-color_alert--low-3: 217, 217, 217;
+  --now-color_alert--low-4: 217, 217, 217;
+  --now-color_alert--low-5: 217, 217, 217;
+
+  /* Grouped ramps: 0 and 1 take the light theme's deepest steps as backgrounds, and 2 upward take its palest, so the solid step stays readable under dark text. */
+  --now-color_grouped--blue-0: 66, 97, 112;
+  --now-color_grouped--blue-1: 84, 123, 143;
+  --now-color_grouped--blue-2: 167, 204, 222;
+  --now-color_grouped--blue-3: 215, 231, 240;
+  --now-color_grouped--blue-4: 215, 231, 240;
+  --now-color_grouped--blue-5: 215, 231, 240;
+  --now-color_grouped--brown-0: 86, 76, 66;
+  --now-color_grouped--brown-1: 109, 97, 83;
+  --now-color_grouped--brown-2: 191, 179, 167;
+  --now-color_grouped--brown-3: 225, 220, 214;
+  --now-color_grouped--brown-4: 225, 220, 214;
+  --now-color_grouped--brown-5: 225, 220, 214;
+  --now-color_grouped--gray-0: 77, 80, 83;
+  --now-color_grouped--gray-1: 97, 102, 105;
+  --now-color_grouped--gray-2: 180, 184, 187;
+  --now-color_grouped--gray-3: 220, 222, 224;
+  --now-color_grouped--gray-4: 220, 222, 224;
+  --now-color_grouped--gray-5: 220, 222, 224;
+  --now-color_grouped--green-0: 81, 94, 69;
+  --now-color_grouped--green-1: 103, 119, 88;
+  --now-color_grouped--green-2: 185, 200, 171;
+  --now-color_grouped--green-3: 223, 230, 216;
+  --now-color_grouped--green-4: 223, 230, 216;
+  --now-color_grouped--green-5: 223, 230, 216;
+  --now-color_grouped--green-yellow-0: 85, 95, 52;
+  --now-color_grouped--green-yellow-1: 108, 121, 66;
+  --now-color_grouped--green-yellow-2: 189, 202, 150;
+  --now-color_grouped--green-yellow-3: 225, 230, 207;
+  --now-color_grouped--green-yellow-4: 225, 230, 207;
+  --now-color_grouped--green-yellow-5: 225, 230, 207;
+  --now-color_grouped--magenta-0: 112, 67, 106;
+  --now-color_grouped--magenta-1: 142, 85, 135;
+  --now-color_grouped--magenta-2: 221, 168, 215;
+  --now-color_grouped--magenta-3: 239, 215, 236;
+  --now-color_grouped--magenta-4: 239, 215, 236;
+  --now-color_grouped--magenta-5: 239, 215, 236;
+  --now-color_grouped--orange-0: 118, 71, 58;
+  --now-color_grouped--orange-1: 151, 90, 74;
+  --now-color_grouped--orange-2: 229, 173, 158;
+  --now-color_grouped--orange-3: 243, 217, 210;
+  --now-color_grouped--orange-4: 243, 217, 210;
+  --now-color_grouped--orange-5: 243, 217, 210;
+  --now-color_grouped--pink-0: 112, 67, 79;
+  --now-color_grouped--pink-1: 142, 85, 100;
+  --now-color_grouped--pink-2: 221, 168, 182;
+  --now-color_grouped--pink-3: 239, 215, 221;
+  --now-color_grouped--pink-4: 239, 215, 221;
+  --now-color_grouped--pink-5: 239, 215, 221;
+  --now-color_grouped--purple-0: 100, 85, 115;
+  --now-color_grouped--purple-1: 127, 109, 146;
+  --now-color_grouped--purple-2: 207, 190, 225;
+  --now-color_grouped--purple-3: 233, 225, 241;
+  --now-color_grouped--purple-4: 233, 225, 241;
+  --now-color_grouped--purple-5: 233, 225, 241;
+  --now-color_grouped--teal-0: 57, 96, 90;
+  --now-color_grouped--teal-1: 73, 122, 114;
+  --now-color_grouped--teal-2: 157, 202, 195;
+  --now-color_grouped--teal-3: 210, 231, 227;
+  --now-color_grouped--teal-4: 210, 231, 227;
+  --now-color_grouped--teal-5: 210, 231, 227;
+  --now-color_grouped--yellow-0: 132, 114, 56;
+  --now-color_grouped--yellow-1: 168, 145, 71;
+  --now-color_grouped--yellow-2: 245, 224, 155;
+  --now-color_grouped--yellow-3: 251, 241, 209;
+  --now-color_grouped--yellow-4: 251, 241, 209;
+  --now-color_grouped--yellow-5: 251, 241, 209;
+}

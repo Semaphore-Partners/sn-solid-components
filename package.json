@@ -1,0 +1,131 @@
+{
+  "name": "@semaphore-partners/sn-solid-components",
+  "version": "0.2.0",
+  "description": "SolidJS wrappers for ServiceNow Horizon Design System components",
+  "type": "module",
+  "author": "Semaphore Partners",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Semaphore-Partners/sn-solid-components.git"
+  },
+  "keywords": [
+    "solidjs",
+    "solid",
+    "servicenow",
+    "horizon-design-system",
+    "web-components"
+  ],
+  "files": [
+    "dist",
+    "NOTICE.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "solid": "./dist/index.jsx",
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "peerDependencies": {
+    "@solidjs/web": ">=2.0.0",
+    "solid-js": ">=2.0.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.17",
+    "@babel/plugin-transform-react-jsx": "^7.29.17",
+    "@babel/preset-typescript": "^7.29.17",
+    "@servicenow/behavior-dragdrop": "19.8.2-ecd",
+    "@servicenow/behavior-fit": "19.8.2-ecd",
+    "@servicenow/behavior-focus": "19.8.2-ecd",
+    "@servicenow/behavior-overlay": "19.8.2-ecd",
+    "@servicenow/behavior-resize": "19.8.2-ecd",
+    "@servicenow/behavior-rtl": "19.8.2-ecd",
+    "@servicenow/behavior-theme": "19.8.2-ecd",
+    "@servicenow/library-enhanced-element": "19.8.2-ecd",
+    "@servicenow/library-enhanced-utils": "19.8.2-ecd",
+    "@servicenow/library-schemas": "19.8.2-ecd",
+    "@servicenow/library-translate": "^19.1.0",
+    "@servicenow/now-accordion": "19.8.2-ecd",
+    "@servicenow/now-alert": "19.8.2-ecd",
+    "@servicenow/now-avatar": "19.8.2-ecd",
+    "@servicenow/now-badge": "19.8.2-ecd",
+    "@servicenow/now-breadcrumbs": "19.8.2-ecd",
+    "@servicenow/now-button": "19.8.2-ecd",
+    "@servicenow/now-card": "19.8.2-ecd",
+    "@servicenow/now-checkbox": "19.8.2-ecd",
+    "@servicenow/now-collapse": "19.8.2-ecd",
+    "@servicenow/now-content-tree": "19.8.2-ecd",
+    "@servicenow/now-dropdown": "19.8.2-ecd",
+    "@servicenow/now-heading": "19.8.2-ecd",
+    "@servicenow/now-highlighted-value": "19.8.2-ecd",
+    "@servicenow/now-icon": "19.8.2-ecd",
+    "@servicenow/now-illustration": "19.8.2-ecd",
+    "@servicenow/now-image": "19.8.2-ecd",
+    "@servicenow/now-input": "19.8.2-ecd",
+    "@servicenow/now-label-value": "19.8.2-ecd",
+    "@servicenow/now-loader": "19.8.2-ecd",
+    "@servicenow/now-modal": "19.8.2-ecd",
+    "@servicenow/now-progress-bar": "19.8.2-ecd",
+    "@servicenow/now-radio-buttons": "19.8.2-ecd",
+    "@servicenow/now-rich-text": "19.8.2-ecd",
+    "@servicenow/now-select": "19.8.2-ecd",
+    "@servicenow/now-split-button": "19.8.2-ecd",
+    "@servicenow/now-tabs": "19.8.2-ecd",
+    "@servicenow/now-template-message": "19.8.2-ecd",
+    "@servicenow/now-text-link": "19.8.2-ecd",
+    "@servicenow/now-textarea": "19.8.2-ecd",
+    "@servicenow/now-toggle": "19.8.2-ecd",
+    "@servicenow/now-tooltip": "19.8.2-ecd",
+    "@servicenow/now-typeahead": "19.8.2-ecd",
+    "@servicenow/sass-generic": "19.8.2-ecd",
+    "@servicenow/sass-global": "19.8.2-ecd",
+    "@servicenow/sass-kit": "19.8.2-ecd",
+    "@servicenow/sass-lib": "19.8.2-ecd",
+    "@servicenow/sass-theme": "19.8.2-ecd",
+    "@servicenow/sass-utility": "19.8.2-ecd",
+    "@servicenow/ui-core": "^19.4.2",
+    "@servicenow/ui-effect-helpers": "^24.1.1",
+    "@servicenow/ui-effect-update-state": "^19.4.2",
+    "@servicenow/ui-internal": "^19.4.2",
+    "@servicenow/ui-metrics": "^19.4.2",
+    "@servicenow/ui-renderer-default": "^19.4.2",
+    "@servicenow/ui-renderer-snabbdom": "^19.4.2",
+    "@servicenow/ui-types": "^19.4.2",
+    "@solidjs/babel-plugin": "2.0.4",
+    "@solidjs/testing-library": "1.0.0-rc.2",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@solidjs/web": "2.0.5",
+    "@types/babel__core": "^7.20.5",
+    "ajv": "^6.15.0",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.1.0",
+    "lodash": "4.18.1",
+    "sass": "^1.109.0",
+    "solid-js": "2.0.5",
+    "string-template": "1.0.0",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsup",
+    "prepare": "npm run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "docs": "vite --config docs-site/vite.config.ts",
+    "docs:build": "vite build --config docs-site/vite.config.ts"
+  }
+}

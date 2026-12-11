@@ -1,0 +1,279 @@
+import { createMemo, createSignal, For, onSettled, Show, type Component } from 'solid-js';
+import { categories, type Demo } from './demos';
+import { guide, type Block, type GuideSection } from './guide';
+import { Highlighted } from './highlight';
+import { applyTheme, chooseTheme, preference, type ThemePreference } from './theme';
+
+const MAX_LOG = 5;
+
+const THEMES: { value: ThemePreference; label: string }[] = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
+
+/** Guide text and notes mark code with backticks; show those runs as code. */
+const Inline: Component<{ text: string }> = (props) => (
+  <For each={props.text.split('`').map((text, i) => ({ text, code: i % 2 === 1 }))}>
+    {(part) => (part.code ? <code>{part.text}</code> : part.text)}
+  </For>
+);
+
+const Note: Component<{ text: string }> = (props) => (
+  <p class="note">
+    <Inline text={props.text} />
+  </p>
+);
+
+const CodeBlock: Component<{ code: string }> = (props) => {
+  const [copied, setCopied] = createSignal(false);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(props.code);
+    } catch {
+      return; // Clipboard access denied: leave the label alone rather than claim a copy.
+    }
+    setCopied(true);
+    clearTimeout(timer);
+    timer = setTimeout(() => setCopied(false), 1600);
+  };
+  return (
+    <div class="code">
+      <button type="button" class="copy" onClick={copy} aria-live="polite">
+        {copied() ? 'Copied' : 'Copy'}
+      </button>
+      <pre tabindex="0">
+        <code>
+          <Highlighted code={props.code} />
+        </code>
+      </pre>
+    </div>
+  );
+};
+
+const DemoSection: Component<{ demo: Demo }> = (props) => {
+  const [events, setEvents] = createSignal<string[]>([]);
+  const log = (name: string, payload: unknown) => {
+    let detail: string;
+    try {
+      detail = JSON.stringify(payload);
+    } catch {
+      detail = String(payload);
+    }
+    if (detail && detail.length > 120) detail = detail.slice(0, 120) + '…';
+    setEvents((prev) => [`${name} → ${detail}`, ...prev].slice(0, MAX_LOG));
+  };
+
+  return (
+    <section class="demo" id={props.demo.id}>
+      <div class="demo-head">
+        <h3>
+          <a href={`#${props.demo.id}`}>{props.demo.title}</a>
+        </h3>
+        <code class="tag">{props.demo.tag}</code>
+      </div>
+      <Show when={props.demo.note}>
+        <Note text={props.demo.note!} />
+      </Show>
+      <div class="frame">
+        <Show when={props.demo.render}>
+          <div class="stage">{props.demo.render!(log)}</div>
+        </Show>
+        <CodeBlock code={props.demo.code} />
+        <Show when={props.demo.render && props.demo.hasEvents !== false}>
+          <div class="events">
+            <span class="events-label">Events</span>
+            <Show
+              when={events().length > 0}
+              fallback={<span class="events-empty">Use the component above to see what it sends.</span>}
+            >
+              <ol>
+                <For each={events()}>{(e) => <li>{e}</li>}</For>
+              </ol>
+            </Show>
+          </div>
+        </Show>
+      </div>
+    </section>
+  );
+};
+
+const GuideBlock: Component<{ block: Block }> = (props) => {
+  const b = props.block;
+  if ('code' in b) {
+    return (
+      <div class="frame">
+        <CodeBlock code={b.code} />
+      </div>
+    );
+  }
+  if ('list' in b) {
+    return (
+      <ul>
+        <For each={b.list}>
+          {(item) => (
+            <li>
+              <Inline text={item} />
+            </li>
+          )}
+        </For>
+      </ul>
+    );
+  }
+  return (
+    <p>
+      <Inline text={b.p} />
+    </p>
+  );
+};
+
+const GuideArticle: Component<{ section: GuideSection }> = (props) => (
+  <section class="demo guide" id={props.section.id}>
+    <div class="demo-head">
+      <h3>
+        <a href={`#${props.section.id}`}>{props.section.title}</a>
+      </h3>
+    </div>
+    <For each={props.section.blocks}>{(block) => <GuideBlock block={block} />}</For>
+  </section>
+);
+
+const ThemeSwitch: Component = () => (
+  <fieldset class="theme-switch">
+    <legend>Theme</legend>
+    <For each={THEMES}>
+      {(t) => (
+        <label>
+          <input
+            type="radio"
+            name="theme"
+            value={t.value}
+            checked={preference() === t.value}
+            onChange={() => chooseTheme(t.value)}
+          />
+          <span>{t.label}</span>
+        </label>
+      )}
+    </For>
+  </fieldset>
+);
+
+export const App: Component = () => {
+  applyTheme();
+
+  const [query, setQuery] = createSignal('');
+  const [current, setCurrent] = createSignal('');
+  const [navOpen, setNavOpen] = createSignal(false);
+
+  // The sidebar lists the guide first, then the components by category.
+  const nav = [
+    { title: 'Guide', items: guide.map((g) => ({ id: g.id, title: g.title, tag: '', live: true })) },
+    ...categories.map((cat) => ({
+      title: cat.title,
+      items: cat.demos.map((d: Demo) => ({ id: d.id, title: d.title, tag: d.tag, live: !!d.render })),
+    })),
+  ];
+  const visible = createMemo(() => {
+    const q = query().trim().toLowerCase();
+    return nav
+      .map((group) => ({
+        title: group.title,
+        items: group.items.filter(
+          (item) => !q || item.title.toLowerCase().includes(q) || item.tag.toLowerCase().includes(q),
+        ),
+      }))
+      .filter((group) => group.items.length > 0);
+  });
+
+  // Mark the section being read in the sidebar.
+  onSettled(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) setCurrent(entry.target.id);
+      },
+      { rootMargin: '-10% 0px -75% 0px' },
+    );
+    document.querySelectorAll('section.demo').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  });
+
+  return (
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <a href="#top" class="brand-name">sn-solid-components</a>
+          <p>Solid 2 wrappers for Horizon</p>
+        </div>
+        <ThemeSwitch />
+        <button
+          type="button"
+          class="nav-toggle"
+          aria-expanded={navOpen()}
+          aria-controls="gallery-nav"
+          onClick={() => setNavOpen((open) => !open)}
+        >
+          {navOpen() ? 'Hide contents' : 'Browse contents'}
+        </button>
+        <nav id="gallery-nav" class={{ open: navOpen() }} aria-label="Contents">
+          <input
+            type="search"
+            name="filter"
+            class="filter"
+            placeholder="Find a page or component"
+            aria-label="Find a page or component"
+            value={query()}
+            onInput={(e) => setQuery(e.currentTarget.value)}
+          />
+          <For each={visible()} fallback={<p class="nav-empty">Nothing matches “{query()}”.</p>}>
+            {(cat) => (
+              <>
+                <h2>{cat.title}</h2>
+                <ul>
+                  <For each={cat.items}>
+                    {(d) => (
+                      <li>
+                        <a
+                          href={`#${d.id}`}
+                          class={{ 'docs-only': !d.live }}
+                          aria-current={current() === d.id ? 'location' : undefined}
+                          onClick={() => setNavOpen(false)}
+                        >
+                          {d.title}
+                        </a>
+                      </li>
+                    )}
+                  </For>
+                </ul>
+              </>
+            )}
+          </For>
+        </nav>
+      </aside>
+      <main class="content" id="top">
+        <header class="intro">
+          <h1>sn-solid-components</h1>
+          <p>
+            Solid 2 wrappers for ServiceNow's Horizon web components and record APIs: typed props,
+            handlers that receive the payload, and a record layer built on stores.
+          </p>
+          <p>
+            Every component below is live, running against the real Horizon elements from
+            ServiceNow's published packages. No instance is involved. Entries shown in italics in the
+            list need an instance, so they have usage only.
+          </p>
+        </header>
+        <h2 class="category">Guide</h2>
+        <For each={guide}>{(section) => <GuideArticle section={section} />}</For>
+        <For each={categories}>
+          {(cat) => (
+            <>
+              <h2 class="category">{cat.title}</h2>
+              <For each={cat.demos}>{(d) => <DemoSection demo={d} />}</For>
+            </>
+          )}
+        </For>
+      </main>
+    </div>
+  );
+};
