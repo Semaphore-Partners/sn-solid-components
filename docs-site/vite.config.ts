@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import solid from '@solidjs/vite-plugin';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -88,6 +88,42 @@ function scanCjsDeps() {
 
 const SEISMIC_CJS_DEPS = scanCjsDeps();
 
+/**
+ * now-illustration fetches its artwork at runtime from
+ * `images/@servicenow/now-illustration/<name>.svg`, relative to the page,
+ * where an instance serves it. Serve the package's own files at that path in
+ * dev and copy them into the build.
+ */
+const ILLUSTRATION_ROUTE = 'images/@servicenow/now-illustration/';
+const ILLUSTRATION_DIR = path.join(repoRoot, 'node_modules', '@servicenow', 'now-illustration', 'src', 'assets');
+
+function illustrationAssets(): Plugin {
+  return {
+    name: 'docs-illustration-assets',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const at = req.url?.indexOf(ILLUSTRATION_ROUTE) ?? -1;
+        if (at === -1) return next();
+        const name = path.basename(req.url!.slice(at + ILLUSTRATION_ROUTE.length).split('?')[0]);
+        const file = path.join(ILLUSTRATION_DIR, name);
+        if (!name.endsWith('.svg') || !fs.existsSync(file)) return next();
+        res.setHeader('Content-Type', 'image/svg+xml');
+        res.end(fs.readFileSync(file));
+      });
+    },
+    generateBundle() {
+      for (const name of fs.readdirSync(ILLUSTRATION_DIR)) {
+        if (!name.endsWith('.svg')) continue;
+        this.emitFile({
+          type: 'asset',
+          fileName: ILLUSTRATION_ROUTE + name,
+          source: fs.readFileSync(path.join(ILLUSTRATION_DIR, name)),
+        });
+      }
+    },
+  };
+}
+
 export default defineConfig(({ command }) => ({
   root: docsDir,
   // GitHub Pages serves the site under /<repo>/; the workflow sets DOCS_BASE.
@@ -95,7 +131,7 @@ export default defineConfig(({ command }) => ({
   cacheDir: path.join(repoRoot, 'node_modules', '.vite-docs'),
   // Solid compiles the docs app and the library source it dogfoods; the
   // seismic packages' snabbdom JSX belongs to seismic().
-  plugins: [seismic(), solid({ exclude: /node_modules/ })],
+  plugins: [seismic(), solid({ exclude: /node_modules/ }), illustrationAssets()],
   define: {
     /*
      * The seismic packages assume a bundler that shims node globals. They read

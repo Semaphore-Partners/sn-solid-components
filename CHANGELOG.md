@@ -8,6 +8,8 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+- Docs site: the Illustration demo shows its artwork.
+
 ## 0.2.0 (December 2026)
 
 The first public version, and the first for Solid 2.
