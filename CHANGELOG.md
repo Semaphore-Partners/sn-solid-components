@@ -8,6 +8,8 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+- Docs site: a "Using Solid 1" page.
+
 - Fixed: `RecordProvider` read its props once, so changing `sysId`, `table`,
   `view` or the other record inputs after mount did nothing. They now reach
   the record. Handler props on `RecordProvider` (`onFetchSuccess`,

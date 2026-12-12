@@ -24,7 +24,7 @@ export const guide: GuideSection[] = [
         code: `pnpm add @semaphore-partners/sn-solid-components solid-js @solidjs/web`,
       },
       {
-        p: 'This is the Solid 2 line. For an app still on Solid 1.9, install `@semaphore-partners/sn-solid-components@solid-1`.',
+        p: 'This is the Solid 2 line. For an app still on Solid 1.9, see Using Solid 1 at the end of this guide.',
       },
       {
         p: 'You do not install the ServiceNow components. The library refers to `now-button`, `now-input` and the rest by tag name, and the instance supplies them when the page loads.',
@@ -210,6 +210,34 @@ UiPage({
           '`useEffect` becomes `createEffect`, in Solid 2\'s two-part form: what to watch, then what to do.',
           'Handlers take the payload first, not the event.',
         ],
+      },
+    ],
+  },
+  {
+    id: 'solid-1',
+    title: 'Using Solid 1',
+    blocks: [
+      {
+        p: 'Apps on Solid 1.9 use the 0.1 line of this library. It has the same components, props and handlers as everything on this site, and it gets fixes but not new features.',
+      },
+      { code: `pnpm add @semaphore-partners/sn-solid-components@solid-1 solid-js` },
+      { p: 'The setup differs from the Solid 2 steps above in four places:' },
+      {
+        list: [
+          'Solid 1 has no `@solidjs/web` package. Import `render` from `solid-js/web`.',
+          'In `now.prebuild.mjs`, compile JSX with the `babel-preset-solid` preset in place of the `@solidjs/babel-plugin` plugin: `presets: [\'babel-preset-solid\', \'@babel/preset-typescript\']`.',
+          'In the client `tsconfig.json`, set `jsxImportSource` to `solid-js`.',
+          '`createEffect` takes one function that both reads and acts.',
+        ],
+      },
+      {
+        code: `import { render } from 'solid-js/web';
+import App from './app';
+
+render(() => <App />, document.getElementById('root')!);`,
+      },
+      {
+        p: 'When you move the app to Solid 2, install the library without the `@solid-1` tag. Your use of these components does not change.',
       },
     ],
   },
