@@ -8,6 +8,17 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+- Fixed: `RecordProvider` read its props once, so changing `sysId`, `table`,
+  `view` or the other record inputs after mount did nothing. They now reach
+  the record. Handler props on `RecordProvider` (`onFetchSuccess`,
+  `onFetchStarted`, `onFormSubmitCompleted`, `onWrappedAction`,
+  `onOpenRecordRequested`) are read when the event arrives, so a handler set
+  or changed after mount is called.
+
+- The factory creates elements directly instead of through `<Dynamic>`, as the
+  Solid 1 line has since 0.1.1. A four-wrapper app drops from 64.8 kB to
+  53.5 kB minified (23.6 to 19.5 kB gzip).
+
 - Docs site: the Illustration demo shows its artwork.
 
 ## 0.2.0 (December 2026)

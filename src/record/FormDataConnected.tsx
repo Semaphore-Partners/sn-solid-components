@@ -1,4 +1,4 @@
-import { type ParentComponent, createEffect, onSettled, untrack } from 'solid-js';
+import { type ParentComponent, createEffect, onSettled } from 'solid-js';
 import { Dynamic } from '@solidjs/web';
 import { ServiceNowEvents } from '../events';
 import { useRecord } from './RecordContext';
@@ -188,12 +188,15 @@ export const FormDataConnected: ParentComponent<FormDataConnectedProps> = (props
     }
   }
 
-  function forwardEvent(eventName: string, propFn: NowEventHandler | undefined, contextEventName: string) {
+  // `handler` is an accessor: the prop is read when the event arrives, so a
+  // handler passed or swapped after mount is the one that gets called.
+  function forwardEvent(handler: () => NowEventHandler | undefined, contextEventName: string) {
     return (e: Event) => {
       e.stopPropagation();
-      if (propFn) {
+      const fn = handler();
+      if (fn) {
         const payload = (e as CustomEvent).detail?.payload ?? {};
-        propFn(payload, makeEvent(contextEventName, payload));
+        fn(payload, makeEvent(contextEventName, payload));
       }
     };
   }
@@ -211,10 +214,10 @@ export const FormDataConnected: ParentComponent<FormDataConnectedProps> = (props
     [ServiceNowEvents.FORM_CSDB.PREVIEW_RECORD, handlePreviewRecord],
     [ServiceNowEvents.FORM_CSDB.PREVIEW_RECORD_INTERNAL, handlePreviewRecord],
     [ServiceNowEvents.FORM_CSDB.ITEM_SELECTED, handlePreviewRecord],
-    [ServiceNowEvents.FORM_CSDB.WRAPPED_ACTION, forwardEvent(ServiceNowEvents.FORM_CSDB.WRAPPED_ACTION, props.onWrappedAction, ServiceNowEvents.FORM_CONTEXT.WRAPPED_ACTION)],
-    [ServiceNowEvents.FORM_CSDB.FETCH_STARTED, forwardEvent(ServiceNowEvents.FORM_CSDB.FETCH_STARTED, props.onFetchStarted, ServiceNowEvents.FORM_CONTEXT.FORM_FETCH_STARTED)],
-    [ServiceNowEvents.FORM_CSDB.FETCH_SUCCESS, forwardEvent(ServiceNowEvents.FORM_CSDB.FETCH_SUCCESS, props.onFetchSuccess, ServiceNowEvents.FORM_CONTEXT.FORM_FETCH_SUCCESS)],
-    [ServiceNowEvents.FORM_CSDB.FORM_SUBMIT_COMPLETED, forwardEvent(ServiceNowEvents.FORM_CSDB.FORM_SUBMIT_COMPLETED, props.onFormSubmitCompleted, ServiceNowEvents.FORM_CONTEXT.FORM_SUBMIT_COMPLETED)],
+    [ServiceNowEvents.FORM_CSDB.WRAPPED_ACTION, forwardEvent(() => props.onWrappedAction, ServiceNowEvents.FORM_CONTEXT.WRAPPED_ACTION)],
+    [ServiceNowEvents.FORM_CSDB.FETCH_STARTED, forwardEvent(() => props.onFetchStarted, ServiceNowEvents.FORM_CONTEXT.FORM_FETCH_STARTED)],
+    [ServiceNowEvents.FORM_CSDB.FETCH_SUCCESS, forwardEvent(() => props.onFetchSuccess, ServiceNowEvents.FORM_CONTEXT.FORM_FETCH_SUCCESS)],
+    [ServiceNowEvents.FORM_CSDB.FORM_SUBMIT_COMPLETED, forwardEvent(() => props.onFormSubmitCompleted, ServiceNowEvents.FORM_CONTEXT.FORM_SUBMIT_COMPLETED)],
   ];
 
   // Input bindings — the properties the CSDB element consumes, derived from
@@ -260,7 +263,9 @@ export const FormDataConnected: ParentComponent<FormDataConnectedProps> = (props
 
   const setRef = (nextEl: HTMLElement) => {
     el = nextEl as HTMLElement & Record<string, any>;
-    assignProps(el, untrack(readInputProps));
+    // The ref's apply phase is unowned and untracked; the effect above owns
+    // the subscription.
+    assignProps(el, readInputProps());
   };
 
   return (

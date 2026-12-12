@@ -154,7 +154,7 @@ UiPage({
     title: 'Records and forms',
     blocks: [
       {
-        p: '`RecordProvider` loads one record and shares it with everything inside. The form components read from it, so a working form is the provider plus the pieces you want:',
+        p: '`RecordProvider` loads one record and shares it with everything inside, so a working form is the provider plus the pieces you want. Change `sysId` and it loads the other record:',
       },
       {
         code: `<RecordProvider table="incident" sysId={sysId()}>
