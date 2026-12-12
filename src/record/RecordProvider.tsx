@@ -50,17 +50,10 @@ export interface RecordProviderProps extends FormConfig {
  * ```
  */
 export const RecordProvider: ParentComponent<RecordProviderProps> = (props) => {
-  // Create all state slices — these run once, stores persist for component lifetime
-  const form = createFormState({
-    sysId: props.sysId,
-    table: props.table,
-    view: props.view,
-    isReadOnly: props.isReadOnly,
-    query: props.query,
-    parentRecordSysId: props.parentRecordSysId,
-    parentTable: props.parentTable,
-    skipRelatedListFetch: props.skipRelatedListFetch,
-  });
+  // Create all state slices — these run once, stores persist for component lifetime.
+  // Props are handed over as accessors and read inside the stores, so a
+  // changed prop (a different sysId, say) reaches the record.
+  const form = createFormState(() => props);
 
   const email = createEmailState();
   const actions = createActionsState();
@@ -69,7 +62,7 @@ export const RecordProvider: ParentComponent<RecordProviderProps> = (props) => {
   const domain = createDomainState();
   const activityStream = createActivityStreamState();
   const notifications = createNotificationsState();
-  const openRecord = createOpenRecordState(props.onOpenRecordRequested);
+  const openRecord = createOpenRecordState(() => props.onOpenRecordRequested);
 
   // Build context value — stable object, reactive internals
   // Using getters so property access tracks the right store paths

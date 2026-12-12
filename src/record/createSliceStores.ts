@@ -64,10 +64,11 @@ export function createNotificationsState(): NotificationsAPI {
   };
 }
 
-export function createOpenRecordState(onOpenRecord?: (payload: any) => void): OpenRecordAPI {
+/** `onOpenRecord` is an accessor so the current handler prop is read when a record is opened. */
+export function createOpenRecordState(onOpenRecord: () => ((payload: any) => void) | undefined): OpenRecordAPI {
   return {
     openRecord: (payload: any) => {
-      if (onOpenRecord) onOpenRecord(payload);
+      onOpenRecord()?.(payload);
     },
   };
 }

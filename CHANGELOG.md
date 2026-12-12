@@ -8,6 +8,13 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+- Fixed on both lines: `RecordProvider` read its props once, so changing
+  `sysId`, `table`, `view` or the other record inputs after mount did nothing.
+  They now reach the record. Handler props on `RecordProvider`
+  (`onFetchSuccess`, `onFetchStarted`, `onFormSubmitCompleted`,
+  `onWrappedAction`, `onOpenRecordRequested`) are read when the event arrives,
+  so a handler set or changed after mount is called.
+
 ## 0.2.0 (December 2026)
 
 The first public version, and the first for Solid 2.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createRoot, createEffect } from 'solid-js';
+import { createRoot, createEffect, createSignal } from 'solid-js';
 import { useRecord } from '../src/record/RecordContext';
 import { createFormState } from '../src/record/createFormState';
 
@@ -12,7 +12,7 @@ describe('useRecord', () => {
 describe('createFormState', () => {
   it('derives the workspace view and config id by default', () => {
     createRoot((dispose) => {
-      const form = createFormState({ sysId: 'a', table: 'incident' });
+      const form = createFormState(() => ({ sysId: 'a', table: 'incident' }));
       expect(form.state.inputs.view).toBe('workspace');
       expect(form.state.inputs.workspaceConfigId).not.toBe('');
       expect(form.state.isLoading).toBe(true);
@@ -22,7 +22,7 @@ describe('createFormState', () => {
 
   it('derives the read-only view when isReadOnly', () => {
     createRoot((dispose) => {
-      const form = createFormState({ sysId: 'a', table: 'incident', isReadOnly: true });
+      const form = createFormState(() => ({ sysId: 'a', table: 'incident', isReadOnly: true }));
       expect(form.state.inputs.view).toBe('sys_popup');
       expect(form.state.inputs.workspaceConfigId).toBe('');
       dispose();
@@ -45,7 +45,7 @@ describe('createFormState', () => {
     let runs = 0;
     createRoot((d) => {
       dispose = d;
-      form = createFormState({ sysId: 'a', table: 'incident' });
+      form = createFormState(() => ({ sysId: 'a', table: 'incident' }));
       createEffect(() => { void form.state.isDirty; runs++; });
     });
     form.setEffectiveSysId('b');           // unrelated path
@@ -54,5 +54,19 @@ describe('createFormState', () => {
     expect(form.state.isDirty).toBe(true);
     expect(runs).toBe(2);                   // initial run + isDirty change only
     dispose();
+  });
+
+  it('follows its config: a new sysId replaces the inputs, including one set after an insert', () => {
+    const [sysId, setSysId] = createSignal('-1');
+    createRoot((dispose) => {
+      const form = createFormState(() => ({ sysId: sysId(), table: 'incident' }));
+      expect(form.state.inputs.sysId).toBe('-1');
+      form.setEffectiveSysId('new1');         // the record was inserted
+      expect(form.state.inputs.sysId).toBe('new1');
+      setSysId('other');                      // the caller moves to another record
+      expect(form.state.inputs.sysId).toBe('other');
+      expect(form.state.inputs.table).toBe('incident');
+      dispose();
+    });
   });
 });
