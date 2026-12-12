@@ -1,6 +1,8 @@
 # @semaphore-partners/sn-solid-components
 
 > This branch is the Solid 1.9 line (0.1.x), kept for apps that have not moved to Solid 2. New work happens on `main`.
+>
+> Docs and a live gallery of every component: <https://semaphore-partners.github.io/sn-solid-components/>. They are written for Solid 2; the [Using Solid 1](https://semaphore-partners.github.io/sn-solid-components/#solid-1) page lists what differs.
 
 SolidJS wrappers for ServiceNow's Horizon Design System (HDS) web components and record management APIs.
 
