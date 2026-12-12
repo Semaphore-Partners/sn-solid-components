@@ -1,5 +1,5 @@
-import { type Component, createEffect, omit, onSettled, untrack } from 'solid-js';
-import { Dynamic } from '@solidjs/web';
+import { type Component, createRenderEffect, omit, onCleanup } from 'solid-js';
+import { className, insert, ref, style } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
 
 /**
@@ -31,17 +31,18 @@ type NowHandler = (payload: any, event: CustomEvent) => void;
 /**
  * Creates a typed Solid component wrapping a ServiceNow custom element.
  *
- * Solid 2 removed the `prop:`/`on:` spread namespaces, so the wrapper works
- * imperatively against the element, in owned component scope:
+ * The element is created directly rather than through <Dynamic>: <Dynamic>
+ * brings Solid's spread runtime (attribute and property tables, delegated
+ * events) into every consuming app, which costs more than the wrappers do.
  *
  * - web-component props are assigned as JS **properties** (SN components
- *   expect properties, not attributes) — initially in the ref callback,
- *   reactively via a split createEffect (compute reads every forwarded
- *   prop; apply writes only the ones that changed)
- * - event listeners are attached once in onSettled with exact SN event-name
- *   strings; each listener reads the *current* handler prop at dispatch
- *   time, so swapping a handler never rebinds a listener
- * - class/style/ref/children remain native Solid concerns on <Dynamic>.
+ *   expect properties, not attributes) by a render effect: first during
+ *   render, so the element is configured before it connects and the SN
+ *   runtime upgrades it, then on change, writing only the values that changed
+ * - event listeners are attached once with exact SN event-name strings; each
+ *   listener reads the *current* handler prop at dispatch time, so swapping a
+ *   handler never rebinds a listener
+ * - class, style, children and ref go through Solid's own DOM helpers.
  *
  * Handlers are invoked payload-first — handler(event.detail?.payload, event) —
  * normalizing SN's CustomEvent envelope into a plain Solid callback.
@@ -54,7 +55,7 @@ export function createNowComponent<TProps extends Record<string, any>>(
   const eventPropNames = Object.keys(eventMap);
 
   return (props) => {
-    let el: (HTMLElement & Record<string, any>) | undefined;
+    const el = document.createElement(tagName) as HTMLElement & Record<string, any>;
 
     // Everything that isn't a host concern or a handler prop is a
     // web-component property to forward.
@@ -73,56 +74,45 @@ export function createNowComponent<TProps extends Record<string, any>>(
       return out;
     };
 
-    const assignProps = (
-      target: HTMLElement & Record<string, any>,
-      values: Record<string, unknown>,
-      prev?: Record<string, unknown>
-    ) => {
-      for (const [key, value] of Object.entries(values)) {
-        if (!prev || prev[key] !== value) target[key] = value;
+    let applied: Record<string, unknown> = {};
+    const assignProps = (values: Record<string, unknown>) => {
+      for (const key of Object.keys(values)) {
+        if (applied[key] !== values[key]) el[key] = values[key];
       }
+      applied = values;
     };
 
-    // Reactive property forwarding: compute snapshots the forwarded props
-    // (tracking them), apply writes changed values to the element.
-    createEffect(readProps, (values, prev) => {
-      if (el) assignProps(el, values, prev);
-    });
+    let appliedClass: string | undefined;
+    const assignClass = (value: string | undefined) => {
+      className(el, value, appliedClass);
+      appliedClass = value;
+    };
 
-    // Listener lifetime is owned by the component scope; the ref callback is
-    // unowned in Solid 2, so attach/cleanup happens here instead.
-    onSettled(() => {
-      const target = el;
-      if (!target) return;
-      const bound = eventEntries.map(([propName, eventName]) => {
-        const listener = (e: Event) => {
-          const handler = untrack(
-            () => (props as Record<string, NowHandler | undefined>)[propName]
-          );
-          handler?.((e as CustomEvent).detail?.payload, e as CustomEvent);
-        };
-        target.addEventListener(eventName, listener);
-        return [eventName, listener] as const;
-      });
-      return () => {
-        for (const [eventName, listener] of bound) target.removeEventListener(eventName, listener);
+    let appliedStyle: any;
+    const assignStyle = (value: HostProps['style']) => {
+      style(el, value as any, appliedStyle);
+      appliedStyle = value;
+    };
+
+    // Render effects apply during render, before the element is returned and
+    // connected, so it is configured before the SN runtime upgrades it. Each
+    // helper diffs against what it last applied.
+    createRenderEffect(readProps, assignProps);
+    createRenderEffect(() => props.class, assignClass);
+    createRenderEffect(() => props.style, assignStyle);
+
+    for (const [propName, eventName] of eventEntries) {
+      const listener = (e: Event) => {
+        const handler = (props as Record<string, NowHandler | undefined>)[propName];
+        handler?.((e as CustomEvent).detail?.payload, e as CustomEvent);
       };
-    });
+      el.addEventListener(eventName, listener);
+      onCleanup(() => el.removeEventListener(eventName, listener));
+    }
 
-    // Apply phase: capture the element, assign the current property values so
-    // the element is fully configured before the SN runtime upgrades it, and
-    // forward the user's ref.
-    const setRef = (nextEl: HTMLElement) => {
-      el = nextEl as HTMLElement & Record<string, any>;
-      assignProps(el, untrack(readProps));
-      const userRef = props.ref;
-      if (typeof userRef === 'function') (userRef as (el: HTMLElement) => void)(nextEl);
-    };
+    insert(el, () => props.children);
+    ref(() => props.ref as (element: Element) => void, el);
 
-    return (
-      <Dynamic component={tagName} ref={setRef} class={props.class} style={props.style}>
-        {props.children}
-      </Dynamic>
-    );
+    return el;
   };
 }

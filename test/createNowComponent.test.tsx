@@ -91,4 +91,63 @@ describe('createNowComponent', () => {
     expect(el.style.color).toBe('red');
     expect(ref).toBe(el);
   });
+
+  it('configures the element before it is connected', () => {
+    let labelAtConnect: unknown = 'never connected';
+    class Probe extends HTMLElement {
+      label?: string;
+      connectedCallback() {
+        labelAtConnect = this.label;
+      }
+    }
+    customElements.define('now-test-probe', Probe);
+    const TestProbe = createNowComponent<{ label?: string }>({ tagName: 'now-test-probe' });
+    render(() => <TestProbe label="ready" />);
+    expect(labelAtConnect).toBe('ready');
+  });
+
+  it('updates class and style reactively, including string styles', () => {
+    const [cls, setCls] = createSignal('c1');
+    const [css, setCss] = createSignal<string | { color: string }>({ color: 'red' });
+    const { container } = render(() => <TestButton class={cls()} style={css()} />);
+    const el = q(container);
+    setCls('c2');
+    setCss('color: blue; margin: 1px');
+    flush();
+    expect(el.className).toBe('c2');
+    expect(el.style.color).toBe('blue');
+    expect(el.style.margin).toBe('1px');
+    setCss({ color: 'green' });
+    flush();
+    expect(el.style.color).toBe('green');
+    expect(el.style.margin).toBe('');
+  });
+
+  it('stops calling handlers once the component is unmounted', () => {
+    const spy = vi.fn();
+    const { container, unmount } = render(() => <TestButton onClicked={spy} />);
+    const el = q(container);
+    unmount();
+    el.dispatchEvent(new CustomEvent('NOW_TEST_BUTTON#CLICKED'));
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('renders and updates without Solid development warnings', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const [label, setLabel] = createSignal('a');
+    const { container, unmount } = render(() => (
+      <TestButton label={label()} class="c" style={{ color: 'red' }} onClicked={() => {}} ref={() => {}}>
+        <span>child</span>
+      </TestButton>
+    ));
+    setLabel('b');
+    flush();
+    q(container).dispatchEvent(new CustomEvent('NOW_TEST_BUTTON#CLICKED'));
+    unmount();
+    const reported = [...warn.mock.calls, ...error.mock.calls].map((c) => String(c[0]));
+    warn.mockRestore();
+    error.mockRestore();
+    expect(reported).toEqual([]);
+  });
 });

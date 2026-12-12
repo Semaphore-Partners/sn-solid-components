@@ -138,9 +138,9 @@ Each HDS component is a thin typed wrapper around the underlying web component (
 2. **Ergonomic event names** — `onClicked` instead of `NOW_BUTTON#CLICKED`
 3. **Consistent ref handling** — Solid's ref system, no forwardRef dance
 
-Under the hood, `createNowComponent()` renders plain Solid components (no custom elements or shadow DOM of our own) via Solid's `<Dynamic>` component. Solid 2 removed the `prop:`/`on:` spread namespaces, so the wrapper manages the element imperatively from owned component scope:
-- Web component properties are assigned as JS **properties** (SN components expect properties, not attributes) — initially in the ref callback, reactively via a split `createEffect` that writes only changed values
-- Event listeners are attached once in `onSettled` with exact ServiceNow event names (e.g., `NOW_BUTTON#CLICKED`, which no JSX handler syntax can express); each listener reads the *current* handler prop at dispatch time, so handler swaps never rebind listeners
+Under the hood, `createNowComponent()` returns a plain Solid component (no custom elements or shadow DOM of our own) that creates the ServiceNow element itself and manages it directly. It does not go through Solid's `<Dynamic>`, which would add about 11 kB of Solid's spread runtime to every app that uses a wrapper:
+- Web component properties are assigned as JS **properties** (SN components expect properties, not attributes) — once before the element is handed to Solid, so it is configured before it connects, then reactively, writing only changed values
+- Event listeners are attached once with exact ServiceNow event names (e.g., `NOW_BUTTON#CLICKED`, which no JSX handler syntax can express); each listener reads the *current* handler prop at dispatch time, so handler swaps never rebind listeners
 - Handlers are invoked payload-first: `handler(payload, event)` where `payload` is `event.detail?.payload` and the raw `CustomEvent` is the second argument
 
 ### Build & Packaging
