@@ -8,36 +8,27 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
-- Docs site: a "Using Solid 1" page.
-
-- Fixed: `RecordProvider` read its props once, so changing `sysId`, `table`,
-  `view` or the other record inputs after mount did nothing. They now reach
-  the record. Handler props on `RecordProvider` (`onFetchSuccess`,
-  `onFetchStarted`, `onFormSubmitCompleted`, `onWrappedAction`,
-  `onOpenRecordRequested`) are read when the event arrives, so a handler set
-  or changed after mount is called.
-
-- The factory creates elements directly instead of through `<Dynamic>`, as the
-  Solid 1 line has since 0.1.1. A four-wrapper app drops from 64.8 kB to
-  53.5 kB minified (23.6 to 19.5 kB gzip).
-
-- Docs site: the Illustration demo shows its artwork.
-
 ## 0.2.0 (December 2026)
 
 The first public version, and the first for Solid 2.
 
 - Requires `solid-js` and `@solidjs/web` 2.0 or newer.
-- The wrapper factory assigns element properties and attaches listeners itself,
-  because Solid 2 removed the `prop:` and `on:` spread namespaces. Component,
-  prop and handler names are unchanged from 0.1.
+- The wrapper factory creates each element and assigns its properties and
+  listeners itself, because Solid 2 removed the `prop:` and `on:` spread
+  namespaces. It does not go through `<Dynamic>`, which keeps Solid's spread
+  runtime out of consuming apps. Component, prop and handler names are
+  unchanged from 0.1.
+- `RecordProvider` follows its props: changing `sysId`, `table`, `view` or the
+  other record inputs after mount loads the other record, and handler props
+  are read when the event arrives.
 - Store updates, context and error boundaries follow Solid 2's forms
   internally; the public record API (`RecordProvider`, `useRecord`) is
   unchanged.
 - A docs site: a guide to installing and hosting the library, and a gallery
   that runs every wrapper against the real Horizon components, with light and
   dark themes. Building the gallery exposed and fixed prop mismatches in
-  `Illustration`, `LabelValue`, `TemplateMessage` and `TypeaheadMulti`.
+  `Illustration`, `LabelValue`, `TemplateMessage` and `TypeaheadMulti`. A
+  "Using Solid 1" page covers what differs for the 0.1 line.
 - Built with `@solidjs/babel-plugin`; tests and the docs site compile through
   `@solidjs/vite-plugin`. Building from source needs Node 22.18+.
 - Published to npm. MIT licence file and a notice crediting ServiceNow's React
