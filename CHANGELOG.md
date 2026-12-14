@@ -8,13 +8,6 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
-- Fixed on both lines: `RecordProvider` read its props once, so changing
-  `sysId`, `table`, `view` or the other record inputs after mount did nothing.
-  They now reach the record. Handler props on `RecordProvider`
-  (`onFetchSuccess`, `onFetchStarted`, `onFormSubmitCompleted`,
-  `onWrappedAction`, `onOpenRecordRequested`) are read when the event arrives,
-  so a handler set or changed after mount is called.
-
 ## 0.2.0 (December 2026)
 
 The first public version, and the first for Solid 2.
@@ -37,6 +30,9 @@ The first public version, and the first for Solid 2.
 
 ## 0.1.3 (December 2026)
 
+- `RecordProvider` follows its props: changing `sysId`, `table`, `view` or the
+  other record inputs after mount loads the other record, and handler props
+  are read when the event arrives.
 - Dependencies brought current (solid-js 1.9.20, vite 8, vitest 5).
 - First 0.1 version on npm, under the `solid-1` dist-tag.
 

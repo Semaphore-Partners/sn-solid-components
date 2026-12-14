@@ -37,8 +37,15 @@ jobs:
       - run: pnpm test
       # 0.1.x is the Solid 1 line: publish it under its own tag so "latest"
       # stays on Solid 2.
+      # A version published by hand (the first release, before trusted
+      # publishing could be configured) is left alone.
       - name: Publish
         run: |
+          name=$(node -p "require('./package.json').name")
+          if npm view "$name@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
+            echo "$name@${GITHUB_REF_NAME#v} is already on npm; nothing to publish."
+            exit 0
+          fi
           case "$GITHUB_REF_NAME" in
             v0.1.*) npm publish --tag solid-1 ;;
             *) npm publish ;;
