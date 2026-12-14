@@ -356,3 +356,10 @@ code { font-family: var(--font-code); font-size: 0.875em; }
 .guide > ul { padding-left: 20px; }
 .guide li + li { margin-top: 6px; }
 .guide code { color: var(--text); }
+
+/* ── Source link beside the brand ────────────────────────────────────── */
+
+.brand { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.repo-link { display: grid; place-items: center; width: 36px; height: 36px; margin: -6px -6px 0 0; border-radius: 8px; color: var(--text-soft); }
+.repo-link:hover { color: var(--text); background: var(--sunken); }
+.repo-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
