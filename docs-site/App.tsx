@@ -202,9 +202,13 @@ export const App: Component = () => {
     <div class="layout">
       <aside class="sidebar">
         <div class="brand">
-          <div>
-            <a href="#top" class="brand-name">sn-solid-components</a>
-            <p>Solid 2 wrappers for Horizon</p>
+          <div class="brand-id">
+            <img class="brand-logo on-light" src={`${import.meta.env.BASE_URL}logo-on-light.png`} alt="Semaphore Partners" />
+            <img class="brand-logo on-dark" src={`${import.meta.env.BASE_URL}logo-on-dark.png`} alt="Semaphore Partners" />
+            <div>
+              <a href="#top" class="brand-name">sn-solid-components</a>
+              <p>Solid 2 wrappers for Horizon</p>
+            </div>
           </div>
           <a
             class="repo-link"

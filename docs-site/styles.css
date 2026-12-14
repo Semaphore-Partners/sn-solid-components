@@ -1,34 +1,38 @@
 /*
- * The gallery wears the system it documents: its surfaces and text come from
- * Horizon's neutral ramp, its accent is Horizon's primary green, its syntax
- * colours are the alert ramps, and its type is the two families the theme
- * already bundles (Cabin for headings, Source Sans Pro for text).
+ * The site wears Semaphore Partners' brand: the blue, magenta and cyan of the
+ * logo on its near-white and near-black grounds. Blue is the working accent;
+ * the three together appear once, as the rule across the top of the page.
+ * Syntax colours are the same three hues. Type is the two families the
+ * Horizon theme already bundles (Cabin for headings, Source Sans Pro for
+ * text). The demo stages keep Horizon's own colours, so components look as
+ * they do on an instance.
  */
 
 :root {
   color-scheme: light;
-  --page: #f6f7f7;
+  --page: #fafaf7;
   --surface: #ffffff;
-  --sunken: #f6f7f7;
-  --line: #d1d6d6;
-  --line-soft: #e4e6e7;
-  --text: #161b1c;
-  --text-soft: #425051;
-  --text-faint: #637274;
-  --accent: #176452;
-  --accent-wash: #ddede9;
+  --sunken: #f2f2ed;
+  --line: #d9d9d1;
+  --line-soft: #e8e8e1;
+  --text: #1a1a1a;
+  --text-soft: #45464a;
+  --text-faint: #6b6c70;
+  --accent: #2f5fc2;
+  --accent-wash: #e6ecfb;
   --note-text: #583a0e;
   --note-bg: #f7e4c8;
   --note-line: #eaba75;
   --event: #1e6922;
+  --brand-rule: linear-gradient(90deg, #ca167a, #437dd6 50%, #06d9ee);
 
-  --tok-comment: #758284;
-  --tok-string: #855714;
-  --tok-tag: #176452;
-  --tok-attr: #0b609d;
-  --tok-keyword: #4345a6;
+  --tok-comment: #7a7b80;
+  --tok-string: #b3136c;
+  --tok-tag: #2f5fc2;
+  --tok-attr: #0a7489;
+  --tok-keyword: #5a45b0;
   --tok-number: #a0302b;
-  --tok-punct: #637274;
+  --tok-punct: #6b6c70;
 
   --font-text: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-head: 'Cabin', var(--font-text);
@@ -38,28 +42,28 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --page: #0f1213;
-  --surface: #161b1c;
-  --sunken: #1e2425;
-  --line: #333e3f;
-  --line-soft: #252d2e;
-  --text: #f6f7f7;
-  --text-soft: #bfc5c6;
-  --text-faint: #879394;
-  --accent: #7fcfba;
-  --accent-wash: #143a30;
+  --page: #1a1a1a;
+  --surface: #212123;
+  --sunken: #2a2a2d;
+  --line: #3d3d42;
+  --line-soft: #2f2f33;
+  --text: #f5f5f2;
+  --text-soft: #c4c4c8;
+  --text-faint: #8f9096;
+  --accent: #a6b8ff;
+  --accent-wash: #262f55;
   --note-text: #f7e4c8;
   --note-bg: #3a2a10;
   --note-line: #855714;
   --event: #77b27b;
 
-  --tok-comment: #758284;
-  --tok-string: #eaba75;
-  --tok-tag: #7fcfba;
-  --tok-attr: #68abda;
-  --tok-keyword: #9495e1;
-  --tok-number: #dd8581;
-  --tok-punct: #879394;
+  --tok-comment: #7d7e85;
+  --tok-string: #f3a1c9;
+  --tok-tag: #a6b8ff;
+  --tok-attr: #57d9f5;
+  --tok-keyword: #b9a6ff;
+  --tok-number: #f0a58f;
+  --tok-punct: #8f9096;
 }
 
 * { box-sizing: border-box; }
@@ -363,3 +367,18 @@ code { font-family: var(--font-code); font-size: 0.875em; }
 .repo-link { display: grid; place-items: center; width: 36px; height: 36px; margin: -6px -6px 0 0; border-radius: 8px; color: var(--text-soft); }
 .repo-link:hover { color: var(--text); background: var(--sunken); }
 .repo-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ── Semaphore brand: the logo by the name, and one rule across the top ── */
+
+body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; background: var(--brand-rule); z-index: 10; }
+.brand-id { display: flex; align-items: center; min-width: 0; }
+.brand-logo { width: 30px; height: 30px; flex: none; }
+.brand-id .brand-name { font-size: 17px; white-space: nowrap; }
+.brand-id { gap: 9px; }
+.brand-id p { white-space: nowrap; font-size: 13px; }
+.brand { gap: 4px; }
+.repo-link { width: 30px; height: 30px; margin: 0 -6px 0 0; }
+.brand-id { gap: 8px; }
+.brand-logo.on-dark { display: none; }
+:root[data-theme='dark'] .brand-logo.on-dark { display: block; }
+:root[data-theme='dark'] .brand-logo.on-light { display: none; }

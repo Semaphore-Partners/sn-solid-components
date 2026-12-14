@@ -46,3 +46,9 @@ it bundles ServiceNow's public `@servicenow/now-*`, `behavior-*`, `library-*`,
 `sass-*` and `ui-*` packages (MIT, Copyright (c) ServiceNow, Inc.) and the
 fonts their theme ships. Its dark theme is this project's own derivation from
 the light one, not a ServiceNow theme.
+
+## Semaphore Partners' name and logo
+
+The MIT licence covers the code. It does not grant rights to the Semaphore
+Partners name or logo, which the docs site uses to identify who publishes this
+project.
