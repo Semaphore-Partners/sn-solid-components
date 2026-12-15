@@ -27,7 +27,54 @@ export const guide: GuideSection[] = [
         p: 'This is the Solid 2 line. For an app still on Solid 1.9, see Using Solid 1 at the end of this guide.',
       },
       {
-        p: 'You do not install the ServiceNow components. The library refers to `now-button`, `now-input` and the rest by tag name, and the instance supplies them when the page loads.',
+        p: 'The library refers to `now-button`, `now-input` and the rest by tag name and never registers them. On a UI Page the instance supplies them when the page loads. In a workspace component you install the ones you use; the next section shows how.',
+      },
+    ],
+  },
+  {
+    id: 'cli',
+    title: 'Get the ServiceNow CLI',
+    blocks: [
+      {
+        p: 'A workspace component is built, previewed and deployed by ServiceNow\'s component CLI, `now-cli`. It is the only route for custom components into workspaces and UI Builder, so set it up before anything else. It is a different tool from the ServiceNow SDK (`now-sdk`), which builds UI Pages and Fluent apps.',
+      },
+      {
+        p: 'The usual way to get it is as the `ui-component` extension of the ServiceNow CLI (`snc`). Install `snc` from ServiceNow, then give it a profile for your instance and add the extension:',
+      },
+      {
+        code: `snc configure profile set
+snc extension add --name ui-component`,
+      },
+      {
+        p: 'Its commands are then under `snc ui-component`. These three are the ones you use:',
+      },
+      {
+        list: [
+          '`project` scaffolds a component project: the shell, `now-ui.json`, `now-cli.json` and an example page.',
+          '`develop` serves the component locally from `example/element.js`, and proxies the paths listed in `now-cli.json` (such as `/api`) to your instance, so the component works against real data.',
+          '`deploy` builds the component and writes it to the instance, where it appears in UI Builder.',
+        ],
+      },
+      {
+        code: `snc ui-component project --name @acme/incident-card --scope x_acme_card
+snc ui-component develop --open
+snc ui-component deploy`,
+      },
+      {
+        p: 'The scope is limited to 18 characters. Check which Node version your CLI release supports before you install dependencies; release 30 runs on Node 22.',
+      },
+      {
+        p: 'You can also keep the CLI inside the project. The same program is published to npm as `@servicenow/cli`, with the command `now-cli`, so a project can pin its own version as a dev dependency and nobody needs the extension installed:',
+      },
+      {
+        code: `npm install --save-dev @servicenow/cli
+npx now-cli project --name @acme/incident-card --scope x_acme_card --offline`,
+      },
+      {
+        p: 'Run this way it has no `snc` profile to sign in with. `develop` and `deploy` then need the instance and a login on the command line, as `--loginHost` with either `--oAuthToken` or `--username` and `--password`. Those options are not in the CLI\'s help, so treat them as unsupported and check them when you upgrade. It also runs `snc version` at startup and exits if nothing answers, so an `snc` still has to be on the path.',
+      },
+      {
+        p: 'ServiceNow\'s own guide to the CLI is on the developer site under Next Experience, CLI, Getting started.',
       },
     ],
   },
@@ -36,10 +83,53 @@ export const guide: GuideSection[] = [
     title: 'Build a workspace component',
     blocks: [
       {
-        p: 'Workspaces and UI Builder pages take custom components only from the ServiceNow CLI (`now-cli`), so this is the setup most projects need. The CLI builds a component with ServiceNow\'s own renderer, so a Solid app goes in as two layers: a thin shell registered with `createCustomElement`, and inside it a custom element that mounts Solid.',
+        p: 'The CLI builds a component with ServiceNow\'s own renderer, so a Solid app goes into a workspace as two layers: a thin shell registered with `createCustomElement`, and inside it a custom element that mounts Solid. Vite compiles the Solid layer into one file, and the shell imports it.',
       },
       {
-        p: 'The inner element is a few lines of standard web component. Each value the shell passes in lands in a signal, so the app follows it:',
+        p: 'Start from the project the CLI\'s `project` command made (see Get the ServiceNow CLI). It gives you the shell, `now-ui.json` and the example page.',
+      },
+      {
+        p: 'Add the library, Solid, and Vite with Solid\'s plugin:',
+      },
+      {
+        code: `npm install @semaphore-partners/sn-solid-components solid-js @solidjs/web
+npm install --save-dev vite @solidjs/vite-plugin`,
+      },
+      {
+        p: 'Then add the ServiceNow package for each element your app renders. The wrappers render `now-button` and the rest by tag name but do not register them, and a workspace only loads the elements a component declares:',
+      },
+      {
+        code: `npm install @servicenow/now-button @servicenow/now-input`,
+      },
+      {
+        p: 'Write the app with the wrappers, as you would any Solid component. This one lives in `src/x-acme-incident-card/app/App.tsx`:',
+      },
+      {
+        code: `import { createSignal } from 'solid-js';
+import { Button, Input } from '@semaphore-partners/sn-solid-components';
+
+export default function App(props: { sysId: string }) {
+  const [note, setNote] = createSignal('');
+
+  const save = async () => {
+    await fetch(\`/api/now/table/incident/\${props.sysId}\`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'X-UserToken': window.g_ck },
+      body: JSON.stringify({ work_notes: note() }),
+    });
+    setNote('');
+  };
+
+  return (
+    <>
+      <Input label="Work note" value={note()} onValueSet={({ value }) => setNote(value)} />
+      <Button label="Add note" variant="primary" onClicked={save} />
+    </>
+  );
+}`,
+      },
+      {
+        p: 'The inner element mounts that app. It is a few lines of standard web component, and each value the shell passes in lands in a signal, so the app follows it:',
       },
       {
         code: `// src/x-acme-incident-card/app/index.tsx
@@ -66,7 +156,7 @@ class IncidentCardApp extends HTMLElement {
 customElements.define('acme-incident-card-app', IncidentCardApp);`,
       },
       {
-        p: 'Attributes carry strings. For an object, give the class a property setter that writes to a signal the same way. On Solid 1, `solid-element` does the job of this class.',
+        p: 'Attributes carry strings. For an object, give the class a property setter that writes to a signal the same way.',
       },
       {
         p: 'The CLI\'s build does not compile Solid\'s JSX, so Vite builds the app into one file beside the shell:',
@@ -74,7 +164,7 @@ customElements.define('acme-incident-card-app', IncidentCardApp);`,
       {
         code: `// vite.config.ts
 import { defineConfig } from 'vite';
-import solid from 'vite-plugin-solid';
+import solid from '@solidjs/vite-plugin';
 
 export default defineConfig({
   plugins: [solid()],
@@ -90,11 +180,12 @@ export default defineConfig({
 });`,
       },
       {
-        p: 'The shell is the component the platform sees. It imports the `@servicenow/now-*` packages the app uses, because the wrappers render those elements but do not register them, then imports the built file and renders the inner element:',
+        p: 'The shell is the component the platform sees. It imports the ServiceNow packages you installed, which registers their elements, then imports the built file and renders the inner element:',
       },
       {
-        code: `// src/x-acme-incident-card/index.jsx
+        code: `// src/x-acme-incident-card/index.js
 import '@servicenow/now-button';
+import '@servicenow/now-input';
 import { createCustomElement } from '@servicenow/ui-core';
 import snabbdom from '@servicenow/ui-renderer-snabbdom';
 import styles from './styles.scss';
@@ -121,10 +212,10 @@ createCustomElement('x-acme-incident-card', {
         code: `{
   "components": {
     "x-acme-incident-card": {
-      "innerComponents": ["now-button"],
+      "innerComponents": ["now-button", "now-input"],
       "uiBuilder": {
         "label": "Incident card",
-        "description": "Summary of one incident",
+        "description": "Add a work note to one incident",
         "associatedTypes": ["global.core"]
       },
       "properties": [
@@ -136,7 +227,19 @@ createCustomElement('x-acme-incident-card', {
 }`,
       },
       {
-        p: 'Run `vite build` before the CLI\'s develop and deploy commands, so the shell always imports a current `lib/app.js`.',
+        p: 'Build the app before the CLI runs, so the shell always imports a current `lib/app.js`. In `package.json`:',
+      },
+      {
+        code: `"scripts": {
+  "develop": "vite build && snc ui-component develop",
+  "deploy": "vite build && snc ui-component deploy"
+}`,
+      },
+      {
+        p: 'After a deploy the component is in UI Builder\'s component list under the label you gave it. Add it to a workspace page and bind its `sysId` property to the record.',
+      },
+      {
+        p: 'jsdom does not register the ServiceNow elements, so tests cannot show that they render. Check a change to what the app draws on an instance.',
       },
     ],
   },
@@ -330,13 +433,14 @@ UiPage({
         p: 'Apps on Solid 1.9 use the 0.1 line of this library. It has the same components, props and handlers as everything on this site, and it gets fixes but not new features.',
       },
       { code: `pnpm add @semaphore-partners/sn-solid-components@solid-1 solid-js` },
-      { p: 'The setup differs from the Solid 2 steps above in four places:' },
+      { p: 'The setup differs from the Solid 2 steps above in these places:' },
       {
         list: [
           'Solid 1 has no `@solidjs/web` package. Import `render` from `solid-js/web`.',
           'In `now.prebuild.mjs`, compile JSX with the `babel-preset-solid` preset in place of the `@solidjs/babel-plugin` plugin: `presets: [\'babel-preset-solid\', \'@babel/preset-typescript\']`.',
           'In the client `tsconfig.json`, set `jsxImportSource` to `solid-js`.',
           '`createEffect` takes one function that both reads and acts.',
+          'In a workspace component, the Vite plugin is `vite-plugin-solid`, and `solid-element` can stand in for the hand-written inner element.',
         ],
       },
       {
