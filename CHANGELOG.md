@@ -8,8 +8,10 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+- A starter project (`starter/`) for a workspace component: Solid 2 and this
+  library inside a `now-cli` project, run without `snc`.
 - Docs: getting the ServiceNow CLI and building a workspace component with it,
-  from a new project to a deployed component, ahead of the UI Page setup.
+  ahead of the UI Page setup.
 
 ## 0.2.0 (December 2026)
 

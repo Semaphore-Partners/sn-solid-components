@@ -1,0 +1,6 @@
+{
+  "development": {
+    "devServer": {"port": 8081}
+  },
+  "version": "19.1.0"
+}

@@ -1,0 +1,30 @@
+{
+  "components": {
+    "incident-card": {
+      "innerComponents": [
+        "now-button",
+        "now-input"
+      ],
+      "uiBuilder": {
+        "associatedTypes": [
+          "global.core",
+          "global.landing-page"
+        ],
+        "label": "Incident card",
+        "tileIcon": "./tile-icon/generic-tile-icon.svg",
+        "description": "Add a work note to one incident",
+        "category": "primitives"
+      },
+      "properties": [
+        {
+          "name": "sysId",
+          "label": "Incident",
+          "description": "Sys id of the incident",
+          "fieldType": "string",
+          "readOnly": false
+        }
+      ]
+    }
+  },
+  "scopeName": "x_acme_card"
+}

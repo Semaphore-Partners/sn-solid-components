@@ -1,0 +1,41 @@
+{
+  "name": "@acme/incident-card",
+  "version": "0.0.1",
+  "private": true,
+  "description": "A workspace component written in SolidJS, built with now-cli",
+  "keywords": [
+    "ServiceNow",
+    "Next Experience UI Component"
+  ],
+  "readme": "./README.md",
+  "engines": {
+    "node": ">=22"
+  },
+  "module": "src/index.js",
+  "scripts": {
+    "build:app": "vite build",
+    "watch:app": "vite build --watch",
+    "develop": "vite build && node scripts/now-cli.mjs dev develop --open",
+    "deploy": "vite build && node scripts/now-cli.mjs dev deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@semaphore-partners/sn-solid-components": "^0.2.0",
+    "@servicenow/now-button": "^19.8.2-ecd",
+    "@servicenow/now-input": "^19.8.2-ecd",
+    "@servicenow/sass-kit": "latest",
+    "@servicenow/ui-core": "24.1.1",
+    "@servicenow/ui-renderer-snabbdom": "24.1.1",
+    "@solidjs/web": "^2.0.5",
+    "solid-js": "^2.0.5"
+  },
+  "devDependencies": {
+    "@babel/runtime": "7.28.3",
+    "@servicenow/cli": "30.2.0",
+    "@servicenow/sdk": "4.14.2",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "ajv": "6.12.6",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.3"
+  }
+}

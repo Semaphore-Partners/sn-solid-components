@@ -83,3 +83,7 @@ as console errors that no unit test will catch. That is how the `Illustration`,
 ## Reference docs
 
 - `ARCHITECTURE.md` — design rationale, React-vs-Solid pattern comparisons, what was deliberately not ported.
+
+## Starter (`starter/`, `main` only)
+
+A workspace component project the guide points readers at: what `now-cli project` scaffolds, plus a Solid 2 app, a Vite build, and two scripts that run `now-cli` without `snc`. It is not part of the package or the pnpm workspace and has its own `npm install`. The guide's workspace and CLI sections quote its files, so change them together. Verify a change by running its `develop` in a browser.

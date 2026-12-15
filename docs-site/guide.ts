@@ -36,45 +36,43 @@ export const guide: GuideSection[] = [
     title: 'Get the ServiceNow CLI',
     blocks: [
       {
-        p: 'A workspace component is built, previewed and deployed by ServiceNow\'s component CLI, `now-cli`. It is the only route for custom components into workspaces and UI Builder, so set it up before anything else. It is a different tool from the ServiceNow SDK (`now-sdk`), which builds UI Pages and Fluent apps.',
+        p: 'A workspace component is built, previewed and deployed by ServiceNow\'s component CLI, `now-cli`. It is the only route for custom components into workspaces and UI Builder. It is a different tool from the ServiceNow SDK (`now-sdk`), which builds UI Pages and Fluent apps; here the SDK is used only to sign in.',
       },
       {
-        p: 'The usual way to get it is as the `ui-component` extension of the ServiceNow CLI (`snc`). Install `snc` from ServiceNow, then give it a profile for your instance and add the extension:',
+        p: 'This guide runs `now-cli` directly, as a dev dependency of the project (`@servicenow/cli` on npm). Each project pins its own version, and no password is stored. ServiceNow also ships it as the `ui-component` extension of its older `snc` tool; that route is not covered here.',
       },
       {
-        code: `snc configure profile set
-snc extension add --name ui-component`,
+        p: 'The quickest start is the starter project, which has the CLI, Solid and this library already wired together:',
       },
       {
-        p: 'Its commands are then under `snc ui-component`. These three are the ones you use:',
+        code: `npx degit Semaphore-Partners/sn-solid-components/starter incident-card
+cd incident-card
+npm install`,
+      },
+      {
+        p: 'Sign in to your instance once with the SDK, which stores an OAuth login under a name you choose. The starter\'s scripts expect `dev`:',
+      },
+      {
+        code: `npx now-sdk auth --add https://acme.service-now.com --type oauth --alias dev`,
+      },
+      {
+        p: 'Then two commands cover the work:',
+      },
+      {
+        code: `npm run develop   # preview locally; /api calls are proxied to the instance
+npm run deploy    # build the component and write it to the instance`,
       },
       {
         list: [
-          '`project` scaffolds a component project: the shell, `now-ui.json`, `now-cli.json` and an example page.',
-          '`develop` serves the component locally from `example/element.js`, and proxies the paths listed in `now-cli.json` (such as `/api`) to your instance, so the component works against real data.',
-          '`deploy` builds the component and writes it to the instance, where it appears in UI Builder.',
+          '`develop` serves the component from `example/element.js` and proxies the paths listed in `now-cli.json` to your instance, so it works against real data.',
+          '`deploy` writes the component to the instance, where it appears in UI Builder under the label in `now-ui.json`.',
         ],
       },
       {
-        code: `snc ui-component project --name @acme/incident-card --scope x_acme_card
-snc ui-component develop --open
-snc ui-component deploy`,
+        p: 'Two small files in the starter make `now-cli` work on its own. `scripts/now-cli.mjs` takes a fresh token from the SDK login and passes it to `now-cli` as `--loginHost` and `--oAuthToken`. `scripts/snc-shim/snc` answers `snc version`, which `now-cli` asks at startup and exits without. Neither option is in the CLI\'s help, so check both files when you upgrade `@servicenow/cli`.',
       },
       {
-        p: 'The scope is limited to 18 characters. Check which Node version your CLI release supports before you install dependencies; release 30 runs on Node 22.',
-      },
-      {
-        p: 'You can also keep the CLI inside the project. The same program is published to npm as `@servicenow/cli`, with the command `now-cli`, so a project can pin its own version as a dev dependency and nobody needs the extension installed:',
-      },
-      {
-        code: `npm install --save-dev @servicenow/cli
-npx now-cli project --name @acme/incident-card --scope x_acme_card --offline`,
-      },
-      {
-        p: 'Run this way it has no `snc` profile to sign in with. `develop` and `deploy` then need the instance and a login on the command line, as `--loginHost` with either `--oAuthToken` or `--username` and `--password`. Those options are not in the CLI\'s help, so treat them as unsupported and check them when you upgrade. It also runs `snc version` at startup and exits if nothing answers, so an `snc` still has to be on the path.',
-      },
-      {
-        p: 'ServiceNow\'s own guide to the CLI is on the developer site under Next Experience, CLI, Getting started.',
+        p: 'The starter is what `now-cli project` scaffolds, with the pieces in the next section added. It is tested with `@servicenow/cli` 30.2.0 on Node 22 and 24. Keep TypeScript on 5: the CLI\'s type checker fails with 6.',
       },
     ],
   },
@@ -86,23 +84,23 @@ npx now-cli project --name @acme/incident-card --scope x_acme_card --offline`,
         p: 'The CLI builds a component with ServiceNow\'s own renderer, so a Solid app goes into a workspace as two layers: a thin shell registered with `createCustomElement`, and inside it a custom element that mounts Solid. Vite compiles the Solid layer into one file, and the shell imports it.',
       },
       {
-        p: 'Start from the project the CLI\'s `project` command made (see Get the ServiceNow CLI). It gives you the shell, `now-ui.json` and the example page.',
+        p: 'The starter already has every piece below. This section explains each one, so you can change it or add the same thing to a project of your own.',
       },
       {
-        p: 'Add the library, Solid, and Vite with Solid\'s plugin:',
+        p: 'The project depends on the library, Solid, and Vite with Solid\'s plugin:',
       },
       {
         code: `npm install @semaphore-partners/sn-solid-components solid-js @solidjs/web
-npm install --save-dev vite @solidjs/vite-plugin`,
+npm install --save-dev vite @solidjs/vite-plugin typescript@5`,
       },
       {
-        p: 'Then add the ServiceNow package for each element your app renders. The wrappers render `now-button` and the rest by tag name but do not register them, and a workspace only loads the elements a component declares:',
+        p: 'It also needs the ServiceNow package for each element the app renders. The wrappers render `now-button` and the rest by tag name but do not register them, and a workspace only loads the elements a component declares:',
       },
       {
         code: `npm install @servicenow/now-button @servicenow/now-input`,
       },
       {
-        p: 'Write the app with the wrappers, as you would any Solid component. This one lives in `src/x-acme-incident-card/app/App.tsx`:',
+        p: 'Write the app with the wrappers, as you would any Solid component. This one lives in `src/incident-card/app/App.tsx`:',
       },
       {
         code: `import { createSignal } from 'solid-js';
@@ -114,7 +112,7 @@ export default function App(props: { sysId: string }) {
   const save = async () => {
     await fetch(\`/api/now/table/incident/\${props.sysId}\`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'X-UserToken': window.g_ck },
+      headers: { 'Content-Type': 'application/json', 'X-UserToken': window.g_ck ?? '' },
       body: JSON.stringify({ work_notes: note() }),
     });
     setNote('');
@@ -123,7 +121,7 @@ export default function App(props: { sysId: string }) {
   return (
     <>
       <Input label="Work note" value={note()} onValueSet={({ value }) => setNote(value)} />
-      <Button label="Add note" variant="primary" onClicked={save} />
+      <Button label="Add note" variant="primary" disabled={!props.sysId} onClicked={save} />
     </>
   );
 }`,
@@ -132,7 +130,7 @@ export default function App(props: { sysId: string }) {
         p: 'The inner element mounts that app. It is a few lines of standard web component, and each value the shell passes in lands in a signal, so the app follows it:',
       },
       {
-        code: `// src/x-acme-incident-card/app/index.tsx
+        code: `// src/incident-card/app/index.tsx
 import { createSignal } from 'solid-js';
 import { render } from '@solidjs/web';
 import App from './App';
@@ -153,7 +151,7 @@ class IncidentCardApp extends HTMLElement {
   }
 }
 
-customElements.define('acme-incident-card-app', IncidentCardApp);`,
+customElements.define('incident-card-app', IncidentCardApp);`,
       },
       {
         p: 'Attributes carry strings. For an object, give the class a property setter that writes to a signal the same way.',
@@ -170,11 +168,11 @@ export default defineConfig({
   plugins: [solid()],
   build: {
     lib: {
-      entry: './src/x-acme-incident-card/app/index.tsx',
+      entry: './src/incident-card/app/index.tsx',
       formats: ['es'],
       fileName: () => 'app.js',
     },
-    outDir: './src/x-acme-incident-card/lib',
+    outDir: './src/incident-card/lib',
     rollupOptions: { output: { inlineDynamicImports: true } },
   },
 });`,
@@ -183,7 +181,7 @@ export default defineConfig({
         p: 'The shell is the component the platform sees. It imports the ServiceNow packages you installed, which registers their elements, then imports the built file and renders the inner element:',
       },
       {
-        code: `// src/x-acme-incident-card/index.js
+        code: `// src/incident-card/index.js
 import '@servicenow/now-button';
 import '@servicenow/now-input';
 import { createCustomElement } from '@servicenow/ui-core';
@@ -192,10 +190,10 @@ import styles from './styles.scss';
 import './lib/app.js';
 
 const view = (state) => (
-  <acme-incident-card-app attrs={{ 'sys-id': state.properties.sysId }} />
+  <incident-card-app attrs={{ 'sys-id': state.properties.sysId }} />
 );
 
-createCustomElement('x-acme-incident-card', {
+createCustomElement('incident-card', {
   renderer: { type: snabbdom },
   view,
   properties: { sysId: { default: '' } },
@@ -211,7 +209,7 @@ createCustomElement('x-acme-incident-card', {
       {
         code: `{
   "components": {
-    "x-acme-incident-card": {
+    "incident-card": {
       "innerComponents": ["now-button", "now-input"],
       "uiBuilder": {
         "label": "Incident card",
@@ -231,8 +229,8 @@ createCustomElement('x-acme-incident-card', {
       },
       {
         code: `"scripts": {
-  "develop": "vite build && snc ui-component develop",
-  "deploy": "vite build && snc ui-component deploy"
+  "develop": "vite build && node scripts/now-cli.mjs dev develop --open",
+  "deploy": "vite build && node scripts/now-cli.mjs dev deploy"
 }`,
       },
       {

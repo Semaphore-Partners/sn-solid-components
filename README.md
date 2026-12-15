@@ -38,6 +38,13 @@ pnpm typecheck          # Run TypeScript compiler (--noEmit)
 pnpm docs               # Live component gallery (see docs-site/README.md)
 ```
 
+### Starter
+
+`starter/` is a workspace component project with the library, Solid 2 and
+`now-cli` wired together. Copy it with
+`npx degit Semaphore-Partners/sn-solid-components/starter my-component`; its
+README has the rest.
+
 ### Docs site
 
 `pnpm docs` serves the docs site: a guide to installing the library and hosting
