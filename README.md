@@ -41,7 +41,7 @@ pnpm docs               # Live component gallery (see docs-site/README.md)
 ### Docs site
 
 `pnpm docs` serves the docs site: a guide to installing the library and hosting
-it on a UI page, followed by a gallery that renders every HDS wrapper against
+it in a workspace component or on a UI Page, followed by a gallery that renders every HDS wrapper against
 the **real** ServiceNow web components, pulled from the public
 `@servicenow/now-*` npm packages — no instance connection needed. Each entry
 shows the live component, its usage snippet, and a log of the payload-first

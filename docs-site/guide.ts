@@ -1,6 +1,6 @@
 /*
- * The written half of the docs site: how to install the library, host it on a
- * ServiceNow UI page, and the handful of patterns that differ from what a
+ * The written half of the docs site: how to install the library, host it in a
+ * workspace component or on a UI Page, and the handful of patterns that differ from what a
  * React or plain-Solid developer would guess. Text marks code with backticks.
  */
 
@@ -32,11 +32,120 @@ export const guide: GuideSection[] = [
     ],
   },
   {
-    id: 'setup',
-    title: 'Set up a UI page',
+    id: 'workspace',
+    title: 'Build a workspace component',
     blocks: [
       {
-        p: 'The wrappers run on a ServiceNow SDK UI page (SDK 4 or newer). A page is an HTML entry, a Solid entry module, a build step that compiles JSX, and a Fluent record that publishes it.',
+        p: 'Workspaces and UI Builder pages take custom components only from the ServiceNow CLI (`now-cli`), so this is the setup most projects need. The CLI builds a component with ServiceNow\'s own renderer, so a Solid app goes in as two layers: a thin shell registered with `createCustomElement`, and inside it a custom element that mounts Solid.',
+      },
+      {
+        p: 'The inner element is a few lines of standard web component. Each value the shell passes in lands in a signal, so the app follows it:',
+      },
+      {
+        code: `// src/x-acme-incident-card/app/index.tsx
+import { createSignal } from 'solid-js';
+import { render } from '@solidjs/web';
+import App from './App';
+
+class IncidentCardApp extends HTMLElement {
+  static observedAttributes = ['sys-id'];
+  #sysId = createSignal('');
+  #dispose?: () => void;
+
+  attributeChangedCallback(_name: string, _old: string | null, value: string | null) {
+    this.#sysId[1](value ?? '');
+  }
+  connectedCallback() {
+    this.#dispose = render(() => <App sysId={this.#sysId[0]()} />, this);
+  }
+  disconnectedCallback() {
+    this.#dispose?.();
+  }
+}
+
+customElements.define('acme-incident-card-app', IncidentCardApp);`,
+      },
+      {
+        p: 'Attributes carry strings. For an object, give the class a property setter that writes to a signal the same way. On Solid 1, `solid-element` does the job of this class.',
+      },
+      {
+        p: 'The CLI\'s build does not compile Solid\'s JSX, so Vite builds the app into one file beside the shell:',
+      },
+      {
+        code: `// vite.config.ts
+import { defineConfig } from 'vite';
+import solid from 'vite-plugin-solid';
+
+export default defineConfig({
+  plugins: [solid()],
+  build: {
+    lib: {
+      entry: './src/x-acme-incident-card/app/index.tsx',
+      formats: ['es'],
+      fileName: () => 'app.js',
+    },
+    outDir: './src/x-acme-incident-card/lib',
+    rollupOptions: { output: { inlineDynamicImports: true } },
+  },
+});`,
+      },
+      {
+        p: 'The shell is the component the platform sees. It imports the `@servicenow/now-*` packages the app uses, because the wrappers render those elements but do not register them, then imports the built file and renders the inner element:',
+      },
+      {
+        code: `// src/x-acme-incident-card/index.jsx
+import '@servicenow/now-button';
+import { createCustomElement } from '@servicenow/ui-core';
+import snabbdom from '@servicenow/ui-renderer-snabbdom';
+import styles from './styles.scss';
+import './lib/app.js';
+
+const view = (state) => (
+  <acme-incident-card-app attrs={{ 'sys-id': state.properties.sysId }} />
+);
+
+createCustomElement('x-acme-incident-card', {
+  renderer: { type: snabbdom },
+  view,
+  properties: { sysId: { default: '' } },
+  styles,
+});`,
+      },
+      {
+        p: 'The shell renders into a shadow root, and the app sits inside it. Page stylesheets do not reach it, so the app\'s CSS belongs in the shell\'s `styles`.',
+      },
+      {
+        p: 'Declare the component in `now-ui.json`, listing every element the app renders under `innerComponents`:',
+      },
+      {
+        code: `{
+  "components": {
+    "x-acme-incident-card": {
+      "innerComponents": ["now-button"],
+      "uiBuilder": {
+        "label": "Incident card",
+        "description": "Summary of one incident",
+        "associatedTypes": ["global.core"]
+      },
+      "properties": [
+        { "name": "sysId", "label": "Incident", "fieldType": "string" }
+      ]
+    }
+  },
+  "scopeName": "x_acme_card"
+}`,
+      },
+      {
+        p: 'Run `vite build` before the CLI\'s develop and deploy commands, so the shell always imports a current `lib/app.js`.',
+      },
+    ],
+  },
+  {
+    id: 'setup',
+    title: 'Set up a UI Page',
+    blocks: [
+      {
+        p: 'The wrappers also run on a ServiceNow SDK UI Page (SDK 4 or newer). A UI Page can be built other ways too; a workspace component cannot, which is why that setup comes first. A page is an HTML entry, a Solid entry module, a build step that compiles JSX, and a Fluent record that publishes it.',
       },
       { p: 'The HTML entry loads ServiceNow\'s globals, then your module:' },
       {

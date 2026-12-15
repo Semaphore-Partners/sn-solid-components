@@ -8,6 +8,9 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+- Docs: a guide to building a workspace component with the ServiceNow CLI, ahead
+  of the UI Page setup.
+
 ## 0.2.0 (December 2026)
 
 The first public version, and the first for Solid 2.
