@@ -1,6 +1,6 @@
 {
   "name": "@semaphore-partners/sn-solid-components",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "SolidJS wrappers for ServiceNow Horizon Design System components",
   "type": "module",
   "author": "Semaphore Partners",

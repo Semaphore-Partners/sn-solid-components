@@ -52,7 +52,7 @@ The API surface in `src/index.tsx` must not shrink. Names intentionally mirror `
 - Components run once; the body is setup, JSX is the reactive template. No memoization.
 - `createStore` path-syntax updates: `setState('isLoading', false)`, never spread-copies.
 - `Show`/`For`/`ErrorBoundary` for control flow; `onCleanup` for teardown.
-- Never call `customElements.define` or create shadow DOM — this library authors plain Solid components only; SN elements are managed leaf nodes.
+- Never call `customElements.define` or create shadow DOM in a component — the wrappers are plain Solid components; SN elements are managed leaf nodes. The one exception is `defineElement()` (`src/utils/defineElement.ts`, `main` only), which registers an element that mounts a consumer's Solid component, for a workspace component's shell. It stands in for `solid-element` until that has a Solid 2 release; remove it then.
 
 ## Solid 2 on `main`, Solid 1 on `solid-1`
 
@@ -86,4 +86,4 @@ as console errors that no unit test will catch. That is how the `Illustration`,
 
 ## Starter (`starter/`, `main` only)
 
-A workspace component project the guide points readers at: what `now-cli project` scaffolds, plus a Solid 2 app, a Vite build, and two scripts that run `now-cli` without `snc`. It is not part of the package or the pnpm workspace and has its own `npm install`. The guide's workspace and CLI sections quote its files, so change them together. Verify a change by running its `develop` in a browser.
+A workspace component project the guide points readers at: what `now-cli project` scaffolds, plus a Solid 2 app, a Vite build, and two scripts that run `now-cli` without `snc`. It is not part of the package or the pnpm workspace and has its own `npm install`. The guide's workspace and CLI sections quote its files, so change them together. Its app is the docs' example of Solid 2's async features (an async memo under `<Loading>`/`<Errored>`, an `action` with `refresh`, `createOptimistic` for the saving state): keep every example in the guide in that style. Verify a change by running its `develop` in a browser.

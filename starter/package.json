@@ -20,7 +20,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@semaphore-partners/sn-solid-components": "^0.2.0",
+    "@semaphore-partners/sn-solid-components": "^0.3.0",
     "@servicenow/now-button": "^19.8.2-ecd",
     "@servicenow/now-input": "^19.8.2-ecd",
     "@servicenow/sass-kit": "latest",

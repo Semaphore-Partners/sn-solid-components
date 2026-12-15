@@ -135,6 +135,23 @@ function IncidentList() {
 }
 ```
 
+### In a workspace component
+
+A workspace component's shell can only render an element, so `defineElement`
+registers one that mounts your Solid component. Each key of the second argument
+is a property on the element, a kebab-case attribute (`sys-id`), and a prop:
+
+```tsx
+import { defineElement } from '@semaphore-partners/sn-solid-components';
+import App from './App';
+
+defineElement('incident-card-app', { sysId: '' }, App);
+```
+
+It stands in for `solid-element`, which has no Solid 2 release yet. The
+[guide](https://semaphore-partners.github.io/sn-solid-components/#workspace)
+and `starter/` show the whole setup.
+
 ## Architecture
 
 ### Component Wrappers

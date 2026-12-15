@@ -100,67 +100,98 @@ npm install --save-dev vite @solidjs/vite-plugin typescript@5`,
         code: `npm install @servicenow/now-button @servicenow/now-input`,
       },
       {
-        p: 'Write the app with the wrappers, as you would any Solid component. This one lives in `src/incident-card/app/App.tsx`:',
+        p: 'Write the app as you would any Solid 2 component. This one, in `src/incident-card/app/App.tsx`, loads an incident and adds a work note to it:',
       },
       {
-        code: `import { createSignal } from 'solid-js';
+        code: `import {
+  action,
+  createMemo,
+  createOptimistic,
+  createSignal,
+  Errored,
+  Loading,
+  refresh,
+  Show,
+} from 'solid-js';
 import { Button, Input } from '@semaphore-partners/sn-solid-components';
+import { addWorkNote, getIncident } from './incident';
 
 export default function App(props: { sysId: string }) {
-  const [note, setNote] = createSignal('');
+  return (
+    <Show when={props.sysId} fallback={<p>Choose an incident for this card.</p>}>
+      <Errored fallback={(error) => <p>Could not load the incident: {String(error())}</p>}>
+        <Loading fallback={<p>Loading…</p>}>
+          <IncidentNote sysId={props.sysId} />
+        </Loading>
+      </Errored>
+    </Show>
+  );
+}
 
-  const save = async () => {
-    await fetch(\`/api/now/table/incident/\${props.sysId}\`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'X-UserToken': window.g_ck ?? '' },
-      body: JSON.stringify({ work_notes: note() }),
-    });
+function IncidentNote(props: { sysId: string }) {
+  // A memo that returns a promise is an async read. It asks again when sysId
+  // changes, and the <Loading> above covers the first wait.
+  const incident = createMemo(() => getIncident(props.sysId));
+
+  const [note, setNote] = createSignal('');
+  // True from the click until the action settles, then false again by itself.
+  const [saving, setSaving] = createOptimistic(false);
+
+  const [problem, setProblem] = createSignal('');
+
+  const addNote = action(function* (text: string) {
+    setSaving(true);
+    setProblem('');
+    try {
+      yield addWorkNote(props.sysId, text);
+    } catch (error) {
+      setProblem(\`The note was not added: \${String(error)}\`);
+      return;
+    }
     setNote('');
-  };
+    refresh(incident); // show what the instance now holds
+  });
 
   return (
     <>
+      <h2>
+        {incident().number}: {incident().short_description}
+      </h2>
+      <p>Updated {incident().sys_updated_on}</p>
       <Input label="Work note" value={note()} onValueSet={({ value }) => setNote(value)} />
-      <Button label="Add note" variant="primary" disabled={!props.sysId} onClicked={save} />
+      <Button
+        label={saving() ? 'Adding…' : 'Add note'}
+        variant="primary"
+        disabled={saving() || !note()}
+        onClicked={() => addNote(note())}
+      />
+      <Show when={problem()}>
+        <p role="alert">{problem()}</p>
+      </Show>
     </>
   );
 }`,
       },
       {
-        p: 'The inner element mounts that app. It is a few lines of standard web component, and each value the shell passes in lands in a signal, so the app follows it:',
+        list: [
+          '`incident` is an async read: a memo whose function returns a promise. It asks again when `sysId` changes. `<Loading>` covers the first wait, and `<Errored>` shows a failed request.',
+          '`addNote` is an action. Each `yield` waits for a promise, and what follows it lands on screen as one change: the field clears as the refreshed incident arrives.',
+          '`saving` is an optimistic signal. It turns true on the click and goes back to false by itself when the action ends, however it ends.',
+          '`getIncident` and `addWorkNote` are two small `fetch` calls in `app/incident.ts`. They return promises and throw on a failed response.',
+        ],
+      },
+      {
+        p: 'The inner element mounts that app. `defineElement` registers it: the second argument names each input and its starting value, and the component receives them as props.',
       },
       {
         code: `// src/incident-card/app/index.tsx
-import { createSignal, type Accessor, type Setter } from 'solid-js';
-import { render } from '@solidjs/web';
+import { defineElement } from '@semaphore-partners/sn-solid-components';
 import App from './App';
 
-class IncidentCardApp extends HTMLElement {
-  static observedAttributes = ['sys-id'];
-  #sysId: Accessor<string>;
-  #setSysId: Setter<string>;
-  #dispose?: () => void;
-
-  constructor() {
-    super();
-    [this.#sysId, this.#setSysId] = createSignal('');
-  }
-
-  attributeChangedCallback(_name: string, _old: string | null, value: string | null) {
-    this.#setSysId(value ?? '');
-  }
-  connectedCallback() {
-    this.#dispose = render(() => <App sysId={this.#sysId()} />, this);
-  }
-  disconnectedCallback() {
-    this.#dispose?.();
-  }
-}
-
-customElements.define('incident-card-app', IncidentCardApp);`,
+defineElement('incident-card-app', { sysId: '' }, App);`,
       },
       {
-        p: 'Attributes carry strings. For an object, give the class a property setter that writes to a signal the same way.',
+        p: 'Each input is a property on the element (`sysId`) and an attribute in kebab-case (`sys-id`). An attribute is text, so it is read by the type of the starting value: a number is parsed, a boolean is true when the attribute is present, and an object is parsed as JSON. To pass an object without turning it into text, set the property.',
       },
       {
         p: 'The CLI\'s build does not compile Solid\'s JSX, so Vite builds the app into one file beside the shell:',
@@ -407,6 +438,8 @@ UiPage({
           'Do not destructure `props`. Read `props.label` where it is used, or the value stops updating.',
           'A component function runs once. Put changing values in signals and read them in JSX.',
           'Pass objects and arrays (`items`, `configAria`) as stable references. A new array on every read makes the component re-render its list.',
+          'Load data in a memo that returns a promise, and read it under `<Loading>`. Solid waits for it; there is no loading flag to keep.',
+          'Write to the instance in an `action`, and call `refresh` on the reads it changed.',
           'In tests, call `flush()` from `solid-js` after a write or a dispatched event, before asserting. Solid 2 batches writes.',
         ],
       },
@@ -424,6 +457,7 @@ UiPage({
           '`useState` becomes `createSignal`; read the value by calling it.',
           '`useCallback` and `useMemo` go away. Handlers are plain functions.',
           '`useEffect` becomes `createEffect`, in Solid 2\'s two-part form: what to watch, then what to do.',
+          'A `useEffect` that fetches into state becomes a memo that returns the promise. `<Suspense>` is `<Loading>`, and an error boundary is `<Errored>`.',
           'Handlers take the payload first, not the event.',
         ],
       },
@@ -444,7 +478,8 @@ UiPage({
           'In `now.prebuild.mjs`, compile JSX with the `babel-preset-solid` preset in place of the `@solidjs/babel-plugin` plugin: `presets: [\'babel-preset-solid\', \'@babel/preset-typescript\']`.',
           'In the client `tsconfig.json`, set `jsxImportSource` to `solid-js`.',
           '`createEffect` takes one function that both reads and acts.',
-          'In a workspace component, the Vite plugin is `vite-plugin-solid`, and `solid-element` can stand in for the hand-written inner element.',
+          'In a workspace component, the Vite plugin is `vite-plugin-solid`. `defineElement` is not in the 0.1 line; register the inner element with `solid-element`.',
+          'Async reads, `action`, `<Loading>` and `<Errored>` are Solid 2. In Solid 1 use `createResource`, `<Suspense>` and `<ErrorBoundary>`.',
         ],
       },
       {

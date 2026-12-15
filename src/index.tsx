@@ -161,4 +161,6 @@ export type { RecordListConnectedProps } from './list/RecordListConnected';
 export { ServiceNowEvents } from './events';
 export type { ServiceNowEvent, EventPayload, NowEventHandler } from './events';
 
+export { defineElement } from './utils/defineElement';
+
 export type { NowAriaAttributes, WithRequired, BaseComponentProps, NowHeadingLevel } from './utils/types';

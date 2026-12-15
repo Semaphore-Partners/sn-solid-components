@@ -6,12 +6,20 @@ Solid 1.9 line (`solid-1`).
 This repository's history starts at 0.2.0. The library was developed privately
 from March 2026; the entries below 0.2.0 record what mattered from that time.
 
-## Unreleased
+## 0.3.0 (December 2026)
 
+- `defineElement(tagName, defaults, Component)` registers a custom element
+  that mounts a Solid component, for hosts that can only render an element,
+  such as a workspace component's shell. Each key of `defaults` is a property
+  on the element, a kebab-case attribute, and a prop on the component. It
+  stands in for `solid-element`, which has no Solid 2 release.
 - A starter project (`starter/`) for a workspace component: Solid 2 and this
   library inside a `now-cli` project, run without `snc`.
 - Docs: getting the ServiceNow CLI and building a workspace component with it,
   ahead of the UI Page setup.
+- The starter's app shows Solid 2's async features: an incident loaded by a
+  memo under `<Loading>` and `<Errored>`, and a work note saved by an `action`
+  that refreshes it.
 
 ## 0.2.0 (December 2026)
 
