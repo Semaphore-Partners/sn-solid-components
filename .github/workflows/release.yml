@@ -1,10 +1,24 @@
 name: Release
 
-# Pushing a tag v<version> publishes that version to npm. Authentication is
-# npm trusted publishing (OIDC): no token is stored in this repository.
+# Pushing a tag v<version> stages that version on npm. It is not installable
+# until a maintainer approves it with their one-time code: `npm stage list`,
+# then `npm stage approve <stage-id>`, or on npmjs.com. Authentication is npm
+# trusted publishing (OIDC), allowed to stage only: no token is stored in this
+# repository, and the workflow cannot publish by itself.
+#
+# Run it by hand (Actions > Release > Run workflow, on main) to stage a tag
+# with the workflow as it is on main, for a tag made before a change here.
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag to stage, such as v0.3.0
+        required: true
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 permissions:
   contents: read
@@ -15,6 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
       - uses: pnpm/action-setup@v4
         with:
           version: 12
@@ -28,25 +44,23 @@ jobs:
       - name: Check the tag matches package.json
         run: |
           version=$(node -p "require('./package.json').version")
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match package.json version $version" >&2
+          if [ "v$version" != "$TAG" ]; then
+            echo "Tag $TAG does not match package.json version $version" >&2
             exit 1
           fi
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
-      # 0.1.x is the Solid 1 line: publish it under its own tag so "latest"
+      # 0.1.x is the Solid 1 line: stage it under its own tag so "latest"
       # stays on Solid 2.
-      # A version published by hand (the first release, before trusted
-      # publishing could be configured) is left alone.
-      - name: Publish
+      - name: Stage
         run: |
           name=$(node -p "require('./package.json').name")
-          if npm view "$name@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
-            echo "$name@${GITHUB_REF_NAME#v} is already on npm; nothing to publish."
+          if npm view "$name@${TAG#v}" version >/dev/null 2>&1; then
+            echo "$name@${TAG#v} is already on npm; nothing to stage."
             exit 0
           fi
-          case "$GITHUB_REF_NAME" in
-            v0.1.*) npm publish --tag solid-1 ;;
-            *) npm publish ;;
+          case "$TAG" in
+            v0.1.*) npm stage publish . --tag solid-1 ;;
+            *) npm stage publish . ;;
           esac

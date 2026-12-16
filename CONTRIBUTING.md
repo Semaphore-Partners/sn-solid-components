@@ -46,9 +46,11 @@ Keep each one to a single change, say how you checked it, and add a line to
 
 Set the version in `package.json`, move the changelog's "Unreleased" lines
 under it, commit, then tag and push: `git tag v<version> && git push --follow-tags`.
-The Release workflow checks the tag against `package.json` and publishes to
-npm. A `v0.1.*` tag (from `solid-1`) is published under the `solid-1` dist-tag,
-so `latest` stays on Solid 2.
+The Release workflow checks the tag against `package.json` and stages the
+version on npm. It is not installable until you approve it with your one-time
+code: `npm stage list`, then `npm stage approve <stage-id>`, or on npmjs.com.
+A `v0.1.*` tag (from `solid-1`) is staged under the `solid-1` dist-tag, so
+`latest` stays on Solid 2.
 
 ## Licence
 
