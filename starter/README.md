@@ -23,13 +23,19 @@ The project is what `now-cli project` scaffolds, plus:
 | `scripts/now-cli.mjs` | Runs `now-cli` signed in as a `now-sdk` login |
 | `scripts/snc-shim/snc` | Answers the one question `now-cli` asks of `snc` |
 
-Before you deploy, rename the component (`incident-card`), the package
-(`@acme/incident-card`) and the scope (`x_acme_card`) wherever they appear. The
-scripts name the `now-sdk` login `dev`; change it in `package.json` if yours
-has another name.
+Before you deploy, replace `acme` with your instance's vendor code in the
+component's tag (`x-acme-incident-card`), the scope (`x_acme_card`) and the
+package (`@acme/incident-card`), wherever they appear. The code is the system
+property `glide.appcreator.company.code`. An instance refuses a deploy whose
+tag does not start with `x-<code>-` or `<code>-`. The local preview does not
+check.
+
+The scripts name the `now-sdk` login `dev`; change it in `package.json` if
+yours has another name.
 
 Tested with `@servicenow/cli` 30.2.0 and `@servicenow/sdk` 4.14.2 on Node 22
-and 24. TypeScript stays on 5: the CLI's type checker fails with 6.
+and 24; `deploy` was run against an Australia instance. TypeScript stays on 5:
+the CLI's type checker fails with 6.
 
 The guide has the reasoning behind each piece:
 <https://semaphore-partners.github.io/sn-solid-components/#workspace>

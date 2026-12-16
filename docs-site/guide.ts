@@ -230,7 +230,7 @@ const view = (state) => (
   <incident-card-app attrs={{ 'sys-id': state.properties.sysId }} />
 );
 
-createCustomElement('incident-card', {
+createCustomElement('x-acme-incident-card', {
   renderer: { type: snabbdom },
   view,
   properties: { sysId: { default: '' } },
@@ -246,7 +246,7 @@ createCustomElement('incident-card', {
       {
         code: `{
   "components": {
-    "incident-card": {
+    "x-acme-incident-card": {
       "innerComponents": ["now-button", "now-input"],
       "uiBuilder": {
         "label": "Incident card",
@@ -260,6 +260,9 @@ createCustomElement('incident-card', {
   },
   "scopeName": "x_acme_card"
 }`,
+      },
+      {
+        p: 'The tag and the scope both carry the instance\'s vendor code, `acme` here. Yours is the system property `glide.appcreator.company.code`. An instance refuses a deploy whose tag does not start with `x-<code>-` or `<code>-`; the local preview does not check, so replace `acme` before the first deploy.',
       },
       {
         p: 'Build the app before the CLI runs, so the shell always imports a current `lib/app.js`. In `package.json`:',

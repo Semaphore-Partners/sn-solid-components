@@ -10,7 +10,7 @@ const view = (state) => (
 	<incident-card-app attrs={{'sys-id': state.properties.sysId}} />
 );
 
-createCustomElement('incident-card', {
+createCustomElement('x-acme-incident-card', {
 	renderer: {type: snabbdom},
 	view,
 	properties: {sysId: {default: ''}},

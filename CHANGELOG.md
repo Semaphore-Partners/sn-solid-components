@@ -6,6 +6,12 @@ Solid 1.9 line (`solid-1`).
 This repository's history starts at 0.2.0. The library was developed privately
 from March 2026; the entries below 0.2.0 record what mattered from that time.
 
+## Unreleased
+
+- Starter: the component's tag is now `x-acme-incident-card`. An instance
+  refuses a deploy whose tag does not start with its vendor code, which the
+  starter's README and the guide now say.
+
 ## 0.3.0 (December 2026)
 
 - `defineElement(tagName, defaults, Component)` registers a custom element

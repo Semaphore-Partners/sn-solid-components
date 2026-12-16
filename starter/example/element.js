@@ -4,5 +4,5 @@ const el = document.createElement('DIV');
 document.body.appendChild(el);
 
 el.innerHTML = `
-	<incident-card sys-id=""></incident-card>
+	<x-acme-incident-card sys-id=""></x-acme-incident-card>
 `;
