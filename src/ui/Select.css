@@ -1,0 +1,133 @@
+@layer ui {.ds-select-trigger {
+	all: unset;
+	display: inline-flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ds-space-2);
+	box-sizing: border-box;
+	min-width: 160px;
+	height: 40px;
+	padding: 0 var(--ds-space-3);
+	background: var(--ds-bg-surface);
+	color: var(--ds-text-primary);
+	border: var(--ds-border-width) solid var(--ds-border-default);
+	border-radius: var(--ds-radius-md);
+	font-family: inherit;
+	font-size: var(--ds-font-size-md);
+	cursor: pointer;
+	transition:
+		border-color var(--ds-duration-fast) var(--ds-easing-standard),
+		box-shadow var(--ds-duration-fast) var(--ds-easing-standard);
+}/* ----- Sizes (md is the base rule) ----- */.ds-select-trigger--xs {
+	height: 24px;
+	padding: 0 var(--ds-space-2);
+	font-size: var(--ds-font-size-xs);
+	border-radius: var(--ds-radius-sm);
+}.ds-select-trigger--sm {
+	height: 32px;
+	font-size: var(--ds-font-size-sm);
+}.ds-select-trigger--lg {
+	height: 48px;
+	font-size: var(--ds-font-size-xl);
+}.ds-select-trigger:focus-visible {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+}.ds-select-trigger[aria-invalid="true"] {
+	border-color: var(--ds-color-negative-7);
+}.ds-select-trigger[aria-invalid="true"]:focus-visible {
+	box-shadow:
+		0 0 0 2px var(--ds-bg-surface),
+		0 0 0 4px var(--ds-color-negative-7);
+}.ds-select-trigger[data-placeholder] {
+	color: var(--ds-text-tertiary);
+}.ds-select-trigger[data-disabled] {
+	background: var(--ds-bg-disabled);
+	border-color: var(--ds-border-subtle);
+	opacity: var(--ds-opacity-disabled);
+	cursor: not-allowed;
+}.ds-select-trigger__icon {
+	color: var(--ds-text-primary);
+	display: inline-flex;
+}.ds-select-content {
+	overflow: hidden;
+	background: var(--ds-bg-surface);
+	border: var(--ds-border-width) solid var(--ds-border-subtle);
+	border-radius: 0.65rem; /* Horizon --radius-2xl (menu/select panels) */
+	box-shadow: var(--ds-shadow-xl);
+	font-family: var(--ds-font-family-body);
+	z-index: var(--ds-z-popover);
+	/* At least the trigger's width, wider for longer options up to the space
+       available (Radix popper exposes both). The row height is a variable so
+       the 10-row cap below stays in sync. */
+	--ds-select-item-height: 32px;
+	min-width: var(--radix-select-trigger-width);
+	width: max-content;
+	max-width: var(--radix-select-content-available-width);
+	box-sizing: border-box;
+}.ds-select-viewport {
+	padding: var(--ds-space-2);
+	/* Show at most 10 option rows, then a simple scrollbar (matching the
+       reference field's typeahead). The scrollbar is forced visible below. */
+	max-height: calc(var(--ds-select-item-height) * 10);
+	overflow-y: auto;
+}/* The selected option's check sits at the trailing edge (Horizon). */.ds-select-item {
+	font-size: var(--ds-font-size-md);
+	color: var(--ds-text-primary);
+	display: flex;
+	align-items: center;
+	height: var(--ds-select-item-height);
+	padding: 0 var(--ds-space-8) 0 var(--ds-space-3);
+	border-radius: var(--ds-radius-sm);
+	user-select: none;
+	position: relative;
+	cursor: pointer;
+	outline: none;
+	white-space: nowrap;
+}/* Rows have a fixed height, so a label that still doesn't fit truncates.
+   The label is Radix's ItemText span (it drops className), after the check. */.ds-select-item > span:last-child {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}.ds-select-item[data-highlighted] {
+	background: var(--ds-bg-hover);
+}.ds-select-item:active {
+	background: var(--ds-bg-active);
+}.ds-select-item[data-disabled] {
+	color: var(--ds-text-disabled);
+	pointer-events: none;
+}.ds-select-item__indicator {
+	position: absolute;
+	inset-inline-end: var(--ds-space-3);
+	width: 14px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--ds-text-primary);
+}.ds-select-label {
+	padding: var(--ds-space-2) var(--ds-space-3);
+	font-size: var(--ds-font-size-md);
+	color: var(--ds-text-tertiary);
+	font-weight: var(--ds-font-weight-regular);
+}.ds-select-separator {
+	height: 1px;
+	background: var(--ds-border-subtle);
+	margin: var(--ds-space-1) 0;
+}/* ── Scrollbar override ──
+   Radix injects a rule hiding the viewport scrollbar
+   (`[data-radix-select-viewport]{scrollbar-width:none}` +
+   `::-webkit-scrollbar{display:none}`) because it expects scroll buttons. We
+   dropped the buttons for a plain scrollbar, so we must override that.
+   Higher specificity (class + attribute) wins over Radix's selector. */.ds-select-viewport[data-radix-select-viewport] {
+	scrollbar-width: thin;
+	scrollbar-color: var(--ds-color-neutral-5) transparent;
+}.ds-select-viewport[data-radix-select-viewport]::-webkit-scrollbar {
+	display: block;
+	width: 12px;
+}.ds-select-viewport[data-radix-select-viewport]::-webkit-scrollbar-thumb {
+	background: var(--ds-color-neutral-5);
+	border-radius: var(--ds-radius-full);
+	border: 3px solid var(--ds-bg-surface);
+}.ds-select-viewport[data-radix-select-viewport]::-webkit-scrollbar-track {
+	background: transparent;
+}
+}

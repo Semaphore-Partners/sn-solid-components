@@ -92,6 +92,14 @@ before changing it. The rules that differ from the wrappers:
   `<button role="checkbox">` carrying `data-state`; Kobalte's checkbox is a
   different tree. `createControllable` (`unstyled/controllable.ts`) gives them
   `checked`/`defaultChecked`/`onChange`.
+- **`Select` takes its options as data** (`options={[{ value, label }]}`),
+  as Kobalte's does, and renders its own rows; there is no `SelectItem` per
+  option in the caller's JSX as in ui-react. Groups are not ported.
+- **Both menus come from one factory**, `unstyled/menuParts.tsx`. Kobalte does
+  not export its menu's open state, so each root (and each `Sub`) keeps its
+  own and hands it down for `data-state`.
+- **A focused container gets `outline: none` inline** (menu panel, select
+  list): Radix does that itself, so ServiceNow's styles don't.
 - **Icons come from `unstyled/icons.tsx`**, with paths copied from
   `@radix-ui/react-icons`. Add one there; don't write a path from memory.
 - **ARIA states are strings** (`aria-checked={on ? 'true' : 'false'}`): Solid

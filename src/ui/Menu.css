@@ -1,0 +1,125 @@
+@layer ui {/*
+ * Shared menu surface used by DropdownMenu and ContextMenu.
+ * Selector lists both components so a single rule covers both.
+ */.ds-menu-content {
+	box-sizing: border-box;
+	min-width: calc(200px + 2 * var(--ds-space-2) + 2 * var(--ds-border-width));
+	max-width: var(
+		--radix-dropdown-menu-content-available-width,
+		var(--radix-context-menu-content-available-width)
+	);
+	max-height: var(
+		--radix-dropdown-menu-content-available-height,
+		var(--radix-context-menu-content-available-height)
+	);
+	overflow: hidden auto;
+	padding: var(--ds-space-2);
+	font-size: var(--ds-font-size-md);
+	z-index: var(--ds-z-popover);
+	--_reveal: ds-menu-reveal-down;
+}/* Horizon dropdown reveal: the panel unclips away from its trigger while it
+   fades in. The -12px end inset leaves room for the shadow. */@keyframes ds-menu-reveal-down {
+	from {
+		clip-path: inset(0 0 50% 0);
+	}
+	to {
+		clip-path: inset(-12px);
+	}
+}@keyframes ds-menu-reveal-up {
+	from {
+		clip-path: inset(50% 0 0 0);
+	}
+	to {
+		clip-path: inset(-12px);
+	}
+}@keyframes ds-menu-reveal-right {
+	from {
+		clip-path: inset(0 50% 0 0);
+	}
+	to {
+		clip-path: inset(-12px);
+	}
+}@keyframes ds-menu-reveal-left {
+	from {
+		clip-path: inset(0 0 0 50%);
+	}
+	to {
+		clip-path: inset(-12px);
+	}
+}/* Qualified with .ds-panel to beat the shared panel animation whatever the
+   file order. Runs on --ds-duration-fast: the Horizon 300ms appear felt
+   sluggish for a menu, which is opened and dismissed constantly. */.ds-panel.ds-menu-content[data-state="open"] {
+	animation:
+		ds-overlay-fade-in var(--ds-duration-fast) linear,
+		var(--_reveal) var(--ds-duration-fast) var(--ds-easing-standard);
+}.ds-panel.ds-menu-content[data-state="closed"] {
+	animation:
+		ds-overlay-fade-out var(--ds-duration-fast) linear,
+		var(--_reveal) var(--ds-duration-fast) var(--ds-easing-standard) reverse;
+}.ds-menu-content[data-side="top"] {
+	--_reveal: ds-menu-reveal-up;
+}.ds-menu-content[data-side="right"] {
+	--_reveal: ds-menu-reveal-right;
+}.ds-menu-content[data-side="left"] {
+	--_reveal: ds-menu-reveal-left;
+}.ds-menu-item,
+.ds-menu-checkbox-item,
+.ds-menu-radio-item,
+.ds-menu-subtrigger {
+	all: unset;
+	display: flex;
+	align-items: center;
+	gap: var(--ds-space-2);
+	/* Start padding leaves room for the check/radio indicator. */
+	padding: 0 var(--ds-space-3) 0 var(--ds-space-6);
+	height: 32px;
+	border-radius: var(--ds-radius-sm);
+	color: var(--ds-text-primary);
+	cursor: pointer;
+	user-select: none;
+	position: relative;
+	outline: none;
+}.ds-menu-item[data-highlighted],
+.ds-menu-checkbox-item[data-highlighted],
+.ds-menu-radio-item[data-highlighted],
+.ds-menu-subtrigger[data-highlighted],
+.ds-menu-subtrigger[data-state="open"] {
+	background: var(--ds-bg-hover);
+}.ds-menu-item:active,
+.ds-menu-checkbox-item:active,
+.ds-menu-radio-item:active {
+	background: var(--ds-bg-active);
+}.ds-menu-item[data-disabled],
+.ds-menu-checkbox-item[data-disabled],
+.ds-menu-radio-item[data-disabled] {
+	color: var(--ds-text-disabled);
+	pointer-events: none;
+}.ds-menu-item[data-variant="negative"] {
+	color: var(--ds-text-negative);
+}.ds-menu-item[data-variant="negative"][data-highlighted] {
+	background: var(--ds-color-negative-1);
+}.ds-menu-item__shortcut {
+	margin-left: auto;
+	color: var(--ds-text-tertiary);
+	font-size: var(--ds-font-size-xs);
+}.ds-menu-item__indicator {
+	position: absolute;
+	left: var(--ds-space-2);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--ds-text-primary);
+}.ds-menu-label {
+	padding: var(--ds-space-2) var(--ds-space-3);
+	font-size: var(--ds-font-size-md);
+	color: var(--ds-text-tertiary);
+	font-weight: var(--ds-font-weight-regular);
+}.ds-menu-separator {
+	height: 1px;
+	background: var(--ds-border-subtle);
+	margin: var(--ds-space-1) var(--ds-space-2);
+}.ds-menu-subtrigger__chevron {
+	margin-left: auto;
+	color: var(--ds-text-tertiary);
+}
+}

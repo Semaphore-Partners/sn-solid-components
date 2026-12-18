@@ -95,6 +95,7 @@ does not apply here.
 | `htmlFor` on `Field` | `for` | The attribute's own name |
 | `side`, `sideOffset` on a popper's content | `placement`, `gutter` on its root | Where Kobalte has them |
 | `TooltipProvider` | none | Kobalte shares the skip-delay between tooltips without one |
+| `<SelectItem value>` children | `options` on `Select` | Kobalte's select is driven by data, which is also what a choice field has |
 | `ReactNode` icon props read freely | Read once, through `<Show>` | A JSX prop creates its elements on each read |
 
 Still to decide as the port goes on: saving as an `action` (the starter's
@@ -108,7 +109,13 @@ and close parts), `NowInstanceProvider`, `useInstanceOptions` and
 `createGlideForm`; then `Accordion`, `Badge`, `Card`, `Heading`, `Progress`,
 `Separator` and `Tabs`; then `Checkbox`, `Input` (with `Field`), `RadioGroup`,
 `Switch`, `Textarea` and `Toggle` (with `ToggleGroup`); then `AlertDialog`,
-`Avatar`, `HoverCard`, `Popover` and `Tooltip`. 51 tests under `test/ui/`. `Progress` and `Separator` are plain elements with the right
+`Avatar`, `HoverCard`, `Popover` and `Tooltip`; then `ContextMenu`,
+`DropdownMenu`, `ScrollArea`, `Select` and `Slider`. 58 tests under
+`test/ui/`.
+
+`ScrollArea` scrolls with the browser's own scrollbars, thinned, where
+ui-react draws its own: Kobalte has no scroll area, and a drawn scrollbar is
+a component's worth of pointer handling for a cosmetic gain. `Progress` and `Separator` are plain elements with the right
 roles: neither needs a primitive.
 
 Checkbox, Switch, RadioGroup and Toggle are written here, not taken from
@@ -145,9 +152,9 @@ exports.
 
 ## What is left
 
-- 13 more components of ui-react's 33: ContextMenu, DropdownMenu,
-  FieldWrapper, NavigationMenu, NotificationMessage, NowField, NowForm,
-  NowList, ReadOnlyValue, ScrollArea, Select, Slider, Typeahead. `NowForm` is the
+- 8 more components of ui-react's 33: FieldWrapper, NavigationMenu,
+  NotificationMessage, NowField, NowForm, NowList, ReadOnlyValue, Typeahead.
+- `Select`'s option groups (`SelectGroup`, `SelectLabel`, `SelectSeparator`). `NowForm` is the
   large one (about 3,800 lines compiled in ui-react).
 - The other data primitives: submit, delete, actions, reference lookup, data
   lookup, dependent choices, list.

@@ -36,6 +36,25 @@ import { Avatar } from '../src/ui/Avatar';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../src/ui/HoverCard';
 import { Popover, PopoverClose, PopoverContent, PopoverHeader, PopoverTrigger } from '../src/ui/Popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../src/ui/Tooltip';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from '../src/ui/DropdownMenu';
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from '../src/ui/ContextMenu';
+import { ScrollArea } from '../src/ui/ScrollArea';
+import { Select, SelectContent, SelectTrigger, SelectValue } from '../src/ui/Select';
+import { Slider } from '../src/ui/Slider';
 import { Checkbox } from '../src/ui/Checkbox';
 import { Field, Input } from '../src/ui/Input';
 import { RadioGroup, RadioGroupItem } from '../src/ui/RadioGroup';
@@ -307,6 +326,74 @@ function Spike() {
           fallback="D"
           src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%23086'/%3E%3C/svg%3E"
         />
+      </div>
+
+      <h2>Menus, Select, Slider, ScrollArea</h2>
+      <div id="menus" style={{ display: 'flex', gap: '24px', 'align-items': 'flex-start', padding: '0 0 320px' }}>
+        <DropdownMenu>
+          <DropdownMenuTrigger as={Button} id="menu-trigger" variant="secondary">
+            Actions
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Record</DropdownMenuLabel>
+              <DropdownMenuItem shortcut="⌘S">Save</DropdownMenuItem>
+              <DropdownMenuItem disabled>Duplicate</DropdownMenuItem>
+              <DropdownMenuItem variant="negative">Delete</DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuCheckboxItem defaultChecked>Watch</DropdownMenuCheckboxItem>
+            <DropdownMenuRadioGroup value="list">
+              <DropdownMenuRadioItem value="list">List</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="board">Board</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger id="sub-trigger">Assign to</DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem>Me</DropdownMenuItem>
+                <DropdownMenuItem>My group</DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <ContextMenu>
+          <ContextMenuTrigger
+            id="ctx-trigger"
+            style={{ padding: '12px 16px', border: '1px dashed currentColor', 'border-radius': '8px' }}
+          >
+            Right-click me
+          </ContextMenuTrigger>
+          <ContextMenuContent>
+            <ContextMenuItem>Copy sys_id</ContextMenuItem>
+            <ContextMenuItem>Copy URL</ContextMenuItem>
+          </ContextMenuContent>
+        </ContextMenu>
+        <div style={{ width: '220px' }}>
+          <Select
+            placeholder="Priority"
+            options={[
+              { value: '1', label: '1 - Critical' },
+              { value: '2', label: '2 - High' },
+              { value: '3', label: '3 - Moderate', disabled: true },
+              { value: '4', label: '4 - Low' },
+            ]}
+          >
+            <SelectTrigger id="select-trigger" aria-label="Priority" style={{ width: '100%' }}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent />
+          </Select>
+        </div>
+        <div style={{ width: '220px', display: 'grid', gap: '16px' }}>
+          <Slider id="slider" label="Volume" />
+          <Slider defaultValue={[20, 80]} thumbLabels={['From', 'To']} label="Range" />
+          <Slider defaultValue={[30]} disabled aria-label="Disabled" />
+        </div>
+        <ScrollArea id="scroll" style={{ height: '120px', width: '180px', border: '1px solid #8884', 'border-radius': '8px' }}>
+          <For each={Array.from({ length: 20 }, (_, index) => index + 1)}>
+            {(row) => <div style={{ padding: '4px 12px' }}>Row {row}</div>}
+          </For>
+        </ScrollArea>
       </div>
     </main>
   );
