@@ -102,8 +102,14 @@ before changing it. The rules that differ from the wrappers:
   imports Kobalte or the sdk. "Zero runtime dependencies" above is true of
   them, not of the `/ui` entries.
 - Look at a change on `docs-site/ui.html` (`pnpm docs`, then `/ui.html`).
-  Kobalte's tabs log Solid's `EFFECT_RELAY_TEAR` warning in a dev build on
-  their own, with none of our code involved; it is not ours to fix.
+  Kobalte's tabs and its image (under `Avatar`) log Solid's
+  `EFFECT_RELAY_TEAR` warning in a dev build on their own; it is not ours to
+  fix.
+- **Anything on Kobalte's popper** (tooltip, popover, hover card, and the
+  menus and select to come) takes `data-side` and the transform origin from
+  `unstyled/popper.ts`. `gutter` and `placement` go on the root, where
+  Kobalte has them, not on the content as Radix's `sideOffset` and `side` do.
+  An arrow is 10px, which with the 6px gutter gives ServiceNow's 11px gap.
 - `test/ui/live/` runs against a real instance and is skipped unless
   `SN_LIVE_URL`, `SN_LIVE_TOKEN` and `SN_LIVE_SYS_ID` are set. It only reads.
 

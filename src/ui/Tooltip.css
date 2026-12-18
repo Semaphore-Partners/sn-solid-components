@@ -1,0 +1,39 @@
+@layer ui {.ds-panel.ds-tooltip-content {
+	padding: var(--ds-space-1) var(--ds-space-2);
+	font-size: var(--ds-font-size-md);
+	line-height: 1.25;
+	text-align: center;
+	background: var(--ds-color-neutral-10);
+	color: var(--ds-color-neutral-1);
+	border: 0;
+	border-radius: var(--ds-radius-sm);
+	box-shadow: none;
+	max-width: min(20rem, 90vw);
+	z-index: var(--ds-z-tooltip);
+}/* Horizon tooltip: fades in while sliding toward its trigger. Uses the
+   `translate` property so it composes with the panel's scale. */@keyframes ds-tooltip-slide-in {
+	from {
+		translate: var(--_slide-x, 0) var(--_slide-y, 0);
+	}
+	to {
+		translate: 0 0;
+	}
+}.ds-panel.ds-tooltip-content[data-state="delayed-open"],
+.ds-panel.ds-tooltip-content[data-state="instant-open"] {
+	animation:
+		ds-overlay-fade-in var(--ds-duration-fast) linear,
+		ds-tooltip-slide-in var(--ds-duration-fast) var(--ds-easing-enter);
+}.ds-panel.ds-tooltip-content[data-state="closed"] {
+	animation: ds-overlay-fade-out var(--ds-duration-fast) linear;
+}.ds-tooltip-content[data-side="top"] {
+	--_slide-y: -4px;
+}.ds-tooltip-content[data-side="bottom"] {
+	--_slide-y: 4px;
+}.ds-tooltip-content[data-side="left"] {
+	--_slide-x: -4px;
+}.ds-tooltip-content[data-side="right"] {
+	--_slide-x: 4px;
+}.ds-tooltip-arrow {
+	fill: var(--ds-color-neutral-10);
+}
+}

@@ -30,13 +30,17 @@ const solidBabel: Plugin = {
 // an unstyled one for each, plus the data primitives.
 const UI_COMPONENTS = [
   'Accordion',
+  'AlertDialog',
+  'Avatar',
   'Badge',
   'Button',
   'Card',
   'Checkbox',
   'Dialog',
   'Heading',
+  'HoverCard',
   'Input',
+  'Popover',
   'Progress',
   'RadioGroup',
   'Separator',
@@ -44,6 +48,7 @@ const UI_COMPONENTS = [
   'Tabs',
   'Textarea',
   'Toggle',
+  'Tooltip',
 ];
 // Reactive primitives over @servicenow/ui-sdk, where ui-react has hooks.
 const UI_PRIMITIVES = ['createGlideForm'];

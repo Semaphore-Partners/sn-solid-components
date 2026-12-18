@@ -21,6 +21,21 @@ import { Heading } from '../src/ui/Heading';
 import { Progress } from '../src/ui/Progress';
 import { Separator } from '../src/ui/Separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../src/ui/Tabs';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '../src/ui/AlertDialog';
+import { Avatar } from '../src/ui/Avatar';
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '../src/ui/HoverCard';
+import { Popover, PopoverClose, PopoverContent, PopoverHeader, PopoverTrigger } from '../src/ui/Popover';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../src/ui/Tooltip';
 import { Checkbox } from '../src/ui/Checkbox';
 import { Field, Input } from '../src/ui/Input';
 import { RadioGroup, RadioGroupItem } from '../src/ui/RadioGroup';
@@ -236,6 +251,62 @@ function Spike() {
             <ToggleGroupItem value="right">Right</ToggleGroupItem>
           </ToggleGroup>
         </div>
+      </div>
+
+      <h2>Overlays and Avatar</h2>
+      <div id="overlays" style={{ display: 'flex', gap: '24px', 'align-items': 'center', padding: '48px 0 160px' }}>
+        <Tooltip>
+          <TooltipTrigger as={Button} id="tip-trigger" variant="secondary">
+            Hover me
+          </TooltipTrigger>
+          <TooltipContent>Saves the record</TooltipContent>
+        </Tooltip>
+        <Popover>
+          <PopoverTrigger as={Button} id="pop-trigger" variant="secondary">
+            Popover
+          </PopoverTrigger>
+          <PopoverContent style={{ width: '240px' }}>
+            <PopoverHeader>Filters</PopoverHeader>
+            <p style={{ margin: '8px 12px' }}>Narrow the list.</p>
+            <PopoverClose as={Button} size="sm" style={{ margin: '0 12px 12px' }}>
+              Done
+            </PopoverClose>
+          </PopoverContent>
+        </Popover>
+        <HoverCard>
+          <HoverCardTrigger id="hc-trigger" href="#abel">
+            Abel Tuter
+          </HoverCardTrigger>
+          <HoverCardContent style={{ padding: '12px' }}>Service desk, building 4</HoverCardContent>
+        </HoverCard>
+        <AlertDialog>
+          <AlertDialogTrigger as={Button} id="alert-trigger" variant="negative">
+            Delete
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete the record?</AlertDialogTitle>
+              <AlertDialogDescription>This can't be undone.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel as={Button} variant="secondary">
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction as={Button} variant="negative">
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <Avatar fallback="AT" size="sm" />
+        <Avatar fallback="AT" />
+        <Avatar fallback="AT" size="lg" />
+        <Avatar
+          id="avatar-img"
+          alt="Dot"
+          fallback="D"
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%23086'/%3E%3C/svg%3E"
+        />
       </div>
     </main>
   );

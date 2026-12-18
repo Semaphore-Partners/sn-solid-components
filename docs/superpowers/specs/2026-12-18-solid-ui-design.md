@@ -93,6 +93,8 @@ does not apply here.
 | Radix's `value`/`onValueChange`, and `type="single"\|"multiple"` on Accordion | Kobalte's `value`/`onChange`, and `multiple` | The primitive's own props pass straight through |
 | `onCheckedChange`, `onPressedChange` | `onChange` | One name for "the value changed", as Kobalte has |
 | `htmlFor` on `Field` | `for` | The attribute's own name |
+| `side`, `sideOffset` on a popper's content | `placement`, `gutter` on its root | Where Kobalte has them |
+| `TooltipProvider` | none | Kobalte shares the skip-delay between tooltips without one |
 | `ReactNode` icon props read freely | Read once, through `<Show>` | A JSX prop creates its elements on each read |
 
 Still to decide as the port goes on: saving as an `action` (the starter's
@@ -105,8 +107,8 @@ offered Kobalte-style (`Dialog.Content`) beside the flat names ui-react uses.
 and close parts), `NowInstanceProvider`, `useInstanceOptions` and
 `createGlideForm`; then `Accordion`, `Badge`, `Card`, `Heading`, `Progress`,
 `Separator` and `Tabs`; then `Checkbox`, `Input` (with `Field`), `RadioGroup`,
-`Switch`, `Textarea` and `Toggle` (with `ToggleGroup`). 45 tests under
-`test/ui/`. `Progress` and `Separator` are plain elements with the right
+`Switch`, `Textarea` and `Toggle` (with `ToggleGroup`); then `AlertDialog`,
+`Avatar`, `HoverCard`, `Popover` and `Tooltip`. 51 tests under `test/ui/`. `Progress` and `Separator` are plain elements with the right
 roles: neither needs a primitive.
 
 Checkbox, Switch, RadioGroup and Toggle are written here, not taken from
@@ -143,10 +145,9 @@ exports.
 
 ## What is left
 
-- 18 more components of ui-react's 33: AlertDialog, Avatar, ContextMenu,
-  DropdownMenu, FieldWrapper, HoverCard, NavigationMenu, NotificationMessage,
-  NowField, NowForm, NowList, Popover, ReadOnlyValue, ScrollArea, Select,
-  Slider, Tooltip, Typeahead. `NowForm` is the
+- 13 more components of ui-react's 33: ContextMenu, DropdownMenu,
+  FieldWrapper, NavigationMenu, NotificationMessage, NowField, NowForm,
+  NowList, ReadOnlyValue, ScrollArea, Select, Slider, Typeahead. `NowForm` is the
   large one (about 3,800 lines compiled in ui-react).
 - The other data primitives: submit, delete, actions, reference lookup, data
   lookup, dependent choices, list.
