@@ -21,6 +21,12 @@ import { Heading } from '../src/ui/Heading';
 import { Progress } from '../src/ui/Progress';
 import { Separator } from '../src/ui/Separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../src/ui/Tabs';
+import { Checkbox } from '../src/ui/Checkbox';
+import { Field, Input } from '../src/ui/Input';
+import { RadioGroup, RadioGroupItem } from '../src/ui/RadioGroup';
+import { Switch } from '../src/ui/Switch';
+import { Textarea } from '../src/ui/Textarea';
+import { Toggle, ToggleGroup, ToggleGroupItem } from '../src/ui/Toggle';
 
 const VARIANTS: ButtonVariant[] = ['primary', 'secondary', 'tertiary', 'negative', 'bare'];
 const SIZES: ButtonSize[] = ['xs', 'sm', 'md', 'lg', 'xl'];
@@ -193,6 +199,44 @@ function Spike() {
           <AccordionContent>It should open and close on height.</AccordionContent>
         </AccordionItem>
       </Accordion>
+
+      <h2>Form controls</h2>
+      <div id="controls" style={{ display: 'grid', gap: '16px', 'max-width': '420px' }}>
+        <Field label="Short description" hint="One line" for="sd">
+          <Input id="sd" placeholder="Type here" />
+        </Field>
+        <Field label="Caller" error="Caller is required" for="caller">
+          <Input id="caller" invalid startIcon={<Star />} />
+        </Field>
+        <div style={{ display: 'flex', gap: '8px', 'align-items': 'center' }}>
+          <For each={['xs', 'sm', 'md', 'lg'] as const}>{(size) => <Input size={size} placeholder={size} />}</For>
+        </div>
+        <Textarea placeholder="Work notes" rows={3} />
+        <div style={{ display: 'flex', gap: '24px', 'align-items': 'center' }}>
+          <Checkbox id="cb" label="Notify me" />
+          <Checkbox checked="indeterminate" label="Some" />
+          <Checkbox defaultChecked disabled label="Disabled" />
+          <Checkbox data-readonly defaultChecked label="Read-only" />
+        </div>
+        <div style={{ display: 'flex', gap: '24px', 'align-items': 'center' }}>
+          <Switch id="sw" label="Active" />
+          <Switch defaultChecked disabled label="Disabled" />
+        </div>
+        <RadioGroup id="rg" defaultValue="2" orientation="horizontal" aria-label="Priority">
+          <RadioGroupItem value="1" label="Critical" />
+          <RadioGroupItem value="2" label="High" />
+          <RadioGroupItem value="3" label="Moderate" disabled />
+          <RadioGroupItem value="4" label="Low" />
+        </RadioGroup>
+        <div style={{ display: 'flex', gap: '16px', 'align-items': 'center' }}>
+          <Toggle id="tg">Bold</Toggle>
+          <ToggleGroup id="tgg" defaultValue="left">
+            <ToggleGroupItem value="left">Left</ToggleGroupItem>
+            <ToggleGroupItem value="center">Center</ToggleGroupItem>
+            <ToggleGroupItem value="right">Right</ToggleGroupItem>
+          </ToggleGroup>
+        </div>
+      </div>
     </main>
   );
 }

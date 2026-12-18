@@ -91,6 +91,8 @@ does not apply here.
 | `useInstanceOptions()` returns the options | It returns an accessor | A provider whose `instance` changes is followed |
 | `asChild` | Kobalte's `as` (`<DialogTrigger as={Button}>`) | The ecosystem's convention |
 | Radix's `value`/`onValueChange`, and `type="single"\|"multiple"` on Accordion | Kobalte's `value`/`onChange`, and `multiple` | The primitive's own props pass straight through |
+| `onCheckedChange`, `onPressedChange` | `onChange` | One name for "the value changed", as Kobalte has |
+| `htmlFor` on `Field` | `for` | The attribute's own name |
 | `ReactNode` icon props read freely | Read once, through `<Show>` | A JSX prop creates its elements on each read |
 
 Still to decide as the port goes on: saving as an `action` (the starter's
@@ -102,8 +104,20 @@ offered Kobalte-style (`Dialog.Content`) beside the flat names ui-react uses.
 `Button`, `Dialog` (with its header, body, footer, title, description, trigger
 and close parts), `NowInstanceProvider`, `useInstanceOptions` and
 `createGlideForm`; then `Accordion`, `Badge`, `Card`, `Heading`, `Progress`,
-`Separator` and `Tabs`. 31 tests under `test/ui/`. `Progress` and `Separator`
-are plain elements with the right roles: neither needs a primitive. A page to look at them,
+`Separator` and `Tabs`; then `Checkbox`, `Input` (with `Field`), `RadioGroup`,
+`Switch`, `Textarea` and `Toggle` (with `ToggleGroup`). 45 tests under
+`test/ui/`. `Progress` and `Separator` are plain elements with the right
+roles: neither needs a primitive.
+
+Checkbox, Switch, RadioGroup and Toggle are written here, not taken from
+Kobalte. ServiceNow's styles are for Radix's markup, a single button with a
+role and `data-state`, and Kobalte's checkbox, switch and radio are a
+different tree (a root, a hidden input, a control). Each is a button with the
+role, a hidden input when it has a `name` so it submits with a form, and for
+the radio group one tab stop with arrow keys. `ToggleGroup` is Kobalte's.
+
+`Input` and `Textarea` read their `id`, `aria-describedby` and invalid state
+from `FieldA11yContext`, which `FieldWrapper` will provide when it is ported. A page to look at them,
 `docs-site/ui.html`, served by `pnpm docs`.
 
 Checked in Chrome on that page: every button variant and size, a dialog
@@ -129,11 +143,10 @@ exports.
 
 ## What is left
 
-- 24 more components of ui-react's 33: AlertDialog, Avatar, Checkbox,
-  ContextMenu, DropdownMenu, FieldWrapper, HoverCard, Input, NavigationMenu,
-  NotificationMessage, NowField, NowForm, NowList, Popover, RadioGroup,
-  ReadOnlyValue, ScrollArea, Select, Slider, Switch, Textarea, Toggle,
-  Tooltip, Typeahead. `NowForm` is the
+- 18 more components of ui-react's 33: AlertDialog, Avatar, ContextMenu,
+  DropdownMenu, FieldWrapper, HoverCard, NavigationMenu, NotificationMessage,
+  NowField, NowForm, NowList, Popover, ReadOnlyValue, ScrollArea, Select,
+  Slider, Tooltip, Typeahead. `NowForm` is the
   large one (about 3,800 lines compiled in ui-react).
 - The other data primitives: submit, delete, actions, reference lookup, data
   lookup, dependent choices, list.

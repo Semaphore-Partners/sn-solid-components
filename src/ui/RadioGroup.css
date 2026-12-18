@@ -1,0 +1,60 @@
+@layer ui {.ds-radio-group {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ds-space-2);
+	font-family: var(--ds-font-family-body);
+}.ds-radio-group--horizontal {
+	flex-direction: row;
+	gap: var(--ds-space-4);
+}.ds-radio-row {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ds-space-2);
+	color: var(--ds-text-primary);
+	font-size: var(--ds-font-size-md);
+	cursor: pointer;
+}.ds-radio-row[data-disabled] {
+	cursor: not-allowed;
+	opacity: var(--ds-opacity-disabled);
+}.ds-radio {
+	all: unset;
+	box-sizing: border-box;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var(--ds-bg-subtle);
+	border: var(--ds-border-width) solid var(--ds-border-default);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	transition:
+		background-color var(--ds-duration-fast) var(--ds-easing-standard),
+		border-color var(--ds-duration-fast) var(--ds-easing-standard);
+}.ds-radio:focus-visible {
+	box-shadow: var(--ds-ring-focus);
+}.ds-radio[data-state="checked"] {
+	background: var(--ds-bg-surface);
+	border-color: var(--ds-color-accent-7);
+}/* The group is marked invalid; tint each radio's border to show the error. */.ds-radio-group[aria-invalid="true"] .ds-radio:not([data-state="checked"]) {
+	border-color: var(--ds-color-negative-7);
+}/* Dimming comes from the row; a bare radio dims itself. */.ds-radio[data-disabled] {
+	cursor: not-allowed;
+}:not(.ds-radio-row) > .ds-radio[data-disabled] {
+	opacity: var(--ds-opacity-disabled);
+}.ds-radio__indicator {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	position: relative;
+}.ds-radio__indicator::after {
+	content: "";
+	display: block;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--ds-color-accent-7);
+}
+}

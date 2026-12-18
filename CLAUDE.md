@@ -87,6 +87,15 @@ before changing it. The rules that differ from the wrappers:
 - **Each component is two files:** `src/ui/unstyled/<Name>.tsx` holds it, and
   `src/ui/<Name>.tsx` imports its stylesheets and re-exports it. Add the name
   to `UI_COMPONENTS` in `tsup.config.ts`.
+- **Checkbox, Switch, RadioGroup and Toggle are our own buttons, not
+  Kobalte's.** ServiceNow's styles are written for Radix's markup, one
+  `<button role="checkbox">` carrying `data-state`; Kobalte's checkbox is a
+  different tree. `createControllable` (`unstyled/controllable.ts`) gives them
+  `checked`/`defaultChecked`/`onChange`.
+- **Icons come from `unstyled/icons.tsx`**, with paths copied from
+  `@radix-ui/react-icons`. Add one there; don't write a path from memory.
+- **ARIA states are strings** (`aria-checked={on ? 'true' : 'false'}`): Solid
+  2's types refuse a boolean.
 - **A context's default is `null`, not `undefined`:** Solid 2 throws when a
   context with an `undefined` default is read with no provider.
 - The wrappers stay dependency-free: nothing under `src/` outside `src/ui/`

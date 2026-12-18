@@ -14,8 +14,9 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 - `/ui`: the start of Solid-native components that mirror
   `@servicenow/ui-react`, built on Kobalte and `@servicenow/ui-sdk`, with
   ServiceNow's stylesheets. So far `Accordion`, `Badge`, `Button`, `Card`,
-  `Dialog`, `Heading`, `Progress`, `Separator`, `Tabs`, `NowInstanceProvider`
-  and `createGlideForm`, each component styled (`/ui/Button`) and unstyled
+  `Checkbox`, `Dialog`, `Heading`, `Input` (with `Field`), `Progress`,
+  `RadioGroup`, `Separator`, `Switch`, `Tabs`, `Textarea`, `Toggle` (with
+  `ToggleGroup`), `NowInstanceProvider` and `createGlideForm`, each component styled (`/ui/Button`) and unstyled
   (`/ui/unstyled/Button`). See
   `docs/superpowers/specs/2026-12-18-solid-ui-design.md`.
 - `/seismic` exports the Horizon wrappers under their own name. The package

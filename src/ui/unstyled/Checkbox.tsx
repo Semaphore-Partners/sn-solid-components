@@ -1,0 +1,96 @@
+import { children, createUniqueId, omit, Show } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createControllable } from './controllable';
+import { Icon } from './icons';
+
+export type CheckedState = boolean | 'indeterminate';
+
+export type CheckboxProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'value'> & {
+  /** Checked, unchecked, or `"indeterminate"` for a group that is partly checked. */
+  checked?: CheckedState;
+  defaultChecked?: CheckedState;
+  onChange?: (checked: boolean) => void;
+  /** Text beside the box. Clicking it toggles the box. */
+  label?: JSX.Element;
+  /** With `name`, the box submits with a form, as `value` (default `"on"`). */
+  name?: string;
+  value?: string;
+  required?: boolean;
+  /** Shown as it is, and not changed by a click. */
+  'data-readonly'?: boolean | '';
+};
+
+const stateOf = (checked: CheckedState) =>
+  checked === 'indeterminate' ? 'indeterminate' : checked ? 'checked' : 'unchecked';
+const flag = (on: unknown) => (on || on === '' ? '' : undefined);
+
+export function Checkbox(props: CheckboxProps): JSX.Element {
+  const rest = omit(
+    props,
+    'checked', 'defaultChecked', 'onChange', 'label', 'name', 'value', 'required', 'class', 'id', 'onClick',
+  );
+  const generatedId = createUniqueId();
+  const id = () => props.id ?? generatedId;
+  const [checked, setChecked] = createControllable<CheckedState>(
+    () => props.checked,
+    () => props.defaultChecked ?? false,
+    (next) => props.onChange?.(next === true),
+  );
+  const label = children(() => props.label);
+
+  const box = () => (
+    <button
+      type="button"
+      role="checkbox"
+      id={id()}
+      class={['ds-checkbox', props.class]}
+      aria-checked={checked() === 'indeterminate' ? 'mixed' : checked() ? 'true' : 'false'}
+      aria-required={props.required ? 'true' : undefined}
+      data-state={stateOf(checked())}
+      data-disabled={flag(props.disabled)}
+      {...rest}
+      onClick={(event) => {
+        (props.onClick as ((event: MouseEvent) => void) | undefined)?.(event);
+        if (event.defaultPrevented || flag(props['data-readonly']) === '') return;
+        setChecked(checked() === 'indeterminate' ? true : !checked());
+      }}
+    >
+      <Show when={checked()}>
+        <span class="ds-checkbox__indicator" data-state={stateOf(checked())}>
+          <Icon name={checked() === 'indeterminate' ? 'dividerHorizontal' : 'check'} size={12} />
+        </span>
+      </Show>
+    </button>
+  );
+  const control = () => (
+    <>
+      {box()}
+      <Show when={props.name}>
+        <input
+          type="checkbox"
+          hidden
+          tabindex={-1}
+          aria-hidden="true"
+          name={props.name}
+          value={props.value ?? 'on'}
+          checked={checked() === true}
+          disabled={props.disabled}
+          required={props.required}
+        />
+      </Show>
+    </>
+  );
+  return (
+    <Show when={label()} fallback={control()}>
+      <label
+        class="ds-checkbox-row"
+        for={id()}
+        data-disabled={flag(props.disabled)}
+        data-readonly={flag(props['data-readonly'])}
+      >
+        {control()}
+        <span>{label()}</span>
+      </label>
+    </Show>
+  );
+}

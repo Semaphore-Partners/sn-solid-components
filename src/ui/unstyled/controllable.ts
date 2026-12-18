@@ -1,0 +1,26 @@
+import { createSignal, untrack } from 'solid-js';
+
+/**
+ * A value its owner may or may not control: the given value while there is
+ * one, otherwise the component's own, starting from `initial`. Setting it
+ * always reports the change.
+ */
+export function createControllable<T>(
+  controlled: () => T | undefined,
+  initial: () => T,
+  onChange: (value: T) => void,
+): [() => T, (value: T) => void] {
+  // Boxed, so a T that is itself a function is stored and not called.
+  const [own, setOwn] = createSignal({ value: untrack(initial) });
+  const value = () => {
+    const given = controlled();
+    return given === undefined ? own().value : given;
+  };
+  return [
+    value,
+    (next) => {
+      setOwn({ value: next });
+      onChange(next);
+    },
+  ];
+}

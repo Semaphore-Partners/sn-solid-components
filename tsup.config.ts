@@ -33,11 +33,17 @@ const UI_COMPONENTS = [
   'Badge',
   'Button',
   'Card',
+  'Checkbox',
   'Dialog',
   'Heading',
+  'Input',
   'Progress',
+  'RadioGroup',
   'Separator',
+  'Switch',
   'Tabs',
+  'Textarea',
+  'Toggle',
 ];
 // Reactive primitives over @servicenow/ui-sdk, where ui-react has hooks.
 const UI_PRIMITIVES = ['createGlideForm'];

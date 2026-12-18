@@ -42,8 +42,8 @@ class names of
 [`@servicenow/ui-react`](https://www.npmjs.com/package/@servicenow/ui-react),
 and the stylesheets in `src/ui/*.css` (published as `dist/ui/*.css`) are copied
 from it unchanged. It is published under the MIT License, Copyright (c) 2026
-ServiceNow, Inc., with the same terms as quoted above. The close icon in
-`Dialog` is from [Radix Icons](https://www.radix-ui.com/icons) (MIT,
+ServiceNow, Inc., with the same terms as quoted above. The icons in
+`src/ui/unstyled/icons.tsx` are from [Radix Icons](https://www.radix-ui.com/icons) (MIT,
 Copyright (c) 2022 WorkOS).
 
 ## What the docs site bundles
