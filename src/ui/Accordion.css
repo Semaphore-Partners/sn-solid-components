@@ -1,0 +1,79 @@
+@layer ui {@keyframes ds-accordion-down {
+	from {
+		height: 0;
+	}
+	to {
+		height: var(--radix-accordion-content-height);
+	}
+}@keyframes ds-accordion-up {
+	from {
+		height: var(--radix-accordion-content-height);
+	}
+	to {
+		height: 0;
+	}
+}@keyframes ds-accordion-fade {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}.ds-accordion {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ds-space-2);
+	font-family: var(--ds-font-family-body);
+}.ds-accordion-item {
+	border: var(--ds-border-width) solid var(--ds-border-subtle);
+	border-radius: var(--ds-radius-lg);
+	background: var(--ds-bg-surface);
+	overflow: hidden;
+}.ds-accordion-header {
+	display: flex;
+	margin: 0;
+}.ds-accordion-trigger {
+	all: unset;
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ds-space-4);
+	padding: var(--ds-space-4);
+	color: var(--ds-text-primary);
+	font-size: var(--ds-font-size-lg);
+	font-weight: var(--ds-font-weight-regular);
+	cursor: pointer;
+	transition: background-color var(--ds-duration-fast) var(--ds-easing-standard);
+}.ds-accordion-trigger:hover:not([data-disabled]) {
+	background: var(--ds-bg-hover);
+}.ds-accordion-trigger[data-disabled] {
+	color: var(--ds-text-disabled);
+	cursor: not-allowed;
+}.ds-accordion-trigger:focus-visible {
+	outline: none;
+	/* Inset: the item clips an outer ring. */
+	box-shadow: inset 0 0 0 2px var(--ds-border-focus);
+	border-radius: var(--ds-radius-lg);
+}.ds-accordion-trigger__chevron {
+	flex: 0 0 auto;
+	color: var(--ds-text-primary);
+	transition: transform var(--ds-duration-slow) var(--ds-easing-standard);
+}.ds-accordion-trigger[data-state="open"] .ds-accordion-trigger__chevron {
+	transform: rotate(180deg);
+}.ds-accordion-content {
+	overflow: hidden;
+	color: var(--ds-text-secondary);
+	font-size: var(--ds-font-size-md);
+}/* Horizon collapse: height on the medium-accel curve, content opacity linear. */.ds-accordion-content[data-state="open"] {
+	animation:
+		ds-accordion-down var(--ds-duration-slow) var(--ds-easing-standard),
+		ds-accordion-fade var(--ds-duration-slow) linear;
+}.ds-accordion-content[data-state="closed"] {
+	animation:
+		ds-accordion-up var(--ds-duration-slow) var(--ds-easing-standard),
+		ds-accordion-fade var(--ds-duration-slow) linear reverse;
+}.ds-accordion-content__inner {
+	padding: 0 var(--ds-space-4) var(--ds-space-4);
+}
+}

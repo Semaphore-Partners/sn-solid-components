@@ -14,6 +14,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '../src/ui/Dialog';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../src/ui/Accordion';
+import { Badge } from '../src/ui/Badge';
+import { Card, CardBody, CardFooter, CardHeader, CardSubtitle, CardTitle } from '../src/ui/Card';
+import { Heading } from '../src/ui/Heading';
+import { Progress } from '../src/ui/Progress';
+import { Separator } from '../src/ui/Separator';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../src/ui/Tabs';
 
 const VARIANTS: ButtonVariant[] = ['primary', 'secondary', 'tertiary', 'negative', 'bare'];
 const SIZES: ButtonSize[] = ['xs', 'sm', 'md', 'lg', 'xl'];
@@ -115,6 +122,77 @@ function Spike() {
           </DialogContent>
         </Dialog>
       </p>
+
+      <h2>Heading</h2>
+      <div id="headings">
+        <For each={[1, 2, 3, 4, 5, 6] as const}>{(level) => <Heading level={level}>Heading {level}</Heading>}</For>
+      </div>
+
+      <h2>Badge</h2>
+      <div id="badges" style={{ display: 'flex', gap: '8px', 'align-items': 'center', 'flex-wrap': 'wrap' }}>
+        <For each={['neutral', 'accent', 'positive', 'negative', 'caution', 'outline'] as const}>
+          {(tone) => (
+            <>
+              <Badge tone={tone}>{tone}</Badge>
+              <Badge tone={tone} size="md" dot>
+                {tone} md
+              </Badge>
+            </>
+          )}
+        </For>
+      </div>
+
+      <h2>Card, Separator, Progress</h2>
+      <div style={{ display: 'flex', gap: '16px', 'align-items': 'flex-start' }}>
+        <Card id="card" style={{ width: '320px' }}>
+          <CardHeader>
+            <CardTitle>INC0010001</CardTitle>
+            <CardSubtitle>Network file shares access issue</CardSubtitle>
+          </CardHeader>
+          <CardBody>
+            <p>Upload</p>
+            <Progress id="progress" value={clicks() * 20} aria-label="Upload" />
+            <Separator style={{ margin: '12px 0' }} />
+            <Progress value={60} tone="positive" aria-label="Done" />
+          </CardBody>
+          <CardFooter>
+            <Button size="sm" onClick={() => setClicks((count) => count + 1)}>
+              Advance
+            </Button>
+          </CardFooter>
+        </Card>
+        <Card raised interactive style={{ width: '240px' }}>
+          <CardBody>Raised and interactive</CardBody>
+        </Card>
+        <div style={{ display: 'flex', height: '48px', gap: '12px', 'align-items': 'center' }}>
+          left <Separator orientation="vertical" /> right
+        </div>
+      </div>
+
+      <h2>Tabs</h2>
+      <Tabs id="tabs" defaultValue="notes">
+        <TabsList aria-label="Record">
+          <TabsTrigger value="notes">Notes</TabsTrigger>
+          <TabsTrigger value="history">History</TabsTrigger>
+          <TabsTrigger value="off" disabled>
+            Disabled
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="notes">Notes panel</TabsContent>
+        <TabsContent value="history">History panel</TabsContent>
+      </Tabs>
+
+      <h2>Accordion</h2>
+      <Accordion id="accordion" collapsible defaultValue={['a']} style={{ 'max-width': '480px' }}>
+        <AccordionItem value="a">
+          <AccordionTrigger>What is this?</AccordionTrigger>
+          <AccordionContent>ServiceNow's styles on Solid components.</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="b">
+          <AccordionTrigger>Does it animate?</AccordionTrigger>
+          <AccordionContent>It should open and close on height.</AccordionContent>
+        </AccordionItem>
+      </Accordion>
     </main>
   );
 }

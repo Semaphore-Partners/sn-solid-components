@@ -74,7 +74,10 @@ before changing it. The rules that differ from the wrappers:
 
 - **ui-react is the specification** for names, props, markup and `ds-*`
   classes; there is no adapter interface in the sdk. Unpack the package
-  (`npm pack @servicenow/ui-react`) to read a component before porting it.
+  (`npm pack @servicenow/ui-react`) and read both the component's
+  `dist/unstyled/<Name>.js` and its `.d.ts` before porting it: tone and size
+  names are not guessable (`caution` and `negative`, not `warning` and
+  `critical`), and a wrong one fails silently as an unstyled class.
 - **Solid 2's shape wins over React's.** `class` lists, not a `cx` helper;
   `create…` primitives that return the async read, not hooks returning
   `loading` and `error`; accessors in, never values.
@@ -90,6 +93,10 @@ before changing it. The rules that differ from the wrappers:
   imports Kobalte or the sdk. "Zero runtime dependencies" above is true of
   them, not of the `/ui` entries.
 - Look at a change on `docs-site/ui.html` (`pnpm docs`, then `/ui.html`).
+  Kobalte's tabs log Solid's `EFFECT_RELAY_TEAR` warning in a dev build on
+  their own, with none of our code involved; it is not ours to fix.
+- `test/ui/live/` runs against a real instance and is skipped unless
+  `SN_LIVE_URL`, `SN_LIVE_TOKEN` and `SN_LIVE_SYS_ID` are set. It only reads.
 
 ## Docs site (`docs-site/`, `main` only)
 

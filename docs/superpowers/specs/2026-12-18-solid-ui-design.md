@@ -90,6 +90,7 @@ does not apply here.
 | Hook arguments are values | The request is an accessor | It is read inside the memo, so the form follows a changing `sysId` |
 | `useInstanceOptions()` returns the options | It returns an accessor | A provider whose `instance` changes is followed |
 | `asChild` | Kobalte's `as` (`<DialogTrigger as={Button}>`) | The ecosystem's convention |
+| Radix's `value`/`onValueChange`, and `type="single"\|"multiple"` on Accordion | Kobalte's `value`/`onChange`, and `multiple` | The primitive's own props pass straight through |
 | `ReactNode` icon props read freely | Read once, through `<Show>` | A JSX prop creates its elements on each read |
 
 Still to decide as the port goes on: saving as an `action` (the starter's
@@ -100,27 +101,39 @@ offered Kobalte-style (`Dialog.Content`) beside the flat names ui-react uses.
 
 `Button`, `Dialog` (with its header, body, footer, title, description, trigger
 and close parts), `NowInstanceProvider`, `useInstanceOptions` and
-`createGlideForm`. 15 tests under `test/ui/`. A page to look at them,
+`createGlideForm`; then `Accordion`, `Badge`, `Card`, `Heading`, `Progress`,
+`Separator` and `Tabs`. 31 tests under `test/ui/`. `Progress` and `Separator`
+are plain elements with the right roles: neither needs a primitive. A page to look at them,
 `docs-site/ui.html`, served by `pnpm docs`.
 
 Checked in Chrome on that page: every button variant and size, a dialog
 opening with ServiceNow's enter and exit animations, focus moving in and
-returning to the trigger, Escape closing it, the side sheet, and the dark
-theme. No Solid development warnings.
+returning to the trigger, Escape closing it, the side sheet, the dark theme,
+tabs changing, the accordion opening and closing on ServiceNow's height
+animation, and the progress bar moving. One Solid development warning,
+`EFFECT_RELAY_TEAR` from Kobalte's tabs, which bare Kobalte tabs log too.
+
+Checked against a real instance (Australia patch 6), through
+`test/ui/live/`: `createGlideForm` under `NowInstanceProvider` loaded an
+incident with its schema (45 fields), layout (7 sections) and values, using an
+OAuth token and a custom `httpClient`. A `sysId` that matches no record does
+not reject: the sdk resolves a form with no values, so a caller has to check
+for that itself.
 
 Measured, minified, without Solid: `Button` 0.8 kB, `Dialog` 32.5 kB (Kobalte's
 dialog, focus trap, dismissable layer and scroll lock).
 
-Not checked: `createGlideForm` against a real instance (its tests stub
-`loadGlideForm`), and a build of a consuming app through the package's exports.
+Not checked: the sdk's default cookie-and-`g_ck` path from a page served by an
+instance, any write, and a build of a consuming app through the package's
+exports.
 
 ## What is left
 
-- 31 more components. ui-react has 33: Accordion, AlertDialog, Avatar, Badge,
-  Card, Checkbox, ContextMenu, DropdownMenu, FieldWrapper, Heading, HoverCard,
-  Input, NavigationMenu, NotificationMessage, NowField, NowForm, NowList,
-  Popover, Progress, RadioGroup, ReadOnlyValue, ScrollArea, Select, Separator,
-  Slider, Switch, Tabs, Textarea, Toggle, Tooltip, Typeahead. `NowForm` is the
+- 24 more components of ui-react's 33: AlertDialog, Avatar, Checkbox,
+  ContextMenu, DropdownMenu, FieldWrapper, HoverCard, Input, NavigationMenu,
+  NotificationMessage, NowField, NowForm, NowList, Popover, RadioGroup,
+  ReadOnlyValue, ScrollArea, Select, Slider, Switch, Textarea, Toggle,
+  Tooltip, Typeahead. `NowForm` is the
   large one (about 3,800 lines compiled in ui-react).
 - The other data primitives: submit, delete, actions, reference lookup, data
   lookup, dependent choices, list.

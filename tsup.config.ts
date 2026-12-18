@@ -28,7 +28,17 @@ const solidBabel: Plugin = {
 // The root is the Horizon wrappers, also reachable as `/seismic`. `/ui` is the
 // Solid-native components that mirror @servicenow/ui-react: a styled entry and
 // an unstyled one for each, plus the data primitives.
-const UI_COMPONENTS = ['Button', 'Dialog'];
+const UI_COMPONENTS = [
+  'Accordion',
+  'Badge',
+  'Button',
+  'Card',
+  'Dialog',
+  'Heading',
+  'Progress',
+  'Separator',
+  'Tabs',
+];
 // Reactive primitives over @servicenow/ui-sdk, where ui-react has hooks.
 const UI_PRIMITIVES = ['createGlideForm'];
 
