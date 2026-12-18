@@ -30,6 +30,42 @@
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
       }
+    },
+    "./seismic": {
+      "solid": "./dist/seismic/index.jsx",
+      "import": {
+        "types": "./dist/seismic/index.d.ts",
+        "default": "./dist/seismic/index.js"
+      }
+    },
+    "./ui": {
+      "solid": "./dist/ui/index.jsx",
+      "import": {
+        "types": "./dist/ui/index.d.ts",
+        "default": "./dist/ui/index.js"
+      }
+    },
+    "./ui/*.css": "./dist/ui/*.css",
+    "./ui/unstyled": {
+      "solid": "./dist/ui/unstyled/index.jsx",
+      "import": {
+        "types": "./dist/ui/unstyled/index.d.ts",
+        "default": "./dist/ui/unstyled/index.js"
+      }
+    },
+    "./ui/unstyled/*": {
+      "solid": "./dist/ui/unstyled/*.jsx",
+      "import": {
+        "types": "./dist/ui/unstyled/*.d.ts",
+        "default": "./dist/ui/unstyled/*.js"
+      }
+    },
+    "./ui/*": {
+      "solid": "./dist/ui/*.jsx",
+      "import": {
+        "types": "./dist/ui/*.d.ts",
+        "default": "./dist/ui/*.js"
+      }
     }
   },
   "publishConfig": {
@@ -121,11 +157,18 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
-    "build": "rm -rf dist && tsup",
+    "build": "rm -rf dist && tsup && node scripts/copy-ui-css.mjs",
     "prepare": "npm run build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "docs": "vite --config docs-site/vite.config.ts",
     "docs:build": "vite build --config docs-site/vite.config.ts"
-  }
+  },
+  "dependencies": {
+    "@kobalte/core": "^2.1.1",
+    "@servicenow/ui-sdk": "^1.0.0"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
 }

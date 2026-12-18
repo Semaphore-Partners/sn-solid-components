@@ -1,0 +1,118 @@
+@layer ui {.ds-button {
+	--_bg: var(--ds-color-accent-7);
+	--_bg-hover: var(--ds-color-accent-8);
+	--_bg-active: var(--ds-color-accent-9);
+	--_fg: var(--ds-text-inverse);
+	--_border: transparent;
+
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.375rem;
+	/* Size to content even when the button is a direct flex item of a
+     * container with `align-items: stretch` (the default). Without this,
+     * a button inside a `display: flex; flex-direction: column` parent
+     * stretches to fill the cross-axis — its visible text stays centered
+     * but the button's actual bounding box runs edge-to-edge, which
+     * throws off popper alignment for triggers (Radix aligns the popper
+     * to the trigger's real bounds, not its visual content). Setting an
+     * explicit cross-axis size suppresses the stretch. */
+	width: max-content;
+	border: var(--ds-border-width) solid var(--_border);
+	background: var(--_bg);
+	color: var(--_fg);
+	font-family: inherit;
+	font-weight: var(--ds-font-weight-regular);
+	line-height: 1;
+	border-radius: var(--ds-radius-md);
+	cursor: pointer;
+	transition:
+		background-color var(--ds-duration-fast) var(--ds-easing-standard),
+		border-color var(--ds-duration-fast) var(--ds-easing-standard),
+		color var(--ds-duration-fast) var(--ds-easing-standard),
+		box-shadow var(--ds-duration-fast) var(--ds-easing-standard);
+	white-space: nowrap;
+	user-select: none;
+}.ds-button:hover:not(:disabled):not([data-disabled]) {
+	background: var(--_bg-hover);
+}.ds-button:active:not(:disabled):not([data-disabled]) {
+	background: var(--_bg-active);
+}.ds-button:focus-visible {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+}.ds-button:disabled,
+.ds-button[data-disabled] {
+	cursor: not-allowed;
+	opacity: var(--ds-opacity-disabled);
+}/* ----- Sizes ----- */.ds-button--xs {
+	height: 24px;
+	padding: 0 var(--ds-space-2);
+	font-size: var(--ds-font-size-xs);
+	border-radius: var(--ds-radius-sm);
+}.ds-button--sm {
+	height: 32px;
+	padding: 0 var(--ds-space-3);
+	font-size: var(--ds-font-size-md);
+	border-radius: var(--ds-radius-sm);
+}.ds-button--md {
+	height: 40px;
+	padding: 0 var(--ds-space-4);
+	font-size: var(--ds-font-size-md);
+}.ds-button--lg {
+	height: 48px;
+	padding: 0 var(--ds-space-5);
+	font-size: var(--ds-font-size-xl);
+}.ds-button--xl {
+	height: 56px;
+	padding: 0 var(--ds-space-6);
+	font-size: var(--ds-font-size-xl);
+}/* ----- Variants ----- */.ds-button--primary {
+	--_bg: var(--ds-color-accent-7);
+	--_bg-hover: var(--ds-color-accent-8);
+	--_bg-active: var(--ds-color-accent-9);
+	--_fg: var(--ds-text-inverse);
+	--_border: transparent;
+}/* Horizon btn-secondary: grey fill, no border. */.ds-button--secondary {
+	--_bg: var(--ds-color-neutral-4);
+	/* Secondary mixed 10% / 18% toward the text color (black in light). */
+	--_bg-hover: color-mix(in srgb, var(--_bg), var(--ds-text-primary) 10%);
+	--_bg-active: color-mix(in srgb, var(--_bg), var(--ds-text-primary) 18%);
+	--_fg: var(--ds-color-neutral-9);
+	--_border: transparent;
+}/* Outline: tertiary actions still need a visible edge, and Horizon's
+ * borderless btn-light disappears on a white surface. */.ds-button--tertiary {
+	--_bg: transparent;
+	--_bg-hover: var(--ds-bg-hover);
+	--_bg-active: var(--ds-bg-active);
+	--_fg: var(--ds-text-primary);
+	--_border: var(--ds-color-neutral-5);
+}/* Horizon soft error. */.ds-button--negative {
+	--_bg: var(--ds-color-negative-2);
+	--_bg-hover: var(--ds-color-negative-3);
+	--_bg-active: var(--ds-color-negative-4);
+	--_fg: var(--ds-color-negative-8);
+	--_border: transparent;
+}.ds-button--bare {
+	--_bg: transparent;
+	--_bg-hover: var(--ds-bg-hover);
+	--_bg-active: var(--ds-bg-active);
+	--_fg: var(--ds-text-primary);
+	--_border: transparent;
+}/* ----- Icon-only ----- */.ds-button--icon {
+	padding: 0;
+	aspect-ratio: 1;
+	/* Let aspect-ratio compute width from the size variant's height,
+     * since .ds-button's base width: max-content would otherwise shrink
+     * the button to the icon's intrinsic width and break the square. */
+	width: auto;
+}.ds-button__icon {
+	display: inline-flex;
+	width: 16px;
+	height: 16px;
+	flex: 0 0 auto;
+}.ds-button--lg .ds-button__icon,
+.ds-button--xl .ds-button__icon {
+	width: 20px;
+	height: 20px;
+}
+}

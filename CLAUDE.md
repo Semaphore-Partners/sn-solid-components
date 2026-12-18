@@ -65,6 +65,32 @@ The API surface in `src/index.tsx` must not shrink. Names intentionally mirror `
 - Beware `createSignal(fn)`: it's the derived-signal form in Solid 2; seed function *values* with an updater (`createSignal(() => fn)`).
 - The build no longer uses `tsup-preset-solid` (Solid 1-only); `tsup.config.ts` drives `@solidjs/babel-plugin` directly, because tsup runs on esbuild, not vite. The tests and the gallery compile through the official `@solidjs/vite-plugin`.
 
+## `/ui`: Solid-native components (`src/ui/`, branch `solid-ui`)
+
+A second library in the same package: components that mirror
+`@servicenow/ui-react`, on Kobalte 2 primitives and `@servicenow/ui-sdk`, with
+ServiceNow's stylesheets. Read `docs/superpowers/specs/2026-12-18-solid-ui-design.md`
+before changing it. The rules that differ from the wrappers:
+
+- **ui-react is the specification** for names, props, markup and `ds-*`
+  classes; there is no adapter interface in the sdk. Unpack the package
+  (`npm pack @servicenow/ui-react`) to read a component before porting it.
+- **Solid 2's shape wins over React's.** `class` lists, not a `cx` helper;
+  `create…` primitives that return the async read, not hooks returning
+  `loading` and `error`; accessors in, never values.
+- **The stylesheets in `src/ui/*.css` are copied from ui-react and not edited.**
+  They select on Radix's `data-state`, so a part they style sets `data-state`
+  beside Kobalte's own attributes.
+- **Each component is two files:** `src/ui/unstyled/<Name>.tsx` holds it, and
+  `src/ui/<Name>.tsx` imports its stylesheets and re-exports it. Add the name
+  to `UI_COMPONENTS` in `tsup.config.ts`.
+- **A context's default is `null`, not `undefined`:** Solid 2 throws when a
+  context with an `undefined` default is read with no provider.
+- The wrappers stay dependency-free: nothing under `src/` outside `src/ui/`
+  imports Kobalte or the sdk. "Zero runtime dependencies" above is true of
+  them, not of the `/ui` entries.
+- Look at a change on `docs-site/ui.html` (`pnpm docs`, then `/ui.html`).
+
 ## Docs site (`docs-site/`, `main` only)
 
 `pnpm docs` runs a Vite app: a written guide (`docs-site/guide.ts`) followed by a gallery that renders every wrapper against the **real** HDS

@@ -35,6 +35,17 @@ which is published under the MIT License:
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
 
+## Code and styles derived from ServiceNow's UI library
+
+The `/ui` components mirror the component names, props, markup and `ds-*`
+class names of
+[`@servicenow/ui-react`](https://www.npmjs.com/package/@servicenow/ui-react),
+and the stylesheets in `src/ui/*.css` (published as `dist/ui/*.css`) are copied
+from it unchanged. It is published under the MIT License, Copyright (c) 2026
+ServiceNow, Inc., with the same terms as quoted above. The close icon in
+`Dialog` is from [Radix Icons](https://www.radix-ui.com/icons) (MIT,
+Copyright (c) 2022 WorkOS).
+
 ## What the docs site bundles
 
 The published package contains none of ServiceNow's code: it refers to the

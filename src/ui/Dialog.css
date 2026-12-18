@@ -1,0 +1,176 @@
+@layer ui {.ds-dialog-content {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	box-sizing: border-box;
+	width: calc(100vw - 32px);
+	max-width: 512px;
+	max-height: 85vh;
+	overflow: auto;
+	padding: var(--ds-space-5) var(--ds-space-6);
+	display: flex;
+	flex-direction: column;
+	gap: var(--ds-space-3);
+	z-index: var(--ds-z-dialog);
+}/* Qualified with .ds-panel so it beats the shared panel shape whatever order
+   the component CSS files are concatenated in. */.ds-dialog-content.ds-panel {
+	border: 0;
+	border-radius: var(--ds-radius-xl);
+	box-shadow: var(--ds-shadow-overlay);
+}.ds-dialog-content--sm {
+	max-width: 300px;
+}.ds-dialog-content--lg {
+	max-width: 800px;
+}.ds-dialog-content--xl {
+	max-width: 1140px;
+}/* Sectioned layout: when the content holds a DialogBody, the sections own the
+   padding and only the body scrolls, so the header and footer stay put. A
+   dialog without one keeps the single padded column above. */.ds-dialog-content:has(> .ds-dialog-body) {
+	padding: 0;
+	gap: 0;
+	overflow: hidden;
+}.ds-dialog-header {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ds-space-1);
+	flex: none;
+	/* Clears the 32px close button in the corner. */
+	padding-block: var(--ds-space-5);
+	padding-inline: var(--ds-space-6) var(--ds-space-10);
+}/* A title or description placed beside a DialogBody without a DialogHeader
+   gets the header's padding. */.ds-dialog-content:has(> .ds-dialog-body)
+> :is(.ds-dialog-title, .ds-dialog-description) {
+	flex: none;
+	padding-inline: var(--ds-space-6) var(--ds-space-10);
+}.ds-dialog-content:has(> .ds-dialog-body)
+	> :is(.ds-dialog-title, .ds-dialog-description):first-child {
+	padding-top: var(--ds-space-5);
+}.ds-dialog-content:has(> .ds-dialog-body)
+	> .ds-dialog-title
+	+ .ds-dialog-description {
+	margin-top: var(--ds-space-1);
+}.ds-dialog-body {
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: auto;
+	padding: var(--ds-space-5) var(--ds-space-6);
+}.ds-dialog-content:has(> .ds-dialog-body)
+	> .ds-dialog-header
+	+ .ds-dialog-body {
+	padding-top: 0;
+}.ds-dialog-content:has(> .ds-dialog-body) > .ds-dialog-footer {
+	flex: none;
+	margin-top: 0;
+	padding: var(--ds-space-5) var(--ds-space-6);
+}/* Keep the body/footer gap on the footer, outside the body's scroll
+   container — padding at the bottom of a scrolled body isn't visible, so the
+   buttons would sit flush against the scrolling text. */.ds-dialog-content:has(> .ds-dialog-body)
+> .ds-dialog-body:has(+ .ds-dialog-footer) {
+	padding-bottom: 0;
+}/*
+ * The dialog is centered via `transform: translate(-50%, -50%)` on the
+ * base rule. The shared ds-popper-in / ds-popper-out keyframes only
+ * animate `transform: scale(...)`, which during the animation REPLACES
+ * the centering translate — making the dialog visibly snap into place
+ * when the animation ends and the base transform takes over.
+ *
+ * Use dialog-specific keyframes that preserve the translate alongside
+ * the scale, so the centering is maintained throughout the animation.
+ * The content element carries both `ds-panel` and `ds-dialog-content`
+ * (see Dialog.tsx), so we qualify the selector with BOTH classes: that
+ * out-specifies the shared `.ds-panel[data-state]` rule and wins no
+ * matter how the component CSS files are concatenated. (The proto-css
+ * bundle orders them alphabetically, so Overlay's `.ds-panel` rule
+ * actually lands AFTER this file — source order alone would lose.)
+ */@keyframes ds-dialog-in {
+	from {
+		transform: translate(-50%, -50%) scale(0.95);
+	}
+	to {
+		transform: translate(-50%, -50%) scale(1);
+	}
+}@keyframes ds-dialog-out {
+	from {
+		transform: translate(-50%, -50%) scale(1);
+	}
+	to {
+		transform: translate(-50%, -50%) scale(0.95);
+	}
+}/* Horizon modal: scale on the enter/exit curves, opacity linear. */.ds-dialog-content.ds-panel[data-state="open"] {
+	animation:
+		ds-overlay-fade-in var(--ds-duration-normal) linear,
+		ds-dialog-in var(--ds-duration-normal) var(--ds-easing-enter);
+}.ds-dialog-content.ds-panel[data-state="closed"] {
+	animation:
+		ds-overlay-fade-out var(--ds-duration-fast) linear,
+		ds-dialog-out var(--ds-duration-fast) var(--ds-easing-exit);
+}/* Side sheet: full height at the inline end. Logical offsets resolve to the
+   same physical properties as the centered rules above and win on
+   specificity, so it docks correctly in RTL too. */.ds-dialog-content.ds-dialog-content--end {
+	inset-block: 0;
+	inset-inline-start: auto;
+	inset-inline-end: 0;
+	transform: none;
+	max-height: none;
+	--_sheet-from: 100%;
+}.ds-dialog-content.ds-dialog-content--end:dir(rtl) {
+	--_sheet-from: -100%;
+}.ds-dialog-content.ds-dialog-content--end.ds-panel {
+	border-start-start-radius: var(--ds-radius-xl);
+	border-end-start-radius: var(--ds-radius-xl);
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+}@keyframes ds-sheet-in {
+	from {
+		transform: translateX(var(--_sheet-from));
+	}
+}@keyframes ds-sheet-out {
+	to {
+		transform: translateX(var(--_sheet-from));
+	}
+}.ds-dialog-content--end.ds-dialog-content.ds-panel[data-state="open"] {
+	animation: ds-sheet-in var(--ds-duration-slow) var(--ds-easing-enter);
+}.ds-dialog-content--end.ds-dialog-content.ds-panel[data-state="closed"] {
+	animation: ds-sheet-out var(--ds-duration-fast) var(--ds-easing-exit);
+}.ds-dialog-title {
+	margin: 0;
+	font-family: var(--ds-font-family-heading);
+	font-size: var(--ds-font-size-2xl);
+	font-weight: var(--ds-font-weight-regular);
+	line-height: 1.4;
+	color: var(--ds-text-primary);
+}.ds-dialog-description {
+	margin: 0;
+	color: var(--ds-text-tertiary);
+	font-size: var(--ds-font-size-lg);
+	line-height: var(--ds-line-height-loose);
+}.ds-dialog-footer {
+	display: flex;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: var(--ds-space-2);
+	margin-top: var(--ds-space-5);
+}.ds-dialog-close {
+	position: absolute;
+	inset-block-start: 13px;
+	inset-inline-end: 13px;
+	background: transparent;
+	border: 0;
+	color: var(--ds-text-primary);
+	width: 32px;
+	height: 32px;
+	border-radius: var(--ds-radius-full);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+}.ds-dialog-close:hover {
+	background: var(--ds-bg-hover);
+}.ds-dialog-close:active {
+	background: var(--ds-bg-active);
+}.ds-dialog-close:focus-visible {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+}
+}

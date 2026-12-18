@@ -11,6 +11,16 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 - Starter: the component's tag is now `x-acme-incident-card`. An instance
   refuses a deploy whose tag does not start with its vendor code, which the
   starter's README and the guide now say.
+- `/ui`: the start of Solid-native components that mirror
+  `@servicenow/ui-react`, built on Kobalte and `@servicenow/ui-sdk`, with
+  ServiceNow's stylesheets. So far `Button`, `Dialog`, `NowInstanceProvider`
+  and `createGlideForm`, each component styled (`/ui/Button`) and unstyled
+  (`/ui/unstyled/Button`). See
+  `docs/superpowers/specs/2026-12-18-solid-ui-design.md`.
+- `/seismic` exports the Horizon wrappers under their own name. The package
+  root still exports them too.
+- The package now has dependencies, `@kobalte/core` and `@servicenow/ui-sdk`.
+  Only the `/ui` entries import them.
 
 ## 0.3.0 (December 2026)
 
