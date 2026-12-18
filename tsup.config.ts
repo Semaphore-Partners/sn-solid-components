@@ -42,9 +42,12 @@ const UI_COMPONENTS = [
   'Heading',
   'HoverCard',
   'Input',
+  'NavigationMenu',
+  'NotificationMessage',
   'Popover',
   'Progress',
   'RadioGroup',
+  'ReadOnlyValue',
   'ScrollArea',
   'Select',
   'Separator',
@@ -54,6 +57,7 @@ const UI_COMPONENTS = [
   'Textarea',
   'Toggle',
   'Tooltip',
+  'Typeahead',
 ];
 // Reactive primitives over @servicenow/ui-sdk, where ui-react has hooks.
 const UI_PRIMITIVES = ['createGlideForm'];

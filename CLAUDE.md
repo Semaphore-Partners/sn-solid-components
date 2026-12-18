@@ -95,6 +95,9 @@ before changing it. The rules that differ from the wrappers:
 - **`Select` takes its options as data** (`options={[{ value, label }]}`),
   as Kobalte's does, and renders its own rows; there is no `SelectItem` per
   option in the caller's JSX as in ui-react. Groups are not ported.
+- **`NavigationMenu` and `Typeahead` are our own**, with no Kobalte primitive
+  under them (the typeahead uses only its popper). `Typeahead` takes the
+  row renderer as its child, `{(option) => …}`, not a `renderOption` prop.
 - **Both menus come from one factory**, `unstyled/menuParts.tsx`. Kobalte does
   not export its menu's open state, so each root (and each `Sub`) keeps its
   own and hands it down for `data-state`.

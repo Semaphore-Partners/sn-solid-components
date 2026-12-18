@@ -1,0 +1,164 @@
+@layer ui {/* One notification card: a soft callout keyed to its level, so an advisory
+   note never borrows an error's colour. The border is the level colour at
+   10% into the surface (Horizon `alert-soft`). */.ds-notification {
+	position: relative;
+	/* Clips the auto-dismiss bar to the rounded corners. */
+	overflow: hidden;
+	display: flex;
+	align-items: flex-start;
+	gap: var(--ds-space-3);
+	padding: var(--ds-space-3) var(--ds-space-4);
+	border: var(--ds-border-width) solid var(--ds-border-subtle);
+	border-radius: var(--ds-radius-md);
+	background: var(--ds-bg-subtle);
+	font-family: var(--ds-font-family-body);
+}.ds-notification--negative {
+	border-color: color-mix(
+		in srgb,
+		var(--ds-color-negative-7) 10%,
+		var(--ds-bg-surface)
+	);
+	background: var(--ds-color-negative-1);
+}.ds-notification--caution {
+	border-color: color-mix(
+		in srgb,
+		var(--ds-color-caution-7) 10%,
+		var(--ds-bg-surface)
+	);
+	background: var(--ds-color-caution-1);
+}/* Level icon, centred on the first text line. */.ds-notification__icon {
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+	margin-top: 0.125rem;
+	color: var(--ds-text-primary);
+}.ds-notification--negative .ds-notification__icon {
+	color: var(--ds-color-negative-7);
+}.ds-notification--caution .ds-notification__icon {
+	color: var(--ds-color-caution-7);
+}.ds-notification__text {
+	flex: 1;
+	margin: 0;
+	font-size: var(--ds-font-size-md);
+	line-height: var(--ds-line-height-normal);
+	color: var(--ds-text-primary);
+}.ds-notification--negative .ds-notification__text {
+	color: var(--ds-color-negative-7);
+}.ds-notification--caution .ds-notification__text {
+	color: var(--ds-color-caution-7);
+}.ds-notification__heading {
+	display: block;
+	margin-bottom: var(--ds-space-1);
+	font-size: var(--ds-font-size-lg);
+	font-weight: var(--ds-font-weight-regular);
+}/* Its own line and a quieter colour, so it reads as diagnostic detail rather
+   than running into the message above it. */.ds-notification__detail {
+	display: block;
+	margin-top: var(--ds-space-1);
+	color: var(--ds-text-tertiary);
+	font-size: var(--ds-font-size-sm);
+	white-space: pre-wrap;
+}.ds-notification__dismiss {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	/* Centred on the first text line without growing the card. */
+	margin: -6px -8px -6px 0;
+	padding: 0;
+	border: 0;
+	border-radius: var(--ds-radius-full);
+	background: none;
+	color: var(--ds-color-neutral-9);
+	font-size: var(--ds-font-size-md);
+	line-height: 1;
+	cursor: pointer;
+}.ds-notification__dismiss:hover {
+	background: color-mix(in srgb, currentColor 10%, transparent);
+}.ds-notification__dismiss:focus-visible {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+}/* Auto-dismiss countdown: a 3px bar in the level colour, shrinking linearly
+   over --_duration and holding while the message is paused. */@keyframes ds-notification-timer {
+	from {
+		transform: scaleX(1);
+	}
+	to {
+		transform: scaleX(0);
+	}
+}.ds-notification__timer {
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	height: 3px;
+	background: var(--ds-color-accent-7);
+	transform-origin: left;
+	animation: ds-notification-timer var(--_duration) linear forwards;
+}[dir="rtl"] .ds-notification__timer {
+	transform-origin: right;
+}.ds-notification--negative .ds-notification__timer {
+	background: var(--ds-color-negative-7);
+}.ds-notification--caution .ds-notification__timer {
+	background: var(--ds-color-caution-7);
+}.ds-notification[data-paused] .ds-notification__timer {
+	animation-play-state: paused;
+}/* Inline: an ordinary column, in flow. */.ds-notification-stack--inline {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ds-space-2);
+}/* Toast: floating at the top centre of the viewport. Portaled to <body>, so it
+   inherits nothing from the calling tree and sets its own font. */.ds-notification-stack--toast {
+	position: fixed;
+	top: var(--ds-space-4);
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: var(--ds-z-toast);
+	/* Grid rather than flex: every card lands in the same cell, so they overlap
+	   and DOM order paints the newest (last) in front with no z-index needed. */
+	display: grid;
+	width: max-content;
+	max-width: min(32rem, calc(100vw - 2 * var(--ds-space-4)));
+}.ds-notification-stack--toast > * {
+	grid-area: 1 / 1;
+	/* Lifted off the page, so a card needs a shadow; inline it has none. */
+	box-shadow: var(--ds-shadow-lg);
+	/* Scaled from the top edge, so a card behind is revealed below the one in
+	   front rather than centred under it. */
+	transform-origin: top center;
+	transition: transform var(--ds-duration-normal) var(--ds-easing-standard);
+}/* Counted from the end, because the last child is the front of the stack. The
+   front card needs no transform; the ones behind step down and in, each leaving
+   a sliver visible. Everything past the third shares the third's offset — those
+   cards aren't dropped, they surface as the ones ahead are dismissed. */.ds-notification-stack--toast > :nth-last-child(2) {
+	transform: translateY(var(--ds-space-2)) scale(0.96);
+}.ds-notification-stack--toast > :nth-last-child(n + 3) {
+	transform: translateY(var(--ds-space-4)) scale(0.92);
+}/* Horizon toast entrance: rises 20px and scales up from 0.95 while fading in.
+   Uses `translate`/`scale` so it composes with the stacking `transform`. Cards
+   that mount together stagger 50ms apart. */@keyframes ds-toast-in {
+	from {
+		opacity: 0;
+		translate: 0 20px;
+		scale: 0.95;
+	}
+}.ds-notification-stack--toast > * {
+	animation: ds-toast-in var(--ds-duration-slow) var(--ds-easing-standard)
+		backwards;
+}.ds-notification-stack--toast > :nth-child(2) {
+	animation-delay: 50ms;
+}.ds-notification-stack--toast > :nth-child(n + 3) {
+	animation-delay: 100ms;
+}@media (prefers-reduced-motion: reduce) {
+	.ds-notification-stack--toast > * {
+		transition: none;
+		animation: none;
+	}
+
+	/* Still dismisses on time; just no moving bar. */
+	.ds-notification__timer {
+		display: none;
+	}
+}
+}

@@ -55,6 +55,17 @@ import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } 
 import { ScrollArea } from '../src/ui/ScrollArea';
 import { Select, SelectContent, SelectTrigger, SelectValue } from '../src/ui/Select';
 import { Slider } from '../src/ui/Slider';
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from '../src/ui/NavigationMenu';
+import { NotificationMessage, NotificationStack } from '../src/ui/NotificationMessage';
+import { ReadOnlyValue } from '../src/ui/ReadOnlyValue';
+import { Typeahead } from '../src/ui/Typeahead';
 import { Checkbox } from '../src/ui/Checkbox';
 import { Field, Input } from '../src/ui/Input';
 import { RadioGroup, RadioGroupItem } from '../src/ui/RadioGroup';
@@ -395,8 +406,70 @@ function Spike() {
           </For>
         </ScrollArea>
       </div>
+
+      <h2>NavigationMenu, NotificationMessage, ReadOnlyValue, Typeahead</h2>
+      <div id="batch6" style={{ display: 'grid', gap: '20px', 'max-width': '640px', padding: '0 0 360px' }}>
+        <NavigationMenu aria-label="Main">
+          <NavigationMenuList>
+            <NavigationMenuItem>
+              <NavigationMenuLink href="#home" active>
+                Home
+              </NavigationMenuLink>
+            </NavigationMenuItem>
+            <NavigationMenuItem>
+              <NavigationMenuTrigger id="nav-trigger">Work</NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <div style={{ display: 'grid' }}>
+                  <NavigationMenuLink href="#incidents">Incidents</NavigationMenuLink>
+                  <NavigationMenuLink href="#changes">Changes</NavigationMenuLink>
+                </div>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+            <NavigationMenuItem>
+              <NavigationMenuTrigger>Admin</NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <NavigationMenuLink href="#properties">Properties</NavigationMenuLink>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+          </NavigationMenuList>
+        </NavigationMenu>
+        <NotificationStack id="notes">
+          <NotificationMessage heading="Saved" detail="INC0000002">
+            The incident was updated.
+          </NotificationMessage>
+          <NotificationMessage level="caution" onDismiss={() => {}}>
+            Two fields were left empty.
+          </NotificationMessage>
+          <NotificationMessage level="negative" onDismiss={() => {}} autoDismiss={600000}>
+            The save failed.
+          </NotificationMessage>
+        </NotificationStack>
+        <ReadOnlyValue name="number" value="INC0000002" />
+        <TypeaheadDemo />
+      </div>
     </main>
   );
 }
 
 render(() => <Spike />, document.getElementById('root')!);
+
+function TypeaheadDemo() {
+  const PEOPLE = ['Abel Tuter', 'Beth Anglin', 'Charlie Whitherspoon', 'David Loo', 'Fred Luddy', 'Joe Employee'].map(
+    (label, index) => ({ value: String(index), label }),
+  );
+  const [chosen, setChosen] = createSignal<(typeof PEOPLE)[number] | null>(PEOPLE[0]);
+  const [query, setQuery] = createSignal('');
+  const matches = () => (query() ? PEOPLE.filter((person) => person.label.toLowerCase().includes(query().toLowerCase())) : []);
+  return (
+    <Typeahead
+      id="typeahead"
+      aria-label="Caller"
+      valueLabel={chosen()?.label}
+      selectedValue={chosen()?.value}
+      options={matches()}
+      onSearch={setQuery}
+      onSelect={setChosen}
+      onClear={() => setChosen(null)}
+    />
+  );
+}

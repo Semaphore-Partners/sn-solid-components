@@ -15,11 +15,12 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
   `@servicenow/ui-react`, built on Kobalte and `@servicenow/ui-sdk`, with
   ServiceNow's stylesheets. So far `Accordion`, `AlertDialog`, `Avatar`,
   `Badge`, `Button`, `Card`, `Checkbox`, `ContextMenu`, `Dialog`,
-  `DropdownMenu`, `Heading`, `HoverCard`, `Input` (with `Field`), `Popover`,
-  `Progress`, `RadioGroup`, `ScrollArea`, `Select`, `Separator`, `Slider`,
-  `Switch`, `Tabs`, `Textarea`, `Toggle` (with `ToggleGroup`), `Tooltip`,
-  `NowInstanceProvider` and `createGlideForm`, each component styled (`/ui/Button`) and unstyled
-  (`/ui/unstyled/Button`). See
+  `DropdownMenu`, `Heading`, `HoverCard`, `Input` (with `Field`),
+  `NavigationMenu`, `NotificationMessage`, `Popover`, `Progress`,
+  `RadioGroup`, `ReadOnlyValue`, `ScrollArea`, `Select`, `Separator`,
+  `Slider`, `Switch`, `Tabs`, `Textarea`, `Toggle` (with `ToggleGroup`),
+  `Tooltip`, `Typeahead`, `NowInstanceProvider` and `createGlideForm`, each
+  component styled (`/ui/Button`) and unstyled (`/ui/unstyled/Button`). See
   `docs/superpowers/specs/2026-12-18-solid-ui-design.md`.
 - `/seismic` exports the Horizon wrappers under their own name. The package
   root still exports them too.

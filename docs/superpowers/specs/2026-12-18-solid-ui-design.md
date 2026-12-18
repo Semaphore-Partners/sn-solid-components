@@ -110,8 +110,16 @@ and close parts), `NowInstanceProvider`, `useInstanceOptions` and
 `Separator` and `Tabs`; then `Checkbox`, `Input` (with `Field`), `RadioGroup`,
 `Switch`, `Textarea` and `Toggle` (with `ToggleGroup`); then `AlertDialog`,
 `Avatar`, `HoverCard`, `Popover` and `Tooltip`; then `ContextMenu`,
-`DropdownMenu`, `ScrollArea`, `Select` and `Slider`. 58 tests under
+`DropdownMenu`, `ScrollArea`, `Select` and `Slider`; then `NavigationMenu`,
+`NotificationMessage`, `ReadOnlyValue` and `Typeahead`. 67 tests under
 `test/ui/`.
+
+`NavigationMenu` and `Typeahead` are our own, not Kobalte's. Kobalte's
+navigation menu is a menubar (`role="menu"`, arrow keys), where ui-react's
+is Radix's bar of disclosures and links, and its styles expect that DOM.
+ui-react's typeahead is hand-built too; ours keeps its DOM and uses
+Kobalte's popper for placement in place of its own measuring, so the page
+is not scroll-locked while the list is open.
 
 `ScrollArea` scrolls with the browser's own scrollbars, thinned, where
 ui-react draws its own: Kobalte has no scroll area, and a drawn scrollbar is
@@ -152,10 +160,11 @@ exports.
 
 ## What is left
 
-- 8 more components of ui-react's 33: FieldWrapper, NavigationMenu,
-  NotificationMessage, NowField, NowForm, NowList, ReadOnlyValue, Typeahead.
-- `Select`'s option groups (`SelectGroup`, `SelectLabel`, `SelectSeparator`). `NowForm` is the
-  large one (about 3,800 lines compiled in ui-react).
+- 4 more components of ui-react's 33, the form family: FieldWrapper, NowField,
+  NowForm, NowList. `NowForm` is the large one (about 3,800 lines compiled in
+  ui-react).
+- `Select`'s option groups (`SelectGroup`, `SelectLabel`, `SelectSeparator`).
+- `NavigationMenuViewport`, the one shared panel that resizes between items.
 - The other data primitives: submit, delete, actions, reference lookup, data
   lookup, dependent choices, list.
 - A way to re-copy the stylesheets when ui-react releases.

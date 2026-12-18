@@ -1,0 +1,199 @@
+import { createContext, createEffect, createUniqueId, omit, Show, useContext } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createControllable } from './controllable';
+import { Icon } from './icons';
+
+type NavContext = {
+  open: () => string | null;
+  setOpen: (value: string | null) => void;
+  /** Open, or close with `null`, after the pointer has rested. */
+  schedule: (value: string | null) => void;
+  cancel: () => void;
+};
+const NavigationMenuContext = createContext<NavContext | null>(null);
+const NavigationItemContext = createContext<{ value: string; contentId: string; triggerId: string } | null>(null);
+
+function useNav(part: string): NavContext {
+  const context = useContext(NavigationMenuContext);
+  if (!context) throw new Error(`${part} must be inside a NavigationMenu`);
+  return context;
+}
+function useItem(part: string) {
+  const context = useContext(NavigationItemContext);
+  if (!context) throw new Error(`${part} must be inside a NavigationMenuItem`);
+  return context;
+}
+
+type Handler<E extends Event> = ((event: E) => void) | undefined;
+
+export type NavigationMenuProps = Omit<JSX.HTMLAttributes<HTMLElement>, 'onChange'> & {
+  /** The `value` of the item whose panel is open, or `null`. */
+  value?: string | null;
+  defaultValue?: string | null;
+  onChange?: (value: string | null) => void;
+  /** How long the pointer rests on a trigger before its panel opens. Default 200ms. */
+  delay?: number;
+};
+
+/**
+ * A bar of links, some opening a panel of more links. The panels are plain
+ * disclosures, not menus: Tab moves through them like the rest of the page.
+ */
+export function NavigationMenu(props: NavigationMenuProps): JSX.Element {
+  const rest = omit(props, 'class', 'value', 'defaultValue', 'onChange', 'delay', 'onKeyDown', 'onFocusOut');
+  const [open, setOpen] = createControllable<string | null>(
+    () => props.value,
+    () => props.defaultValue ?? null,
+    (next) => props.onChange?.(next),
+  );
+  let root: HTMLElement | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const cancel = () => clearTimeout(timer);
+  const schedule = (value: string | null) => {
+    cancel();
+    // Moving between panels is immediate; only the first one waits.
+    const wait = value === null ? 150 : open() === null ? (props.delay ?? 200) : 0;
+    timer = setTimeout(() => setOpen(value), wait);
+  };
+
+  createEffect(
+    () => open() !== null,
+    (isOpen) => {
+      if (!isOpen) return;
+      const onPointerDown = (event: PointerEvent) => {
+        if (!root?.contains(event.target as Node)) setOpen(null);
+      };
+      document.addEventListener('pointerdown', onPointerDown, true);
+      return () => document.removeEventListener('pointerdown', onPointerDown, true);
+    },
+  );
+
+  return (
+    <NavigationMenuContext value={{ open, setOpen, schedule, cancel }}>
+      <nav
+        {...rest}
+        ref={(element) => {
+          root = element;
+        }}
+        class={['ds-nav-root', props.class]}
+        onKeyDown={(event) => {
+          (props.onKeyDown as Handler<KeyboardEvent>)?.(event);
+          const current = open();
+          if (event.key !== 'Escape' || current === null) return;
+          setOpen(null);
+          root?.querySelector<HTMLElement>(`[data-nav-trigger="${current}"]`)?.focus();
+        }}
+        onFocusOut={(event) => {
+          (props.onFocusOut as Handler<FocusEvent>)?.(event);
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(null);
+        }}
+      />
+    </NavigationMenuContext>
+  );
+}
+
+export function NavigationMenuList(props: JSX.HTMLAttributes<HTMLUListElement>): JSX.Element {
+  return <ul {...omit(props, 'class')} class={['ds-nav-list', props.class]} />;
+}
+
+export type NavigationMenuItemProps = JSX.LiHTMLAttributes<HTMLLIElement> & {
+  /** A name for the item, for a controlled menu. One is made up if you give none. */
+  value?: string;
+};
+
+/** One entry in the bar: a link, or a trigger with its content. */
+export function NavigationMenuItem(props: NavigationMenuItemProps): JSX.Element {
+  const id = createUniqueId();
+  // Read once: an item's name does not change.
+  const value = (props as { value?: string }).value ?? id;
+  return (
+    <NavigationItemContext value={{ value, contentId: `${id}-content`, triggerId: `${id}-trigger` }}>
+      <li {...omit(props, 'class', 'value')} class={['ds-nav-item', props.class]} />
+    </NavigationItemContext>
+  );
+}
+
+/** The button that opens its item's content, on click or on a rested hover. */
+export function NavigationMenuTrigger(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>): JSX.Element {
+  const nav = useNav('NavigationMenuTrigger');
+  const item = useItem('NavigationMenuTrigger');
+  const isOpen = () => nav.open() === item.value;
+  const rest = omit(props, 'class', 'children', 'onClick', 'onPointerEnter', 'onPointerLeave');
+  return (
+    <button
+      type="button"
+      id={item.triggerId}
+      {...rest}
+      class={['ds-nav-trigger', props.class]}
+      data-nav-trigger={item.value}
+      data-state={isOpen() ? 'open' : 'closed'}
+      aria-expanded={isOpen() ? 'true' : 'false'}
+      aria-controls={isOpen() ? item.contentId : undefined}
+      onClick={(event) => {
+        (props.onClick as Handler<MouseEvent>)?.(event);
+        nav.cancel();
+        nav.setOpen(isOpen() ? null : item.value);
+      }}
+      onPointerEnter={(event) => {
+        (props.onPointerEnter as Handler<PointerEvent>)?.(event);
+        if (event.pointerType === 'mouse' && !isOpen()) nav.schedule(item.value);
+      }}
+      onPointerLeave={(event) => {
+        (props.onPointerLeave as Handler<PointerEvent>)?.(event);
+        if (event.pointerType === 'mouse') isOpen() ? nav.schedule(null) : nav.cancel();
+      }}
+    >
+      {props.children}
+      <Icon name="chevronDown" class="ds-nav-trigger__caret" />
+    </button>
+  );
+}
+
+/** The panel under a trigger. It is only in the page while open. */
+export function NavigationMenuContent(props: JSX.HTMLAttributes<HTMLDivElement>): JSX.Element {
+  const nav = useNav('NavigationMenuContent');
+  const item = useItem('NavigationMenuContent');
+  const rest = omit(props, 'class', 'onPointerEnter', 'onPointerLeave');
+  return (
+    <Show when={nav.open() === item.value}>
+      <div
+        id={item.contentId}
+        aria-labelledby={item.triggerId}
+        {...rest}
+        class={['ds-nav-content', props.class]}
+        data-state="open"
+        onPointerEnter={(event) => {
+          (props.onPointerEnter as Handler<PointerEvent>)?.(event);
+          nav.cancel();
+        }}
+        onPointerLeave={(event) => {
+          (props.onPointerLeave as Handler<PointerEvent>)?.(event);
+          if (event.pointerType === 'mouse') nav.schedule(null);
+        }}
+      />
+    </Show>
+  );
+}
+
+export type NavigationMenuLinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
+  /** This link is the current page. */
+  active?: boolean;
+};
+
+/** A link, in the bar or in a panel. Following one closes the open panel. */
+export function NavigationMenuLink(props: NavigationMenuLinkProps): JSX.Element {
+  const nav = useNav('NavigationMenuLink');
+  return (
+    <a
+      {...omit(props, 'class', 'active', 'onClick')}
+      class={['ds-nav-link', props.class]}
+      data-active={props.active ? '' : undefined}
+      aria-current={props.active ? 'page' : undefined}
+      onClick={(event) => {
+        (props.onClick as Handler<MouseEvent>)?.(event);
+        nav.cancel();
+        nav.setOpen(null);
+      }}
+    />
+  );
+}
