@@ -1,4 +1,4 @@
-import { createContext, createEffect, createSignal, createUniqueId, omit, Show, useContext } from 'solid-js';
+import { createContext, createEffect, createSignal, createUniqueId, omit, onSettled, Show, useContext } from 'solid-js';
 import { Portal } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
 import { createControllable } from './controllable';
@@ -54,6 +54,8 @@ export function NavigationMenu(props: NavigationMenuProps): JSX.Element {
   let root: HTMLElement | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const cancel = () => clearTimeout(timer);
+  // A hover still waiting must not open a menu that has gone.
+  onSettled(() => cancel);
   const schedule = (value: string | null) => {
     cancel();
     // Moving between panels is immediate; only the first one waits.
@@ -90,7 +92,10 @@ export function NavigationMenu(props: NavigationMenuProps): JSX.Element {
         }}
         onFocusOut={(event) => {
           (props.onFocusOut as Handler<FocusEvent>)?.(event);
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(null);
+          // Focus going nowhere (a press on the panel's own text or padding)
+          // is not focus leaving: a press outside is handled where it lands.
+          const to = event.relatedTarget as Node | null;
+          if (to && !event.currentTarget.contains(to)) setOpen(null);
         }}
       />
     </NavigationMenuContext>

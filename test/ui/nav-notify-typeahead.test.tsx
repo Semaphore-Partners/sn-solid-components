@@ -343,3 +343,52 @@ describe('Typeahead', () => {
     expect(document.querySelector('.ds-typeahead__panel')).toBeNull();
   });
 });
+
+describe('NavigationMenu and Typeahead, found in review', () => {
+  const menu = (onChange: (value: string | null) => void) => () => (
+    <NavigationMenu aria-label="Main" onChange={onChange}>
+      <NavigationMenuList>
+        <NavigationMenuItem value="work">
+          <NavigationMenuTrigger>Work</NavigationMenuTrigger>
+          <NavigationMenuContent>
+            <NavigationMenuLink href="#incidents">Incidents</NavigationMenuLink>
+          </NavigationMenuContent>
+        </NavigationMenuItem>
+      </NavigationMenuList>
+    </NavigationMenu>
+  );
+
+  it('stays open when focus goes nowhere, as on a press in its own panel', async () => {
+    const onChange = vi.fn();
+    const host = mount(menu(onChange));
+    const trigger = host.querySelector<HTMLElement>('button')!;
+    trigger.focus();
+    trigger.click();
+    await settle();
+    expect(onChange).toHaveBeenLastCalledWith('work');
+    trigger.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
+    await settle();
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens nothing after it has gone', async () => {
+    const onChange = vi.fn();
+    const host = mount(menu(onChange));
+    host.querySelector<HTMLElement>('button')!.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, pointerType: 'mouse' }));
+    dispose?.();
+    dispose = undefined;
+    await settle(300);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('marks its panel a top layer, for use inside a modal dialog', async () => {
+    const host = mount(() => (
+      <Typeahead aria-label="Caller" valueLabel="" selectedValue="" options={[]} onSearch={() => {}} onSelect={() => {}} onClear={() => {}} />
+    ));
+    host.querySelector('input')!.focus();
+    await settle();
+    const panel = document.querySelector<HTMLElement>('.ds-typeahead__panel')!;
+    expect(panel.hasAttribute('data-kb-top-layer')).toBe(true);
+    expect(panel.style.pointerEvents).toBe('auto');
+  });
+});

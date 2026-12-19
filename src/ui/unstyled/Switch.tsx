@@ -1,6 +1,6 @@
-import { children, createUniqueId, omit, Show } from 'solid-js';
+import { children, createUniqueId, omit, Show, untrack } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { createControllable } from './controllable';
+import { createControllable, onFormReset } from './controllable';
 
 export type SwitchProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'value'> & {
   checked?: boolean;
@@ -29,10 +29,23 @@ export function Switch(props: SwitchProps): JSX.Element {
     (next) => props.onChange?.(next),
   );
   const label = children(() => props.label);
+  let button: HTMLButtonElement | undefined;
+  let input: HTMLInputElement | undefined;
+  // A form's reset unchecks the hidden input by itself; the switch goes
+  // back to how it started, and the input with it.
+  onFormReset(
+    () => button,
+    () => {
+      const initial = untrack(() => props.defaultChecked ?? false);
+      if (untrack(checked) !== initial) setChecked(initial);
+    },
+    () => input && (input.checked = untrack(checked)),
+  );
 
   const control = () => (
     <>
       <button
+        ref={button}
         type="button"
         role="switch"
         id={id()}
@@ -51,6 +64,7 @@ export function Switch(props: SwitchProps): JSX.Element {
       </button>
       <Show when={props.name}>
         <input
+          ref={input}
           type="checkbox"
           hidden
           tabindex={-1}

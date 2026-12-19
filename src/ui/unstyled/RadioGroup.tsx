@@ -51,7 +51,11 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
     const stop = enabled.find((radio) => radio.getAttribute('aria-checked') === 'true') ?? enabled[0];
     for (const radio of radios()) radio.tabIndex = radio === stop ? 0 : -1;
   };
-  createEffect(value, () => queueMicrotask(sync));
+  // Which option that is changes with the choice, and with what is disabled.
+  createEffect(
+    () => [value(), props.disabled],
+    () => queueMicrotask(sync),
+  );
 
   const onKeyDown: JSX.EventHandler<HTMLDivElement, KeyboardEvent> = (event) => {
     (props.onKeyDown as ((event: KeyboardEvent) => void) | undefined)?.(event);
@@ -109,6 +113,8 @@ export function RadioGroupItem(props: RadioGroupItemProps): JSX.Element {
   const disabled = () => group.disabled() || !!props.disabled;
   const state = () => (checked() ? 'checked' : 'unchecked');
   const label = children(() => props.label);
+  // An option disabled or enabled by itself can move the tab stop.
+  createEffect(disabled, () => group.sync());
 
   const control = () => (
     <button

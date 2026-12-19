@@ -28,7 +28,8 @@ export function Slider(props: SliderProps): JSX.Element {
     const explicit = props.thumbLabels?.[index];
     if (explicit) return { 'aria-label': explicit };
     if (values().length === 1) {
-      if (labelledBy()) return { 'aria-labelledby': labelledBy() };
+      const by = labelledBy();
+      if (by) return { 'aria-labelledby': by };
       if (props['aria-label']) return { 'aria-label': props['aria-label'] };
     }
     return { 'aria-label': `Value ${index + 1}` };
@@ -42,7 +43,8 @@ export function Slider(props: SliderProps): JSX.Element {
       {/* Beside the track, not in it: the styles centre the thumbs on the root. */}
       <For each={values()}>
         {(_, index) => (
-          <KSlider.Thumb class="ds-slider__thumb">
+          // Named on the thumb, which is what takes focus, as well as on its input.
+          <KSlider.Thumb class="ds-slider__thumb" {...thumbName(index())}>
             <KSlider.Input {...thumbName(index())} />
           </KSlider.Thumb>
         )}

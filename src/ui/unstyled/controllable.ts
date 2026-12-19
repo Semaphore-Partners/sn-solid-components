@@ -1,4 +1,4 @@
-import { createSignal, untrack } from 'solid-js';
+import { createSignal, onSettled, untrack } from 'solid-js';
 
 /**
  * A value its owner may or may not control: the given value while there is
@@ -23,4 +23,22 @@ export function createControllable<T>(
       onChange(next);
     },
   ];
+}
+
+/**
+ * Runs `reset` when the form around `element` is reset, for a control that
+ * keeps its own state beside a hidden input: the browser resets the input,
+ * and the control has to follow. `after` runs once the browser has.
+ */
+export function onFormReset(element: () => HTMLElement | undefined, reset: () => void, after?: () => void): void {
+  onSettled(() => {
+    const form = element()?.closest('form');
+    if (!form) return;
+    const listener = () => {
+      reset();
+      if (after) queueMicrotask(after);
+    };
+    form.addEventListener('reset', listener);
+    return () => form.removeEventListener('reset', listener);
+  });
 }

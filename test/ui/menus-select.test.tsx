@@ -266,3 +266,38 @@ describe('ScrollArea', () => {
     expect(document.querySelector('.ds-select-label')!.textContent).toBe('Hardware');
   });
 });
+
+describe('Select and Slider, found in review', () => {
+  it('keeps its value when the chosen option is chosen again', async () => {
+    const onChange = vi.fn();
+    const host = mount(() => (
+      <Select options={[{ value: '1', label: 'Critical' }, { value: '2', label: 'High' }]} defaultValue="1" onChange={onChange}>
+        <SelectTrigger aria-label="Priority">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent />
+      </Select>
+    ));
+    await settle();
+    const trigger = host.querySelector<HTMLElement>('button')!;
+    trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+    trigger.click();
+    await settle();
+    const item = document.querySelector<HTMLElement>('.ds-select-item')!;
+    // The label is the span the stylesheet cuts short.
+    expect(item.querySelector(':scope > span:last-child')!.textContent).toBe('Critical');
+    item.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+    item.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' }));
+    item.click();
+    await settle(60);
+    expect(onChange).not.toHaveBeenCalledWith(null);
+    expect(trigger.textContent).toContain('Critical');
+  });
+
+  it('names the thumb that takes focus', async () => {
+    const host = mount(() => <Slider defaultValue={[20, 80]} thumbLabels={['From', 'To']} />);
+    await settle();
+    const thumbs = [...host.querySelectorAll('[role=slider]')];
+    expect(thumbs.map((thumb) => thumb.getAttribute('aria-label'))).toEqual(['From', 'To']);
+  });
+});

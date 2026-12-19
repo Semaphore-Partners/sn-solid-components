@@ -184,7 +184,16 @@ export function Typeahead<T extends TypeaheadOption = TypeaheadOption>(props: Ty
         <Popper anchorRef={control} contentRef={panel} placement="bottom-start" gutter={0} sameWidth>
           <Portal>
             <Popper.Positioner>
-              <div class="ds-select-content ds-typeahead__panel" ref={setPanel} style={{ width: '100%' }}>
+              {/* Marked as a top layer: inside a modal dialog the panel is
+                  otherwise outside content, hidden from a screen reader and
+                  closed to the pointer, and a press on an option would
+                  dismiss the dialog. */}
+              <div
+                class="ds-select-content ds-typeahead__panel"
+                ref={setPanel}
+                data-kb-top-layer=""
+                style={{ width: '100%', 'pointer-events': 'auto' }}
+              >
                 <div
                   id={listId()}
                   role="listbox"

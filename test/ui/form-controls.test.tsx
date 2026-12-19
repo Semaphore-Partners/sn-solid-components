@@ -287,3 +287,62 @@ describe('Toggle', () => {
     expect(left.getAttribute('data-state')).toBe('off');
   });
 });
+
+describe('form controls, found in review', () => {
+  it('gives a radio group its tab stop back when it is enabled again', async () => {
+    const [off, setOff] = createSignal(true);
+    const host = mount(() => (
+      <RadioGroup defaultValue="a" disabled={off()}>
+        <RadioGroupItem value="a" label="Small" />
+        <RadioGroupItem value="b" label="Medium" />
+      </RadioGroup>
+    ));
+    await settle();
+    setOff(false);
+    await settle();
+    const stops = [...host.querySelectorAll<HTMLButtonElement>('[role=radio]')].map((radio) => radio.tabIndex);
+    expect(stops).toEqual([0, -1]);
+  });
+
+  it('moves the tab stop off the chosen radio when that one is disabled', async () => {
+    const [off, setOff] = createSignal(false);
+    const host = mount(() => (
+      <RadioGroup defaultValue="a">
+        <RadioGroupItem value="a" label="Small" disabled={off()} />
+        <RadioGroupItem value="b" label="Medium" />
+      </RadioGroup>
+    ));
+    await settle();
+    setOff(true);
+    await settle();
+    const stops = [...host.querySelectorAll<HTMLButtonElement>('[role=radio]')].map((radio) => radio.tabIndex);
+    expect(stops).toEqual([-1, 0]);
+  });
+
+  it('goes back to how it started when its form is reset', async () => {
+    const onChange = vi.fn();
+    const host = mount(() => (
+      <form>
+        <Checkbox name="agree" />
+        <Checkbox name="news" defaultChecked />
+        <Switch name="dark" onChange={onChange} />
+      </form>
+    ));
+    await settle();
+    const form = host.querySelector('form')!;
+    const [agree, news] = [...host.querySelectorAll<HTMLElement>('[role=checkbox]')];
+    const dark = host.querySelector<HTMLElement>('[role=switch]')!;
+    agree.click();
+    news.click();
+    dark.click();
+    await settle();
+    expect([...new FormData(form).keys()]).toEqual(['agree', 'dark']);
+    form.reset();
+    await settle();
+    expect(agree.getAttribute('aria-checked')).toBe('false');
+    expect(news.getAttribute('aria-checked')).toBe('true');
+    expect(dark.getAttribute('aria-checked')).toBe('false');
+    expect([...new FormData(form).keys()]).toEqual(['news']);
+    expect(onChange).toHaveBeenLastCalledWith(false);
+  });
+});

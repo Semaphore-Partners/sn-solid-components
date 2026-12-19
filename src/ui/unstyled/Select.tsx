@@ -58,6 +58,9 @@ export function Select(props: SelectProps): JSX.Element {
       optionValue="value"
       optionTextValue="label"
       optionDisabled="disabled"
+      // Choosing the chosen option again keeps it, as a select does. Its
+      // owner can still clear it with `value={null}`.
+      disallowEmptySelection
       // `null` is Kobalte's "nothing chosen"; `undefined` would mean "not controlled".
       value={props.value === undefined ? undefined : (find(props.value) ?? null)}
       defaultValue={find(props.defaultValue)}
@@ -160,7 +163,8 @@ export function SelectItem(props: SelectItemProps): JSX.Element {
       <KSelect.ItemIndicator class="ds-select-item__indicator">
         <Icon name="check" size={12} />
       </KSelect.ItemIndicator>
-      <KSelect.ItemLabel>{props.children}</KSelect.ItemLabel>
+      {/* A span: the stylesheet's rule that cuts a long label short looks for one. */}
+      <KSelect.ItemLabel as="span">{props.children}</KSelect.ItemLabel>
     </KSelect.Item>
   );
 }
