@@ -1,0 +1,178 @@
+/*
+ * The written half of the /ui page: what these components are, how to import
+ * and theme them, how they reach an instance, and where they differ from the
+ * React package they mirror. Text marks code with backticks.
+ */
+import type { GuideSection } from './guide';
+
+export const guide: GuideSection[] = [
+  {
+    id: 'what',
+    title: 'What this is',
+    blocks: [
+      {
+        p: 'ServiceNow publishes `@servicenow/ui-react`, a set of React components with its own stylesheets, and `@servicenow/ui-sdk`, the framework-neutral code under them that loads and saves forms and lists. These are the same components for Solid 2: the same names, the same markup and `ds-*` classes, and ServiceNow\'s stylesheets unchanged. The interactive parts are built on Kobalte, as the React ones are on Radix.',
+      },
+      {
+        p: 'They are a different thing from the Horizon wrappers on the other page of this site:',
+      },
+      {
+        list: [
+          'The Horizon wrappers render the `now-*` elements an instance already ships. They follow the instance\'s theme, and the record components only run on an instance.',
+          'These render plain HTML that Solid owns. They run anywhere Solid does, including outside an instance, and look the same everywhere.',
+        ],
+      },
+      {
+        p: 'Both come from the one package. An app imports from `/ui` or from `/seismic`, and its bundle holds only what it imports.',
+      },
+    ],
+  },
+  {
+    id: 'install',
+    title: 'Install and import',
+    blocks: [
+      {
+        code: `pnpm add @semaphore-partners/sn-solid-components solid-js @solidjs/web`,
+      },
+      {
+        p: 'Each component has its own entry, which brings its own stylesheet and the design tokens:',
+      },
+      {
+        code: `import { Button } from '@semaphore-partners/sn-solid-components/ui/Button';
+import { NowForm } from '@semaphore-partners/sn-solid-components/ui/NowForm';`,
+      },
+      {
+        p: 'There is a barrel as well. It is convenient, and it loads every component\'s stylesheet, about 70 kB of CSS, whichever components you use. The script is the same size either way.',
+      },
+      {
+        code: `import { Button, NowForm } from '@semaphore-partners/sn-solid-components/ui';`,
+      },
+      {
+        p: 'Your bundler needs to compile Solid and to accept a CSS import from a package, which Vite with `@solidjs/vite-plugin` does with no configuration.',
+      },
+    ],
+  },
+  {
+    id: 'unstyled',
+    title: 'Styled and unstyled',
+    blocks: [
+      {
+        p: 'Every component also has an unstyled entry: the same component, markup and class names, with no stylesheet. Use it to bring your own styles for the `ds-*` classes, or to load ServiceNow\'s stylesheets yourself.',
+      },
+      {
+        code: `import { Button } from '@semaphore-partners/sn-solid-components/ui/unstyled/Button';
+
+// The stylesheets are exported too, should you want to choose when they load.
+import '@semaphore-partners/sn-solid-components/ui/tokens.css';
+import '@semaphore-partners/sn-solid-components/ui/Button.css';`,
+      },
+      {
+        p: 'The styled and unstyled entries export the same component, not two copies, so a context made by one is found by the other.',
+      },
+    ],
+  },
+  {
+    id: 'theme',
+    title: 'Light and dark',
+    blocks: [
+      {
+        p: 'The tokens are CSS custom properties named `--ds-*`. They are light by default and dark under `data-theme="dark"`. Put the attribute on the root element, not on a wrapper: dialogs, menus and tooltips are drawn at the end of the body, outside anything nested deeper.',
+      },
+      {
+        code: `document.documentElement.dataset.theme = 'dark';`,
+      },
+      {
+        p: 'The values are fixed: ServiceNow resolved them from Horizon\'s default theme. They do not read an instance\'s `--now-*` properties, so a custom instance theme is not followed. Override the `--ds-*` properties to change them.',
+      },
+    ],
+  },
+  {
+    id: 'instance',
+    title: 'Connect to an instance',
+    blocks: [
+      {
+        p: '`NowForm`, `NowList`, `createGlideForm` and `createGlideList` call an instance through the ui-sdk. On a page the instance serves, they need nothing: requests go to the page\'s own origin with the session\'s token.',
+      },
+      {
+        p: 'Anywhere else, wrap the app in `NowInstanceProvider` and say where the instance is and how to sign requests:',
+      },
+      {
+        code: `import { NowInstanceProvider } from '@semaphore-partners/sn-solid-components/ui/unstyled';
+
+<NowInstanceProvider
+  instance={{
+    baseUrl: 'https://acme.service-now.com',
+    getAuthHeaders: () => ({ Authorization: \`Bearer \${token()}\` }),
+  }}
+>
+  <App />
+</NowInstanceProvider>`,
+      },
+      {
+        p: 'The options are the ui-sdk\'s `InstanceOptions`. They also take an `httpClient`, for an app that sends its requests through a client of its own. A browser on another origin needs the instance to allow it by CORS. The provider has no entry of its own: import it from `/ui/unstyled`, which loads no stylesheet, or from `/ui`.',
+      },
+    ],
+  },
+  {
+    id: 'data',
+    title: 'Loading without the components',
+    blocks: [
+      {
+        p: 'The two data primitives load what `NowForm` and `NowList` load, for a screen you draw yourself. Each returns the read itself, an async memo, so there are no `loading` and `error` flags to carry: Solid\'s own tools apply.',
+      },
+      {
+        code: `import { createGlideForm, createGlideList } from '@semaphore-partners/sn-solid-components/ui';
+import { createSignal, For, isPending, Loading, Errored, refresh } from 'solid-js';
+
+const form = createGlideForm(() => ({ table: 'incident', sysId: props.sysId }));
+
+const [offset, setOffset] = createSignal(0);
+const list = createGlideList(() => ({ table: 'incident', query: 'active=true', limit: 20, offset: offset() }));
+
+<Errored fallback={(error) => <p>Couldn't load: {String(error())}</p>}>
+  <Loading fallback="Loading…">
+    <h1>{form().data.short_description}</h1>
+    <ul class={{ stale: isPending(() => list()) }}>
+      <For each={list().records}>{(record) => <li>{record.fields.number.displayValue}</li>}</For>
+    </ul>
+    <button onClick={() => setOffset(offset() + 20)}>Next</button>
+    <button onClick={() => refresh(list)}>Refresh</button>
+  </Loading>
+</Errored>`,
+      },
+      {
+        list: [
+          'The request is a function. It is read inside the memo, so the form follows a `sysId` that changes, and the list follows its `offset`.',
+          'Reading `form()` or `list()` waits under `<Loading>` the first time, and a failed load reaches `<Errored>`.',
+          'After its first page a list holds nothing back: your controls move at once, the rows shown stay until the new ones arrive, and `isPending(() => list())` is true meanwhile.',
+          '`refresh(list)` asks the instance again.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'from-react',
+    title: 'Coming from ui-react',
+    blocks: [
+      {
+        p: 'The names and the markup are ServiceNow\'s. The props follow Solid and Kobalte where those differ from React and Radix:',
+      },
+      {
+        list: [
+          '`class`, not `className`. It takes a string, a list or an object, so there is no `cx` helper.',
+          '`onChange` for "the value changed", where Radix has `onValueChange`, `onCheckedChange` and `onPressedChange`.',
+          '`as`, not `asChild`: `<DialogTrigger as={Button}>`.',
+          '`placement` and `gutter` on a popover, menu or tooltip\'s root, where Radix has `side` and `sideOffset` on its content.',
+          '`Select` takes its choices as `options`, not as `SelectItem` children. An entry with its own `options` is a group.',
+          '`multiple` on `Accordion`, where Radix has `type="multiple"`.',
+          'No `TooltipProvider`. Tooltips share their delay without one.',
+          'Hooks are `create…` primitives that take a function and return the async read: `createGlideForm`, not `useGlideForm`.',
+          '`useFormActions`, `useFormDirty` and `useInstanceOptions` return accessors. Call the result to read it.',
+        ],
+      },
+      {
+        p: 'Not here, because the ui-sdk does not cover them yet: related lists, UI policies and the activity stream.',
+      },
+    ],
+  },
+];

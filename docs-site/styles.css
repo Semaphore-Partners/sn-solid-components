@@ -114,6 +114,33 @@ code { font-family: var(--font-code); font-size: 0.875em; }
 }
 .brand p { margin: 2px 0 0; font-size: 14px; color: var(--text-faint); }
 
+/* The switch between the site's two pages. */
+.pages {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sunken);
+}
+.pages a {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text-soft);
+}
+.pages a:hover { color: var(--text); }
+.pages a[aria-current='page'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
 .theme-switch {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -249,6 +276,17 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   background: rgb(var(--now-color--neutral-0));
   color: rgb(var(--now-color--neutral-18));
 }
+
+/* The /ui components paint with their own tokens, which follow the same
+   data-theme, and bring their own typeface. */
+[data-site='ui'] .stage {
+  background: var(--ds-bg-surface);
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-family-body);
+}
+/* A demo that is a column of things rather than a row of them. */
+.stage > .stack { flex: 1 1 100%; display: grid; gap: 16px; }
+.stage .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
 /* Let each component take its natural width. Without this, flex shrinks them
    and width-aware HDS components (now-tabs) collapse into overflow menus. */

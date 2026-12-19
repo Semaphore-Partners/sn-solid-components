@@ -117,7 +117,10 @@ before changing it. The rules that differ from the wrappers:
 - The wrappers stay dependency-free: nothing under `src/` outside `src/ui/`
   imports Kobalte or the sdk. "Zero runtime dependencies" above is true of
   them, not of the `/ui` entries.
-- Look at a change on `docs-site/ui.html` (`pnpm docs`, then `/ui.html`).
+- Look at a change on the docs site's `/ui` page (`pnpm docs`, then
+  `/ui.html`), and give a new component or prop a demo there
+  (`docs-site/ui-demos.tsx`). A demo's `code` is typed by hand and nothing
+  compiles it: check each prop and event it names against the source.
   Kobalte's tabs and its image (under `Avatar`) log Solid's
   `EFFECT_RELAY_TEAR` warning in a dev build on their own; it is not ours to
   fix.
@@ -189,7 +192,10 @@ before changing it. The rules that differ from the wrappers:
 
 ## Docs site (`docs-site/`, `main` only)
 
-`pnpm docs` runs a Vite app: a written guide (`docs-site/guide.ts`) followed by a gallery that renders every wrapper against the **real** HDS
+`pnpm docs` runs a Vite app of two pages that share one shell (`App.tsx`,
+given a `Site`). `/ui.html` is the `/ui` components: `ui-guide.ts`, then
+`ui-demos.tsx`, which imports them from `src/ui` and needs nothing below.
+`/` is the Horizon wrappers: a written guide (`docs-site/guide.ts`) followed by a gallery that renders every wrapper against the **real** HDS
 web components from the public `@servicenow/now-*` packages — no ServiceNow
 instance required. Those packages ship raw seismic source, so
 `docs-site/seismic-plugin.ts` reproduces their build (snabbdom JSX pragma, scss

@@ -1,10 +1,27 @@
 import { createMemo, createSignal, For, onSettled, Show, type Component } from 'solid-js';
-import { categories, type Demo } from './demos';
-import { guide, type Block, type GuideSection } from './guide';
+import type { Category, Demo } from './demos';
+import type { Block, GuideSection } from './guide';
 import { Highlighted } from './highlight';
 import { applyTheme, chooseTheme, preference, type ThemePreference } from './theme';
 
 const MAX_LOG = 5;
+
+/** One of the site's two pages: the Horizon wrappers, or the Solid components of `/ui`. */
+export interface Site {
+  /** Which page this is, for the switch in the sidebar and for its styles. */
+  id: 'horizon' | 'ui';
+  /** Under the name in the sidebar. */
+  tagline: string;
+  /** The paragraphs under the page's title. */
+  intro: string[];
+  guide: GuideSection[];
+  categories: Category[];
+}
+
+const PAGES: { id: Site['id']; label: string; title: string; href: string }[] = [
+  { id: 'horizon', label: 'Horizon', title: 'Wrappers for the Horizon elements an instance ships', href: './' },
+  { id: 'ui', label: 'Solid', title: "Solid components that mirror ServiceNow's ui-react", href: './ui.html' },
+];
 
 const THEMES: { value: ThemePreference; label: string }[] = [
   { value: 'auto', label: 'Auto' },
@@ -159,8 +176,10 @@ const ThemeSwitch: Component = () => (
   </fieldset>
 );
 
-export const App: Component = () => {
+export const App: Component<{ site: Site }> = (props) => {
   applyTheme();
+  // A page is one site from load to unload.
+  const { guide, categories, id: siteId, tagline, intro } = props.site;
 
   const [query, setQuery] = createSignal('');
   const [current, setCurrent] = createSignal('');
@@ -199,7 +218,7 @@ export const App: Component = () => {
   });
 
   return (
-    <div class="layout">
+    <div class="layout" data-site={siteId}>
       <aside class="sidebar">
         <div class="brand">
           <div class="brand-id">
@@ -207,7 +226,7 @@ export const App: Component = () => {
             <img class="brand-logo on-dark" src={`${import.meta.env.BASE_URL}logo-on-dark.png`} alt="Semaphore Partners" />
             <div>
               <a href="#top" class="brand-name">sn-solid-components</a>
-              <p>Solid 2 wrappers for Horizon</p>
+              <p>{tagline}</p>
             </div>
           </div>
           <a
@@ -221,11 +240,20 @@ export const App: Component = () => {
             </svg>
           </a>
         </div>
+        <div class="pages" role="navigation" aria-label="Libraries">
+          <For each={PAGES}>
+            {(page) => (
+              <a href={page.href} title={page.title} aria-current={page.id === siteId ? 'page' : undefined}>
+                {page.label}
+              </a>
+            )}
+          </For>
+        </div>
         <ThemeSwitch />
         <button
           type="button"
           class="nav-toggle"
-          aria-expanded={navOpen()}
+          aria-expanded={navOpen() ? 'true' : 'false'}
           aria-controls="gallery-nav"
           onClick={() => setNavOpen((open) => !open)}
         >
@@ -269,15 +297,13 @@ export const App: Component = () => {
       <main class="content" id="top">
         <header class="intro">
           <h1>sn-solid-components</h1>
-          <p>
-            Solid 2 wrappers for ServiceNow's Horizon web components and record APIs: typed props,
-            handlers that receive the payload, and a record layer built on stores.
-          </p>
-          <p>
-            Every component below is live, running against the real Horizon elements from
-            ServiceNow's published packages. No instance is involved. Entries shown in italics in the
-            list need an instance, so they have usage only.
-          </p>
+          <For each={intro}>
+            {(paragraph) => (
+              <p>
+                <Inline text={paragraph} />
+              </p>
+            )}
+          </For>
         </header>
         <h2 class="category">Guide</h2>
         <For each={guide}>{(section) => <GuideArticle section={section} />}</For>

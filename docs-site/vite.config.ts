@@ -129,6 +129,12 @@ export default defineConfig(({ command }) => ({
   // GitHub Pages serves the site under /<repo>/; the workflow sets DOCS_BASE.
   base: process.env.DOCS_BASE ?? '/',
   cacheDir: path.join(repoRoot, 'node_modules', '.vite-docs'),
+  build: {
+    // Two pages: the Horizon wrappers, and the Solid components of /ui.
+    rollupOptions: {
+      input: { index: path.join(docsDir, 'index.html'), ui: path.join(docsDir, 'ui.html') },
+    },
+  },
   // Solid compiles the docs app, the library source it dogfoods, and the
   // Solid packages /ui is built on (Kobalte and its primitives ship JSX under
   // the `solid` condition). The seismic packages' snabbdom JSX belongs to

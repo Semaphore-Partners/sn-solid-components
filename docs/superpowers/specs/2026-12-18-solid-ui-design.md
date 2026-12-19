@@ -152,8 +152,9 @@ role, a hidden input when it has a `name` so it submits with a form, and for
 the radio group one tab stop with arrow keys. `ToggleGroup` is Kobalte's.
 
 `Input` and `Textarea` read their `id`, `aria-describedby` and invalid state
-from `FieldA11yContext`, which `FieldWrapper` will provide when it is ported. A page to look at them,
-`docs-site/ui.html`, served by `pnpm docs`.
+from `FieldA11yContext`, which `NowForm` provides around each field. A page to look at them,
+`docs-site/ui.html`, served by `pnpm docs`: since the spike, the docs site's
+second page, with a guide and a live demo of every component.
 
 Checked in Chrome on that page: every button variant and size, a dialog
 opening with ServiceNow's enter and exit animations, focus moving in and
@@ -213,7 +214,6 @@ but Save; the others are covered by tests only).
   data lookup, dependent choices) exist inside `NowForm` and are not
   exported on their own.
 - Kobalte's tabs and image log `EFFECT_RELAY_TEAR` in a development build.
-- The `/ui` pages in the docs site proper.
 
 ## Left to the builder
 

@@ -55,6 +55,10 @@ shows the live component, its usage snippet, and a log of the payload-first
 events it emits. Record-layer components need an instance, so they are
 documented with usage only.
 
+Its second page, `/ui.html`, does the same for the Solid components of `/ui`:
+their own guide, then each component live, with `NowForm` and `NowList` running
+from a schema and sample rows.
+
 ## Quick Start
 
 ### HDS Components

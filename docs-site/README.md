@@ -1,7 +1,16 @@
-# Component gallery
+# Docs site
 
-A live documentation page for the wrappers. Every demo drives a **real**
-ServiceNow Horizon (seismic) web component — no mocks, no instance connection.
+Two live documentation pages in one shell (`App.tsx`, which is given a `Site`:
+a guide and categories of demos).
+
+- `/` (`index.html`, `main.tsx`): the Horizon wrappers. Every demo drives a
+  **real** ServiceNow Horizon (seismic) web component — no mocks, no instance
+  connection. The rest of this file is about this page.
+- `/ui.html` (`ui-main.tsx`): the Solid components of `/ui`, with their guide
+  in `ui-guide.ts` and demos in `ui-demos.tsx`. They are plain Solid components
+  imported from `src/ui`, so this page needs none of the seismic machinery
+  below. `NowForm` and `NowList` run from a schema, sample rows, or a pretend
+  instance (an `httpClient` passed to `NowInstanceProvider`).
 
 ```bash
 pnpm docs          # dev server
