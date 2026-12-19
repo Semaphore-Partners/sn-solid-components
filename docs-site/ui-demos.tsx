@@ -666,10 +666,10 @@ const display: Demo[] = [
   {
     id: 'read-only-value', title: 'ReadOnlyValue', tag: 'ui/ReadOnlyValue', hasEvents: false,
     note: 'A value that is shown and can be selected and copied, and is not a control. `NowForm` draws its read-only fields with it.',
-    code: `<ReadOnlyValue name="number" value="INC0000002" />`,
+    code: `<ReadOnlyValue name="number" value="INC0000002" aria-label="Number" />`,
     render: () => (
       <div style={{ width: '280px' }}>
-        <ReadOnlyValue name="number" value="INC0000002" />
+        <ReadOnlyValue name="number" value="INC0000002" aria-label="Number" />
       </div>
     ),
   },

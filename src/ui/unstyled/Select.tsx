@@ -85,7 +85,12 @@ export function Select(props: SelectProps): JSX.Element {
         </>
       )}
     >
-      <KSelect.HiddenSelect />
+      {/* The native select is there to post with a form and to hold a
+          required one back. A select with neither has no use for it, nor
+          for the tab stop it brings. */}
+      <Show when={props.name || props.required}>
+        <KSelect.HiddenSelect />
+      </Show>
       {props.children}
     </KSelect.Root>
   );
@@ -107,6 +112,8 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
   const invalid = () => props['aria-invalid'] ?? (field()?.invalid ? 'true' : undefined);
   return (
     <KSelect.Trigger
+      // A select-only combobox, as Radix's is: a plain button may not say it is required.
+      role="combobox"
       {...rest}
       id={props.id ?? field()?.id}
       aria-describedby={props['aria-describedby'] ?? field()?.describedBy}

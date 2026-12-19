@@ -26,7 +26,7 @@
   --event: #1e6922;
   --brand-rule: linear-gradient(90deg, #ca167a, #437dd6 50%, #06d9ee);
 
-  --tok-comment: #7a7b80;
+  --tok-comment: #696a70;
   --tok-string: #b3136c;
   --tok-tag: #2f5fc2;
   --tok-attr: #0a7489;
@@ -57,7 +57,7 @@
   --note-line: #855714;
   --event: #77b27b;
 
-  --tok-comment: #7d7e85;
+  --tok-comment: #9b9ca3;
   --tok-string: #f3a1c9;
   --tok-tag: #a6b8ff;
   --tok-attr: #57d9f5;

@@ -51,6 +51,12 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
   `Typeahead` works inside a modal `Dialog`; `Select` keeps its value when
   the chosen option is chosen again; a named `Checkbox` or `Switch` follows
   its form's reset.
+- `/ui`: `NowForm` keeps a select, radio group or reference field in place
+  while a save runs, and keeps the form when the record cannot be read back.
+  `required` works on `Checkbox`, `Switch` and `RadioGroup` in a form. A
+  `Select`'s trigger is a `combobox`, and has a native select behind it only
+  with a `name` or `required`. `ReadOnlyValue` takes `aria-label`. Icons are
+  one constant each, so a bundler drops the unused ones.
 
 ## 0.3.0 (December 2026)
 
