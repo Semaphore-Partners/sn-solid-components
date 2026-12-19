@@ -719,7 +719,8 @@ describe('NowList given a table', () => {
     const [all, none] = document.querySelectorAll<HTMLElement>('.ds-list__filter-multiselect-actions button');
     none.click();
     await settle();
-    expect(lastRequest().filters).toEqual({ priority: { operator: 'in', value: '' } });
+    // Nothing ticked filters nothing, so nothing is asked for.
+    expect(lastRequest().filters).toEqual({});
     expect(trigger.textContent).toBe('Value');
     all.click();
     await settle();
@@ -762,7 +763,8 @@ describe('NowList given a table', () => {
 
     await open(named(host, 'Filter operator for Opened'));
     await choose(option('between'));
-    expect(lastRequest().filters!.opened_at).toEqual({ operator: 'between', value: '2026-12-02,' });
+    // Half a range filters nothing yet, so nothing of it is asked for.
+    expect(lastRequest().filters!.opened_at).toBeUndefined();
     type(named<HTMLInputElement>(host, 'Filter to date for Opened'), '2026-12-09');
     await settle();
     expect(lastRequest().filters!.opened_at.value).toBe('2026-12-02,2026-12-09');
@@ -1084,5 +1086,126 @@ describe('NowList given a table', () => {
       expect(sdk.fetchAvailableColumns).toHaveBeenCalledTimes(2);
       await vi.waitFor(() => expect(document.activeElement).toBe(named(dialog(), 'Find a column')));
     });
+  });
+});
+
+describe('NowList, found in review', () => {
+  const fresh = () => page({ records: ROWS.map((row) => ({ ...row })) });
+
+  it('keeps each row, and focus in it, across a refresh that brings the same records', async () => {
+    sdk.loadGlideList.mockImplementation(async () => fresh());
+    const host = mount(() => <NowList table="incident" onRowClick={() => {}} />);
+    await settle();
+    const before = rows(host);
+    before[1].focus();
+    named(host, 'Refresh').click();
+    await settle();
+    expect(sdk.loadGlideList).toHaveBeenCalledTimes(2);
+    expect(rows(host)[0]).toBe(before[0]);
+    expect(document.activeElement).toBe(before[1]);
+  });
+
+  it('keeps the headers and a filter draft when columns written inline are read again', async () => {
+    sdk.loadGlideList.mockImplementation(async () => fresh());
+    const W = { n: '8rem' };
+    const host = mount(() => (
+      <NowList
+        table="incident"
+        defaultLimit={20}
+        columns={[{ field: 'number', width: W.n, render: (row) => row.fields.number.value }, { field: 'short_description' }]}
+      />
+    ));
+    await settle();
+    const input = named<HTMLInputElement>(host, 'Filter value for Short description');
+    type(input, 'draft text');
+    named(host, 'Next page').click();
+    await settle();
+    expect(lastRequest().offset).toBe(20);
+    expect(named(host, 'Filter value for Short description')).toBe(input);
+    expect(input.value).toBe('draft text');
+  });
+
+  it('starts over for another table: no filter, sort or page of the last one', async () => {
+    sdk.loadGlideList.mockImplementation(async () => fresh());
+    const [table, setTable] = createSignal('incident');
+    const host = mount(() => <NowList table={table()} />);
+    await settle();
+    const input = named<HTMLInputElement>(host, 'Filter value for Number');
+    type(input, 'INC');
+    key(input, 'Enter');
+    await settle();
+    host.querySelector<HTMLElement>('th[aria-sort] button, th button.ds-list__sort')?.click();
+    await settle();
+    expect(lastRequest().filters).toEqual({ number: { operator: 'contains', value: 'INC' } });
+    setTable('problem');
+    await settle();
+    expect(lastRequest()).toMatchObject({ table: 'problem', filters: {}, offset: 0 });
+    expect(lastRequest().orderBy).toBeUndefined();
+  });
+
+  it('reverses the order the instance applied on the first click of that header', async () => {
+    sdk.loadGlideList.mockImplementation(async () => page({ appliedSort: { field: 'number', dir: 'asc' } }));
+    const host = mount(() => <NowList table="incident" />);
+    await settle();
+    const header = host.querySelector<HTMLElement>('th[aria-sort="ascending"]')!;
+    (header.querySelector('button') ?? header).click();
+    await settle();
+    expect(lastRequest()).toMatchObject({ orderBy: 'number', orderDir: 'desc' });
+  });
+
+  it('stays on its page when a filter that filters nothing changes', async () => {
+    sdk.loadGlideList.mockImplementation(async () => fresh());
+    const host = mount(() => <NowList table="incident" defaultLimit={20} />);
+    await settle();
+    named(host, 'Next page').click();
+    await settle();
+    const calls = sdk.loadGlideList.mock.calls.length;
+    await open(named(host, 'Filter operator for Number'));
+    await choose(option('starts with'));
+    expect(sdk.loadGlideList.mock.calls.length).toBe(calls);
+    expect(lastRequest().offset).toBe(20);
+  });
+
+  it('filters a choice column out as every other choice, which the checklist can show', async () => {
+    sdk.loadGlideList.mockImplementation(async () => fresh());
+    sdk.fetchListFilterChoiceOptionsBatch.mockResolvedValue({
+      priority: [
+        { value: '1', label: '1 - Critical' },
+        { value: '2', label: '2 - High' },
+        { value: '3', label: '3 - Moderate' },
+      ],
+    });
+    const host = mount(() => <NowList table="incident" />);
+    await settle();
+    await open(rows(host)[0].querySelectorAll<HTMLElement>('.ds-list__cell-menu')[2]);
+    await choose(menuItem('Filter out'));
+    expect(lastRequest().filters).toEqual({ priority: { operator: 'in', value: '2,3' } });
+    expect(named(host, 'Filter value for Priority').textContent).toBe('2 selected');
+  });
+
+  it('moves focus to the filter when its clear button goes', async () => {
+    sdk.loadGlideList.mockImplementation(async () => fresh());
+    const host = mount(() => <NowList table="incident" />);
+    await settle();
+    const input = named<HTMLInputElement>(host, 'Filter value for Number');
+    type(input, 'INC');
+    key(input, 'Enter');
+    await settle();
+    const clear = named(host, 'Clear Number filter');
+    clear.focus();
+    clear.click();
+    await settle();
+    expect(clear.isConnected).toBe(false);
+    expect(host.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement!.closest('.ds-list__filter')).not.toBeNull();
+  });
+
+  it('counts nothing, not a range, on a page past the end', async () => {
+    sdk.loadGlideList.mockResolvedValueOnce(page()).mockResolvedValue(page({ records: [], total: 30 }));
+    const host = mount(() => <NowList table="incident" defaultLimit={20} />);
+    await settle();
+    named(host, 'Last page').click();
+    await settle();
+    expect(host.textContent).not.toMatch(/Showing 0-\d\d/);
   });
 });

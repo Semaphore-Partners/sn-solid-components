@@ -17,7 +17,8 @@ export function Pager(props: { state: PaginationState }): JSX.Element {
     return total != null ? Math.max(1, Math.ceil(total / step())) : undefined;
   };
   const from = () => (state().count === 0 ? 0 : state().offset + 1);
-  const to = () => state().offset + state().count;
+  // A page past the end (the total shrank under it) shows nothing: 0-0, not 0-100.
+  const to = () => (state().count === 0 ? 0 : state().offset + state().count);
   const canPrev = () => current() > 0;
   // With no total, a full page suggests there is another.
   const canNext = () => {

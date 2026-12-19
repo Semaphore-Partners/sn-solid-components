@@ -208,9 +208,46 @@ export function ListView(props: ListViewProps): JSX.Element {
   const [filtersVisible, setFiltersVisible] = createSignal(true);
   const filterRowMounted = () => filtersEnabled() && (filtersVisible() || !!props.keepFilterRowMounted);
   const [resetKey, setResetKey] = createSignal(0);
+  let rootElement!: HTMLDivElement;
   const clearAllFilters = () => {
     for (const field of Object.keys(props.filters ?? {})) props.onFilterChange?.(field, null);
     setResetKey((key) => key + 1);
+    // The button goes once nothing is filtered: focus moves to the toolbar's filter button.
+    queueMicrotask(() => {
+      if (rootElement.contains(document.activeElement)) return;
+      rootElement.querySelector<HTMLElement>('.ds-list__toolbar [aria-pressed]')?.focus();
+    });
+  };
+
+  // Rows keep their place in the page across a load that brings the same
+  // records as new objects, so a refresh keeps focus and rebuilds nothing.
+  // Rows without ids of their own (a database view, rows built by hand) are
+  // told apart as objects.
+  const uniqueIds = createMemo(() => {
+    const all = props.groups ? props.groups.flatMap((group) => group.records) : props.records;
+    const seen = new Set<string>();
+    for (const record of all) {
+      if (!record.sysId || seen.has(record.sysId)) return false;
+      seen.add(record.sysId);
+    }
+    return true;
+  });
+  const rowKey = (record: ListRecord): unknown => (uniqueIds() ? record.sysId : record);
+  // A filter from a cell's menu. A column with choices filters by a
+  // checklist, which says "one of these": so "this one" is that alone, and
+  // "not this one" is every other choice.
+  const filterFromCell = (column: NowListColumn, filter: ListFilter) => {
+    const choices = choiceOptions()[column.field];
+    if (!choices) return props.onFilterChange?.(column.field, filter);
+    const others = choices.map((choice) => choice.value).filter((value) => value !== filter.value);
+    props.onFilterChange?.(
+      column.field,
+      filter.operator === 'isnot' && others.length > 0
+        ? { operator: 'in', value: others.join(',') }
+        : filter.operator === 'is'
+          ? { operator: 'in', value: filter.value }
+          : filter,
+    );
   };
 
   // Groups start closed, and a change of the grouped field closes them all
@@ -298,7 +335,7 @@ export function ListView(props: ListViewProps): JSX.Element {
                     <CellActionsMenu
                       value={value()}
                       labelText={columnLabelText(column)}
-                      onFilter={(filter) => props.onFilterChange?.(column.field, filter)}
+                      onFilter={(filter) => filterFromCell(column, filter)}
                     />
                   )}
                 </Show>
@@ -312,6 +349,7 @@ export function ListView(props: ListViewProps): JSX.Element {
 
   return (
     <div
+      ref={rootElement}
       class={['ds-list', props.class]}
       data-loading={props.loading ? 'true' : undefined}
       aria-busy={props.loading ? 'true' : undefined}
@@ -489,7 +527,9 @@ export function ListView(props: ListViewProps): JSX.Element {
                     </tr>
                   }
                 >
-                  <For each={props.records}>{(record) => <Row record={record} />}</For>
+                  <For each={props.records} keyed={rowKey}>
+                    {(record) => <Row record={record()} />}
+                  </For>
                 </Show>
               </tbody>
             }
@@ -518,7 +558,9 @@ export function ListView(props: ListViewProps): JSX.Element {
                         </td>
                       </tr>
                       <Show when={!collapsed()}>
-                        <For each={group().records}>{(record) => <Row record={record} />}</For>
+                        <For each={group().records} keyed={rowKey}>
+                          {(record) => <Row record={record()} />}
+                        </For>
                       </Show>
                     </tbody>
                   );

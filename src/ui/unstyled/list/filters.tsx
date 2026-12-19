@@ -361,9 +361,16 @@ export function ColumnFilter(props: ColumnFilterProps): JSX.Element {
     setDraft(nextValue);
     props.onChange(toFilter(next, nextValue));
   };
+  let root!: HTMLDivElement;
   const remove = () => {
     setDraft('');
     props.onChange(null);
+    // The clear button goes with the filter. Focus moves to the filter's
+    // first control, not to the top of the page.
+    queueMicrotask(() => {
+      if (root.contains(document.activeElement)) return;
+      root.querySelector<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled])')?.focus();
+    });
   };
 
   const control = () => {
@@ -387,7 +394,7 @@ export function ColumnFilter(props: ColumnFilterProps): JSX.Element {
   };
 
   return (
-    <div class="ds-list__filter">
+    <div ref={root} class="ds-list__filter">
       <Show when={!isChoice()}>
         <div class="ds-list__filter-op">
           <span class="ds-list__filter-op-label">Operator</span>

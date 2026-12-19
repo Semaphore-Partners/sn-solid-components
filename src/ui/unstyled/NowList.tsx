@@ -1,6 +1,6 @@
 import { createMemo, createSignal, Errored, isPending, Loading, omit, refresh, Show, untrack } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { getQueryGroupBy, recordMatchesFilters, saveListColumns } from '@servicenow/ui-sdk';
+import { getQueryGroupBy, isListFilterActive, recordMatchesFilters, saveListColumns } from '@servicenow/ui-sdk';
 import type { AvailableColumn, ListFilter, ListFilters, LoadGlideListResult } from '@servicenow/ui-sdk';
 import { createGlideList } from '../createGlideList';
 import { NotificationMessage } from './NotificationMessage';
@@ -85,30 +85,54 @@ function TableList(props: NowListTableProps): JSX.Element {
   const [columnsOpen, setColumnsOpen] = createSignal(false);
   // `columns` is the default. What the user saves in "Edit columns" is
   // theirs on top of it, and wins from then on.
-  const [personalized, setPersonalized] = createSignal<string[] | null>(null);
+  // Like the sort, the grouping and the filters below, it belongs to the
+  // table shown: a different table starts over.
+  const [personalized, setPersonalized] = createSignal<string[] | null>(() => {
+    void [props.table, props.view];
+    return null;
+  });
+  // Read once here, not in each memo that also reads the rows: written
+  // inline with a `render` in it, the caller's array is a new one each time
+  // it is read, and a load would rebuild every header and filter box.
+  const declared = createMemo(() => props.columns);
 
   // `null` is "not sorted by the user": the instance applies the table's own
   // order and says which it was.
-  const [sort, setSort] = createSignal<NowListSort | null>(() => props.defaultSort ?? null);
-  const [picked, setPicked] = createSignal<PickedGroup | null>(null);
+  const [sort, setSort] = createSignal<NowListSort | null>(() => {
+    void props.table;
+    return props.defaultSort ?? null;
+  });
+  const [picked, setPicked] = createSignal<PickedGroup | null>(() => {
+    void props.table;
+    return null;
+  });
   // Until the user picks a group, it is the default, or else the query's.
   const groupBy = createMemo(() => {
     const chosen = picked();
     if (chosen) return chosen.field;
     return props.defaultGroupBy !== undefined ? props.defaultGroupBy : getQueryGroupBy(props.query);
   });
-  const [filters, setFilters] = createSignal<ListFilters>({});
+  const [filters, setFilters] = createSignal<ListFilters>(() => {
+    void props.table;
+    return {};
+  });
+  // What the instance is asked for: an operator chosen with no value yet,
+  // or an empty draft cleared, is no change to it.
+  const activeFilters = createMemo(
+    () => Object.fromEntries(Object.entries(filters()).filter(([, filter]) => isListFilterActive(filter))) as ListFilters,
+    { equals: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
+  );
   const [pageSize, setPageSize] = createSignal(() => props.defaultLimit ?? 50);
   // Anything that changes which rows there are, or their order, starts
   // again from the first page: the old offset may not exist any more.
   const [offset, setOffset] = createSignal(() => {
-    void [props.table, props.query, groupBy(), filters(), sort(), pageSize()];
+    void [props.table, props.query, groupBy(), activeFilters(), sort(), pageSize()];
     return 0;
   });
 
   // No wider a request than what is shown.
   const fetchFields = createMemo(
-    () => props.fields ?? personalized() ?? (props.columns?.length ? props.columns.map((column) => column.field) : undefined),
+    () => props.fields ?? personalized() ?? (declared()?.length ? declared()!.map((column) => column.field) : undefined),
     { equals: sameList },
   );
   const list = createGlideList(() => ({
@@ -121,7 +145,7 @@ function TableList(props: NowListTableProps): JSX.Element {
     orderBy: sort()?.field,
     orderDir: sort()?.dir,
     groupBy: groupBy(),
-    filters: filters(),
+    filters: activeFilters(),
   }));
   // After a failed first load, the list reads as nothing while it asks
   // again, where it would be expected to wait. Everything below allows for
@@ -155,10 +179,10 @@ function TableList(props: NowListTableProps): JSX.Element {
     () => {
       const chosen = personalized();
       const layout = page()?.columns ?? [];
-      if (!chosen) return mergeColumns(props.columns, layout);
-      const declared = new Map((props.columns ?? []).map((column) => [column.field, column]));
+      if (!chosen) return mergeColumns(declared(), layout);
+      const byField = new Map((declared() ?? []).map((column) => [column.field, column]));
       return mergeColumns(
-        chosen.map((field): NowListColumn => declared.get(field) ?? { field }),
+        chosen.map((field): NowListColumn => byField.get(field) ?? { field }),
         layout,
       );
     },
@@ -194,10 +218,14 @@ function TableList(props: NowListTableProps): JSX.Element {
   };
 
   // The first click on a header sorts by it ascending; the next reverses it.
-  const onSort = (field: string) =>
-    setSort((current) =>
+  // It reverses what the header shows, which before the user has sorted is
+  // the order the instance applied.
+  const onSort = (field: string) => {
+    const current = sort() ?? page()?.appliedSort ?? null;
+    setSort(
       current && current.field === field ? { field, dir: current.dir === 'asc' ? 'desc' : 'asc' } : { field, dir: 'asc' },
     );
+  };
 
   // The caller's handler first, and waited for, so it cannot race the save.
   const saveColumns = async (
