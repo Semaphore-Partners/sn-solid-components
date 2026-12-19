@@ -1,4 +1,5 @@
-import { createContext, createEffect, createUniqueId, omit, Show, useContext } from 'solid-js';
+import { createContext, createEffect, createSignal, createUniqueId, omit, Show, useContext } from 'solid-js';
+import { Portal } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
 import { createControllable } from './controllable';
 import { Icon } from './icons';
@@ -9,6 +10,9 @@ type NavContext = {
   /** Open, or close with `null`, after the pointer has rested. */
   schedule: (value: string | null) => void;
   cancel: () => void;
+  /** The shared panel, when the menu has a `NavigationMenuViewport`. */
+  viewport: () => HTMLElement | undefined;
+  setViewport: (element: HTMLElement | undefined) => void;
 };
 const NavigationMenuContext = createContext<NavContext | null>(null);
 const NavigationItemContext = createContext<{ value: string; contentId: string; triggerId: string } | null>(null);
@@ -46,6 +50,7 @@ export function NavigationMenu(props: NavigationMenuProps): JSX.Element {
     () => props.defaultValue ?? null,
     (next) => props.onChange?.(next),
   );
+  const [viewport, setViewport] = createSignal<HTMLElement | undefined>(undefined);
   let root: HTMLElement | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const cancel = () => clearTimeout(timer);
@@ -69,7 +74,7 @@ export function NavigationMenu(props: NavigationMenuProps): JSX.Element {
   );
 
   return (
-    <NavigationMenuContext value={{ open, setOpen, schedule, cancel }}>
+    <NavigationMenuContext value={{ open, setOpen, schedule, cancel, viewport, setViewport }}>
       <nav
         {...rest}
         ref={(element) => {
@@ -149,29 +154,85 @@ export function NavigationMenuTrigger(props: JSX.ButtonHTMLAttributes<HTMLButton
   );
 }
 
-/** The panel under a trigger. It is only in the page while open. */
+/**
+ * The panel under a trigger. It is only in the page while open. In a menu
+ * with a `NavigationMenuViewport` it is drawn inside that instead.
+ */
 export function NavigationMenuContent(props: JSX.HTMLAttributes<HTMLDivElement>): JSX.Element {
   const nav = useNav('NavigationMenuContent');
   const item = useItem('NavigationMenuContent');
   const rest = omit(props, 'class', 'onPointerEnter', 'onPointerLeave');
+  const panel = () => (
+    <div
+      id={item.contentId}
+      aria-labelledby={item.triggerId}
+      {...rest}
+      class={['ds-nav-content', props.class]}
+      data-state="open"
+      onPointerEnter={(event) => {
+        (props.onPointerEnter as Handler<PointerEvent>)?.(event);
+        nav.cancel();
+      }}
+      onPointerLeave={(event) => {
+        (props.onPointerLeave as Handler<PointerEvent>)?.(event);
+        if (event.pointerType === 'mouse') nav.schedule(null);
+      }}
+    />
+  );
   return (
     <Show when={nav.open() === item.value}>
-      <div
-        id={item.contentId}
-        aria-labelledby={item.triggerId}
-        {...rest}
-        class={['ds-nav-content', props.class]}
-        data-state="open"
-        onPointerEnter={(event) => {
-          (props.onPointerEnter as Handler<PointerEvent>)?.(event);
-          nav.cancel();
-        }}
-        onPointerLeave={(event) => {
-          (props.onPointerLeave as Handler<PointerEvent>)?.(event);
-          if (event.pointerType === 'mouse') nav.schedule(null);
-        }}
-      />
+      <Show when={nav.viewport()} fallback={panel()}>
+        {(mount) => <Portal mount={mount()}>{panel()}</Portal>}
+      </Show>
     </Show>
+  );
+}
+
+/**
+ * One panel shared by every item, placed under the bar: each item's content
+ * is drawn in it, and it takes the size of whichever is open, so moving
+ * between items resizes one panel where there would be one panel closing
+ * and another opening. Put it in the `NavigationMenu`, after the list.
+ */
+export function NavigationMenuViewport(props: JSX.HTMLAttributes<HTMLDivElement>): JSX.Element {
+  const nav = useNav('NavigationMenuViewport');
+  let element!: HTMLDivElement;
+  createEffect(
+    () => true,
+    () => {
+      nav.setViewport(element);
+      // The stylesheet sizes the viewport from these, as Radix sets them.
+      const measure = () => {
+        const content = element.querySelector<HTMLElement>('.ds-nav-content');
+        if (!content) return;
+        element.style.setProperty('--radix-navigation-menu-viewport-width', `${content.offsetWidth}px`);
+        element.style.setProperty('--radix-navigation-menu-viewport-height', `${content.offsetHeight}px`);
+      };
+      const resized = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
+      const changed = new MutationObserver(() => {
+        resized?.disconnect();
+        const content = element.querySelector<HTMLElement>('.ds-nav-content');
+        if (content) resized?.observe(content);
+        measure();
+      });
+      changed.observe(element, { childList: true, subtree: true });
+      return () => {
+        changed.disconnect();
+        resized?.disconnect();
+        nav.setViewport(undefined);
+      };
+    },
+  );
+  return (
+    <div
+      {...omit(props, 'class')}
+      ref={(node) => {
+        element = node;
+      }}
+      class={['ds-nav-viewport', props.class]}
+      data-state={nav.open() === null ? 'closed' : 'open'}
+      hidden={nav.open() === null}
+    />
   );
 }
 

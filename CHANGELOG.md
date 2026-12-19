@@ -35,6 +35,8 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
   `@servicenow/ui-react`'s 33 components.
 - `/ui`: `Select` takes groups: an entry of `options` with a `label` and its
   own `options` is drawn under that heading.
+- `/ui`: `NavigationMenuViewport`, one panel shared by a menu's items that
+  resizes as you move between them.
 - `/seismic` exports the Horizon wrappers under their own name. The package
   root still exports them too.
 - The package now has dependencies, `@kobalte/core` and `@servicenow/ui-sdk`.

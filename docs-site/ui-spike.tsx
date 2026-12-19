@@ -62,6 +62,7 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
+  NavigationMenuViewport,
 } from '../src/ui/NavigationMenu';
 import { NotificationMessage, NotificationStack } from '../src/ui/NotificationMessage';
 import { ReadOnlyValue } from '../src/ui/ReadOnlyValue';
@@ -455,6 +456,29 @@ function Spike() {
               </NavigationMenuContent>
             </NavigationMenuItem>
           </NavigationMenuList>
+        </NavigationMenu>
+        <NavigationMenu id="nav-shared" aria-label="With a shared panel">
+          <NavigationMenuList>
+            <NavigationMenuItem>
+              <NavigationMenuTrigger>Work</NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <div style={{ display: 'grid', width: '220px' }}>
+                  <NavigationMenuLink href="#incidents">Incidents</NavigationMenuLink>
+                  <NavigationMenuLink href="#changes">Changes</NavigationMenuLink>
+                  <NavigationMenuLink href="#problems">Problems</NavigationMenuLink>
+                </div>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+            <NavigationMenuItem>
+              <NavigationMenuTrigger>Admin</NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <div style={{ width: '140px' }}>
+                  <NavigationMenuLink href="#properties">Properties</NavigationMenuLink>
+                </div>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+          </NavigationMenuList>
+          <NavigationMenuViewport />
         </NavigationMenu>
         <NotificationStack id="notes">
           <NotificationMessage heading="Saved" detail="INC0000002">

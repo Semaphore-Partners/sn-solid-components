@@ -8,6 +8,7 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
+  NavigationMenuViewport,
 } from '../../src/ui/unstyled/NavigationMenu';
 import { NotificationMessage, NotificationStack } from '../../src/ui/unstyled/NotificationMessage';
 import { ReadOnlyValue } from '../../src/ui/unstyled/ReadOnlyValue';
@@ -143,6 +144,58 @@ describe('NavigationMenu', () => {
       </NavigationMenuList>
     </NavigationMenu>
   );
+
+  it('draws each panel in a shared viewport when there is one', async () => {
+    const host = mount(() => (
+      <NavigationMenu>
+        <NavigationMenuList>
+          <NavigationMenuItem value="work">
+            <NavigationMenuTrigger>Work</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <NavigationMenuLink href="#incidents">Incidents</NavigationMenuLink>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+          <NavigationMenuItem value="admin">
+            <NavigationMenuTrigger>Admin</NavigationMenuTrigger>
+            <NavigationMenuContent>
+              <NavigationMenuLink href="#properties">Properties</NavigationMenuLink>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+        </NavigationMenuList>
+        <NavigationMenuViewport class="mine" />
+      </NavigationMenu>
+    ));
+    flush();
+    const nav = host.querySelector('nav')!;
+    const viewport = nav.querySelector<HTMLElement>('.ds-nav-viewport')!;
+    expect(viewport.className).toBe('ds-nav-viewport mine');
+    expect(viewport.hidden).toBe(true);
+    expect(viewport.getAttribute('data-state')).toBe('closed');
+    const [work, admin] = nav.querySelectorAll<HTMLButtonElement>('button.ds-nav-trigger');
+
+    work.click();
+    flush();
+    expect(viewport.hidden).toBe(false);
+    expect(viewport.getAttribute('data-state')).toBe('open');
+    expect(viewport.querySelector('.ds-nav-content')!.textContent).toBe('Incidents');
+    // Not under its item as well.
+    expect(nav.querySelectorAll('.ds-nav-content')).toHaveLength(1);
+    expect(work.getAttribute('aria-controls')).toBe(viewport.querySelector('.ds-nav-content')!.id);
+
+    admin.click();
+    flush();
+    expect(viewport.querySelector('.ds-nav-content')!.textContent).toBe('Properties');
+    expect(nav.querySelectorAll('.ds-nav-content')).toHaveLength(1);
+
+    // Escape from inside the viewport closes, and focus returns to the trigger.
+    const link = viewport.querySelector('a')!;
+    link.focus();
+    link.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    flush();
+    expect(viewport.hidden).toBe(true);
+    expect(viewport.querySelector('.ds-nav-content')).toBeNull();
+    expect(document.activeElement).toBe(admin);
+  });
 
   it('opens a panel on click and closes it on Escape, returning focus', () => {
     const onChange = vi.fn();

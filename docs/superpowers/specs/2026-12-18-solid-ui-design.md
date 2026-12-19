@@ -209,7 +209,6 @@ but Save; the others are covered by tests only).
 
 ## What is left
 
-- `NavigationMenuViewport`, the one shared panel that resizes between items.
 - The form's data primitives (submit, delete, actions, reference lookup,
   data lookup, dependent choices) exist inside `NowForm` and are not
   exported on their own.
