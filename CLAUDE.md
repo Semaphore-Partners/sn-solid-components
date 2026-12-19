@@ -108,7 +108,7 @@ before changing it. The rules that differ from the wrappers:
   own and hands it down for `data-state`.
 - **A focused container gets `outline: none` inline** (menu panel, select
   list): Radix does that itself, so ServiceNow's styles don't.
-- **Icons come from `unstyled/icons.tsx`**, with paths copied from
+- **Icons are `unstyled/icons.tsx` drawing a path from `unstyled/iconPaths.ts`** (one constant each, so unused ones are dropped), with paths copied from
   `@radix-ui/react-icons`. Add one there; don't write a path from memory.
 - **ARIA states are strings** (`aria-checked={on ? 'true' : 'false'}`): Solid
   2's types refuse a boolean.

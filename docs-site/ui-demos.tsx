@@ -380,6 +380,7 @@ const inputs: Demo[] = [
     render: (log) => (
       <Stack>
         <Textarea placeholder="Work notes" rows={3} aria-label="Work notes" onInput={(event) => log('onInput', event.currentTarget.value)} />
+        <Textarea invalid aria-label="Invalid" />
       </Stack>
     ),
   },
@@ -429,7 +430,7 @@ const inputs: Demo[] = [
   },
   {
     id: 'select', title: 'Select', tag: 'ui/Select',
-    note: 'The choices are `options`, not children. An entry with its own `options` is a labelled group. `onChange` receives the chosen option, or `null`.',
+    note: 'The choices are `options`, not children. An entry with its own `options` is a labelled group. `onChange` receives the chosen option\'s `value`; choosing it again keeps it.',
     code: `<Select
   placeholder="Priority"
   options={[
@@ -438,7 +439,7 @@ const inputs: Demo[] = [
     { value: '3', label: '3 - Moderate', disabled: true },
     { value: '4', label: '4 - Low' },
   ]}
-  onChange={(option) => setPriority(option?.value)}
+  onChange={(value) => setPriority(value)}
 >
   <SelectTrigger aria-label="Priority"><SelectValue /></SelectTrigger>
   <SelectContent />
@@ -578,7 +579,7 @@ const display: Demo[] = [
   },
   {
     id: 'avatar', title: 'Avatar', tag: 'ui/Avatar', hasEvents: false,
-    note: 'The `fallback` shows until the image loads, and stays if it fails.',
+    note: 'The `fallback` shows if the image takes more than 200 ms, and stays if it fails.',
     code: `<Avatar fallback="AT" size="sm" />
 <Avatar fallback="AT" />
 <Avatar fallback="AT" size="lg" />
@@ -688,7 +689,7 @@ const display: Demo[] = [
   },
   {
     id: 'notification-message', title: 'NotificationMessage', tag: 'ui/NotificationMessage',
-    note: 'A message bar in four levels. With `onDismiss` it has a close button; `autoDismiss` calls it after that many milliseconds. `NotificationStack` lays several out: in the page, or floating at the top of the window with `placement="toast"`.',
+    note: 'A message bar in three levels. With `onDismiss` it has a close button; `autoDismiss` calls it after that many milliseconds. `NotificationStack` lays several out: in the page, or floating at the top of the window with `placement="toast"`.',
     code: `<NotificationStack>
   <NotificationMessage heading="Saved" detail="INC0000002">
     The incident was updated.
@@ -696,7 +697,7 @@ const display: Demo[] = [
   <NotificationMessage level="caution" onDismiss={() => …}>
     Two fields were left empty.
   </NotificationMessage>
-  <NotificationMessage level="negative" onDismiss={() => …} autoDismiss={8000}>
+  <NotificationMessage level="negative" onDismiss={() => …}>
     The save failed.
   </NotificationMessage>
 </NotificationStack>`,
@@ -1184,7 +1185,7 @@ function TableListPreview() {
 const records: Demo[] = [
   {
     id: 'now-form', title: 'NowForm (a record)', tag: 'ui/NowForm',
-    note: 'Give it a `table` and a `sysId` and it is the record\'s form: the instance\'s layout, labels, choices, mandatory and read-only rules, reference lookups, and Save, Delete and the table\'s UI actions. `sysId="-1"` is a new record, and `onCreated` gives you its id once saved. `onSuccess` and `onError` follow each save, delete or action; call `preventDefault()` on the event to show your own message in place of the form\'s. It needs an instance, so there is no live demo here; the next entry draws the same form from a schema.',
+    note: 'Give it a `table` and a `sysId` and it is the record\'s form: the instance\'s layout, labels, choices, mandatory and read-only rules, reference lookups, and Save, Delete and the table\'s UI actions. `sysId="-1"` is a new record, and `onCreated` gives you its id once saved. `actions.onSuccess` and `actions.onError` follow each save or delete; call `preventDefault()` on the event to show your own message in place of the form\'s. It needs an instance, so there is no live demo here; the next entry draws the same form from a schema.',
     code: `import { NowForm } from '@semaphore-partners/sn-solid-components/ui/NowForm';
 
 <NowForm
@@ -1192,8 +1193,10 @@ const records: Demo[] = [
   sysId={props.sysId}
   view="workspace"
   onCreated={(sysId) => navigate(sysId)}
-  onSuccess={(event) => track(event.operation)}
-  onError={(event) => report(event.operation, event.error)}
+  actions={{
+    onSuccess: (event) => track(event.operation),
+    onError: (event) => report(event.operation, event.error),
+  }}
 />`,
   },
   {
@@ -1329,7 +1332,12 @@ const records: Demo[] = [
           <NowForm table="incident" sysId="never-loads" />
         </NowInstanceProvider>
         <NowInstanceProvider instance={{ httpClient: { request: () => Promise.reject(new Error('offline')) } } as never}>
-          <NowList table="incident" caption="Always fails" onError={() => {}} />
+          <NowList
+            table="incident"
+            caption="Always fails"
+            errorMessage="Incidents are unavailable right now."
+            onError={() => {}}
+          />
         </NowInstanceProvider>
       </div>
     ),

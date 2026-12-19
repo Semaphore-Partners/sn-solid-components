@@ -11,7 +11,7 @@ export const guide: GuideSection[] = [
     title: 'What this is',
     blocks: [
       {
-        p: 'ServiceNow publishes `@servicenow/ui-react`, a set of React components with its own stylesheets, and `@servicenow/ui-sdk`, the framework-neutral code under them that loads and saves forms and lists. These are the same components for Solid 2: the same names, the same markup and `ds-*` classes, and ServiceNow\'s stylesheets unchanged. The interactive parts are built on Kobalte, as the React ones are on Radix.',
+        p: 'ServiceNow publishes `@servicenow/ui-react`, a set of React components with its own stylesheets, and `@servicenow/ui-sdk`, the framework-neutral code under them that loads and saves forms and lists. These are the same components for Solid 2: the same names, the same markup and `ds-*` classes, and ServiceNow\'s stylesheets unchanged. The overlays, menus, select, slider and accordion are built on Kobalte, as the React ones are on Radix; the rest are written here on Radix\'s markup.',
       },
       {
         p: 'They are a different thing from the Horizon wrappers on the other page of this site:',
@@ -42,7 +42,7 @@ export const guide: GuideSection[] = [
 import { NowForm } from '@semaphore-partners/sn-solid-components/ui/NowForm';`,
       },
       {
-        p: 'There is a barrel as well. It is convenient, and it loads every component\'s stylesheet, about 70 kB of CSS, whichever components you use. The script is the same size either way.',
+        p: 'There is a barrel as well. It is convenient, and it loads every component\'s stylesheet, about 70 kB of CSS minified, whichever components you use. The script is the same size either way.',
       },
       {
         code: `import { Button, NowForm } from '@semaphore-partners/sn-solid-components/ui';`,
