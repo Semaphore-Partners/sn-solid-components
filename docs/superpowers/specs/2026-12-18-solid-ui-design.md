@@ -161,7 +161,9 @@ opening with ServiceNow's enter and exit animations, focus moving in and
 returning to the trigger, Escape closing it, the side sheet, the dark theme,
 tabs changing, the accordion opening and closing on ServiceNow's height
 animation, and the progress bar moving. One Solid development warning,
-`EFFECT_RELAY_TEAR` from Kobalte's tabs, which bare Kobalte tabs log too.
+`EFFECT_RELAY_TEAR` from Kobalte's tabs, which bare Kobalte tabs log too
+(since removed: `Tabs` and `Avatar` are now written here, on Radix's markup
+and keyboard behaviour, and a dev build logs nothing).
 
 Checked against a real instance (Australia patch 6), through
 `test/ui/live/`: `createGlideForm` under `NowInstanceProvider` loaded an
@@ -213,7 +215,6 @@ but Save; the others are covered by tests only).
 - The form's data primitives (submit, delete, actions, reference lookup,
   data lookup, dependent choices) exist inside `NowForm` and are not
   exported on their own.
-- Kobalte's tabs and image log `EFFECT_RELAY_TEAR` in a development build.
 
 ## Left to the builder
 

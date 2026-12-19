@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { render } from '@solidjs/web';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../src/ui/unstyled/Tabs';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../../src/ui/unstyled/Accordion';
@@ -60,6 +60,128 @@ describe('Tabs', () => {
     expect(notes.getAttribute('data-state')).toBe('inactive');
     expect(host.querySelector('[role=tabpanel]')!.textContent).toBe('History panel');
     expect(host.querySelector('[role=tabpanel]')!.getAttribute('data-state')).toBe('active');
+  });
+
+  const press = (target: Element, key: string) =>
+    target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+
+  it('ties each tab to its panel and keeps one tab stop', async () => {
+    const host = mount(view());
+    await settle();
+    const [notes, history] = host.querySelectorAll<HTMLElement>('[role=tab]');
+    const panel = host.querySelector<HTMLElement>('[role=tabpanel]')!;
+    expect(notes.getAttribute('aria-controls')).toBe(panel.id);
+    expect(panel.getAttribute('aria-labelledby')).toBe(notes.id);
+    expect(notes.getAttribute('type')).toBe('button');
+    expect(notes.tabIndex).toBe(0);
+    expect(history.tabIndex).toBe(-1);
+    expect(host.querySelector('.ds-tabs')!.getAttribute('data-orientation')).toBe('horizontal');
+    expect(host.querySelector('[role=tablist]')!.getAttribute('data-orientation')).toBe('horizontal');
+  });
+
+  it('moves and chooses with the arrow keys, Home and End, passing a disabled tab', async () => {
+    const onChange = vi.fn();
+    const host = mount(() => (
+      <Tabs defaultValue="a" onChange={onChange}>
+        <TabsList>
+          <TabsTrigger value="a">A</TabsTrigger>
+          <TabsTrigger value="b" disabled>
+            B
+          </TabsTrigger>
+          <TabsTrigger value="c">C</TabsTrigger>
+        </TabsList>
+        <TabsContent value="a">Panel A</TabsContent>
+        <TabsContent value="c">Panel C</TabsContent>
+      </Tabs>
+    ));
+    await settle();
+    const [a, b, c] = host.querySelectorAll<HTMLElement>('[role=tab]');
+    expect(b.hasAttribute('data-disabled')).toBe(true);
+    a.focus();
+    press(a, 'ArrowRight');
+    await settle();
+    expect(document.activeElement).toBe(c);
+    expect(onChange).toHaveBeenLastCalledWith('c');
+    expect(host.querySelector('[role=tabpanel]')!.textContent).toBe('Panel C');
+    press(c, 'ArrowRight');
+    await settle();
+    expect(document.activeElement).toBe(a);
+    press(a, 'End');
+    await settle();
+    expect(document.activeElement).toBe(c);
+    press(c, 'Home');
+    await settle();
+    expect(document.activeElement).toBe(a);
+    expect(onChange).toHaveBeenCalledTimes(4);
+  });
+
+  it('waits for Enter when activation is manual, and uses the up and down keys when vertical', async () => {
+    const host = mount(() => (
+      <Tabs defaultValue="a" activationMode="manual" orientation="vertical">
+        <TabsList loop={false}>
+          <TabsTrigger value="a">A</TabsTrigger>
+          <TabsTrigger value="b">B</TabsTrigger>
+        </TabsList>
+        <TabsContent value="a">Panel A</TabsContent>
+        <TabsContent value="b">Panel B</TabsContent>
+      </Tabs>
+    ));
+    await settle();
+    const [a, b] = host.querySelectorAll<HTMLElement>('[role=tab]');
+    expect(host.querySelector('[role=tablist]')!.getAttribute('aria-orientation')).toBe('vertical');
+    a.focus();
+    press(a, 'ArrowRight');
+    await settle();
+    expect(document.activeElement).toBe(a);
+    press(a, 'ArrowDown');
+    await settle();
+    expect(document.activeElement).toBe(b);
+    expect(a.getAttribute('data-state')).toBe('active');
+    press(b, 'ArrowDown');
+    await settle();
+    expect(document.activeElement).toBe(b);
+    b.click();
+    await settle();
+    expect(b.getAttribute('data-state')).toBe('active');
+  });
+
+  it('chooses the first tab that is not disabled when none is named, follows a held value, and can keep panels mounted', async () => {
+    const [value, setValue] = createSignal<string | undefined>(undefined);
+    const host = mount(() => (
+      <Tabs value={value()}>
+        <TabsList>
+          <TabsTrigger value="a" disabled>
+            A
+          </TabsTrigger>
+          <TabsTrigger value="b c">B</TabsTrigger>
+          <TabsTrigger value="d">D</TabsTrigger>
+        </TabsList>
+        <TabsContent value="b c" forceMount>
+          Panel B
+        </TabsContent>
+        <TabsContent value="d" forceMount>
+          Panel D
+        </TabsContent>
+      </Tabs>
+    ));
+    await settle();
+    const [, b, d] = host.querySelectorAll<HTMLElement>('[role=tab]');
+    expect(b.getAttribute('data-state')).toBe('active');
+    expect(b.getAttribute('aria-controls')).not.toContain(' ');
+    const panels = host.querySelectorAll<HTMLElement>('[role=tabpanel]');
+    expect(panels.length).toBe(2);
+    expect(panels[0].hidden).toBe(false);
+    expect(panels[1].hidden).toBe(true);
+    // Held by the caller: a click reports and changes nothing on its own.
+    setValue('b c');
+    await settle();
+    d.click();
+    await settle();
+    expect(b.getAttribute('data-state')).toBe('active');
+    setValue('d');
+    await settle();
+    expect(d.getAttribute('data-state')).toBe('active');
+    expect(panels[1].hidden).toBe(false);
   });
 });
 

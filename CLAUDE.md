@@ -121,9 +121,9 @@ before changing it. The rules that differ from the wrappers:
   `/ui.html`), and give a new component or prop a demo there
   (`docs-site/ui-demos.tsx`). A demo's `code` is typed by hand and nothing
   compiles it: check each prop and event it names against the source.
-  Kobalte's tabs and its image (under `Avatar`) log Solid's
-  `EFFECT_RELAY_TEAR` warning in a dev build on their own; it is not ours to
-  fix.
+  The page's console is clean in a dev build: keep it so. `Tabs` and
+  `Avatar` are written here because Kobalte's tabs and image log Solid's
+  `EFFECT_RELAY_TEAR` warning on their own, in every consumer's console.
 - **Anything on Kobalte's popper** (tooltip, popover, hover card, and the
   menus and select to come) takes `data-side` and the transform origin from
   `unstyled/popper.ts`. `gutter` and `placement` go on the root, where

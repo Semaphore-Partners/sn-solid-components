@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { render } from '@solidjs/web';
 import {
   AlertDialog,
@@ -167,5 +167,44 @@ describe('Avatar', () => {
     expect(avatar.className).toContain('ds-avatar ds-avatar--lg mine');
     expect(avatar.querySelector('.ds-avatar__fallback')!.textContent).toBe('AT');
     expect(avatar.querySelector('img')).toBeNull();
+  });
+
+  it('holds the fallback back while a picture loads, shows the picture once loaded, and starts over for a new one', async () => {
+    // jsdom loads no pictures: stand in for Image and settle it by hand.
+    const made: HTMLImageElement[] = [];
+    const RealImage = window.Image;
+    vi.stubGlobal(
+      'Image',
+      class {
+        constructor() {
+          const image = new RealImage();
+          made.push(image);
+          return image;
+        }
+      },
+    );
+    const [src, setSrc] = createSignal('a.png');
+    const seen: string[] = [];
+    const host = mount(() => <Avatar src={src()} alt="Abel" fallback="AT" onLoadingStatusChange={(status) => seen.push(status)} />);
+    await settle(10);
+    const avatar = host.firstElementChild!;
+    expect(avatar.querySelector('.ds-avatar__fallback')).toBeNull();
+    expect(avatar.querySelector('img')).toBeNull();
+
+    made[0].onload!(new Event('load'));
+    flush();
+    expect(avatar.querySelector('img')!.getAttribute('src')).toBe('a.png');
+    expect(avatar.querySelector('img')!.getAttribute('alt')).toBe('Abel');
+    await settle(250);
+    expect(avatar.querySelector('.ds-avatar__fallback')).toBeNull();
+
+    setSrc('b.png');
+    flush();
+    expect(avatar.querySelector('img')).toBeNull();
+    made[1].onerror!(new Event('error'));
+    await settle(250);
+    expect(avatar.querySelector('.ds-avatar__fallback')!.textContent).toBe('AT');
+    expect(seen).toEqual(['loaded', 'error']);
+    vi.unstubAllGlobals();
   });
 });
