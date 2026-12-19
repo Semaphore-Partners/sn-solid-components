@@ -26,6 +26,20 @@ export function createControllable<T>(
 }
 
 /**
+ * For the native input that stands in for a custom control in a form. Not
+ * `hidden`: a required input the browser cannot place blocks the submit and
+ * says nothing. Unseen and out of the way instead, where its message can show.
+ */
+export const BUBBLE_INPUT_STYLE = {
+  position: 'absolute',
+  'pointer-events': 'none',
+  opacity: 0,
+  margin: 0,
+  width: '1px',
+  height: '1px',
+} as const;
+
+/**
  * Runs `reset` when the form around `element` is reset, for a control that
  * keeps its own state beside a hidden input: the browser resets the input,
  * and the control has to follow. `after` runs once the browser has.

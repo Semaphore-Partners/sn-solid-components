@@ -1,6 +1,6 @@
 import { children, createUniqueId, omit, Show, untrack } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { createControllable, onFormReset } from './controllable';
+import { BUBBLE_INPUT_STYLE, createControllable, onFormReset } from './controllable';
 import { Icon } from './icons';
 import * as paths from './iconPaths';
 
@@ -83,7 +83,9 @@ export function Checkbox(props: CheckboxProps): JSX.Element {
         <input
           ref={input}
           type="checkbox"
-          hidden
+          style={BUBBLE_INPUT_STYLE}
+          // The browser focuses it to say it is required: the control takes that.
+          onFocus={() => button?.focus()}
           tabindex={-1}
           aria-hidden="true"
           name={props.name}

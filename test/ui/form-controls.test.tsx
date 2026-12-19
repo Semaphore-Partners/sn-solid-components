@@ -345,4 +345,25 @@ describe('form controls, found in review', () => {
     expect([...new FormData(form).keys()]).toEqual(['news']);
     expect(onChange).toHaveBeenLastCalledWith(false);
   });
+
+  it('holds its form while required and unanswered, where the browser can say so', async () => {
+    const host = mount(() => (
+      <form>
+        <Checkbox name="agree" required />
+        <RadioGroup name="size" required>
+          <RadioGroupItem value="a" label="Small" />
+        </RadioGroup>
+      </form>
+    ));
+    await settle();
+    const form = host.querySelector('form')!;
+    const inputs = [...form.querySelectorAll<HTMLInputElement>('input')];
+    expect(inputs.map((input) => input.hidden)).toEqual([false, false]);
+    expect(inputs.map((input) => input.validity.valid)).toEqual([false, false]);
+    host.querySelector<HTMLElement>('[role=checkbox]')!.click();
+    host.querySelector<HTMLElement>('[role=radio]')!.click();
+    await settle();
+    expect(form.checkValidity()).toBe(true);
+    expect([...new FormData(form).entries()]).toEqual([['agree', 'on'], ['size', 'a']]);
+  });
 });

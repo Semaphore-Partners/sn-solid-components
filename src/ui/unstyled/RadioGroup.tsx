@@ -1,6 +1,6 @@
 import { children, createContext, createEffect, createUniqueId, omit, Show, useContext } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { createControllable } from './controllable';
+import { BUBBLE_INPUT_STYLE, createControllable } from './controllable';
 
 type GroupContext = {
   value: () => string | undefined;
@@ -90,7 +90,19 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
       >
         {props.children}
         <Show when={props.name}>
-          <input type="hidden" name={props.name} value={value() ?? ''} disabled={props.disabled} />
+          {/* A radio, so `required` holds the form until one is chosen. */}
+          <input
+            type="radio"
+            style={BUBBLE_INPUT_STYLE}
+            tabindex={-1}
+            aria-hidden="true"
+            name={props.name}
+            value={value() ?? ''}
+            checked={value() !== undefined}
+            required={props.required}
+            disabled={props.disabled}
+            onFocus={() => radios().find((radio) => radio.tabIndex === 0)?.focus()}
+          />
         </Show>
       </div>
     </RadioGroupContext>
