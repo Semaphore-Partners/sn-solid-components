@@ -487,7 +487,11 @@ describe('fieldValuesEqual', () => {
     expect(fieldValuesEqual('2026-12-18 09:00:00', '2026-12-18T09:00:00', undefined)).toBe(false);
     expect(fieldValuesEqual('09:00', '09:00:00', 'time')).toBe(true);
     expect(fieldValuesEqual({ a: 1 }, { a: 1 }, undefined)).toBe(true);
-    expect(fieldValuesEqual(undefined, '', undefined)).toBe(false);
+    // Empty is empty: a field typed in and cleared is not an edit.
+    expect(fieldValuesEqual(undefined, '', undefined)).toBe(true);
+    expect(fieldValuesEqual(null, '', 'date')).toBe(true);
+    expect(fieldValuesEqual('', 0, undefined)).toBe(false);
+    expect(fieldValuesEqual(undefined, false, undefined)).toBe(false);
   });
 });
 
@@ -907,5 +911,125 @@ describe('form widgets', () => {
     await submit(host);
     await settle();
     expect(sdk.saveRecord.mock.calls[0][0].payload).toEqual({ category: 'software', subcategory: '' });
+  });
+});
+
+describe('NowForm, found in review', () => {
+  it('applies only the latest data lookup when answers arrive out of order', async () => {
+    sdk.loadGlideForm.mockResolvedValue(
+      incident(
+        { short_description: 'Printer on fire', impact: '2', priority: '3' },
+        { dataLookupFields: [{ field: 'impact', definitions: [{ sysId: 'lookup1' }] }] },
+      ),
+    );
+    // The first question is answered last.
+    sdk.runDataLookup
+      .mockImplementationOnce(
+        () => new Promise((resolve) => setTimeout(() => resolve([{ name: 'priority', value: '1', displayValue: '' }]), 60)),
+      )
+      .mockResolvedValue([{ name: 'priority', value: '5', displayValue: '' }]);
+    const host = mount(() => <NowForm table="incident" sysId="abc" />);
+    await settle();
+    type(control(host, 'impact'), '1');
+    type(control(host, 'impact'), '3');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await settle();
+    expect(control(host, 'priority').value).toBe('5');
+  });
+
+  it("keeps a chosen reference's label when its tab is left and returned to", async () => {
+    sdk.loadGlideForm.mockResolvedValue(
+      incident(
+        { short_description: 'Printer on fire', caller_id: 'u1', impact: '2' },
+        {
+          displayValues: { caller_id: 'Abel Tuter' },
+          schema: {
+            type: 'object',
+            properties: {
+              short_description: { type: 'string', title: 'Short description' },
+              impact: { type: 'string', title: 'Impact' },
+              caller_id: { type: 'string', title: 'Caller', 'x-snc-reference': { table: 'sys_user' } },
+            },
+          },
+          ui: {
+            fields: {},
+            layout: {
+              sections: [
+                section('s0', '', [[cell('short_description')]]),
+                section('s1', 'People', [[cell('caller_id')]]),
+                section('s2', 'Other', [[cell('impact')]]),
+              ],
+            },
+          },
+        },
+      ),
+    );
+    sdk.lookupReferences.mockResolvedValue([{ value: 'u2', label: 'Beth Anglin' }]);
+    const host = mount(() => <NowForm table="incident" sysId="abc" />);
+    await settle();
+    const caller = control(host, 'caller_id');
+    caller.focus();
+    type(caller, 'beth');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await settle();
+    const option = [...document.querySelectorAll('[role="option"]')].find((el) => el.textContent!.includes('Beth Anglin')) as HTMLElement;
+    option.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    option.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    option.click();
+    await settle();
+    const tabs = [...host.querySelectorAll('[role="tab"]')] as HTMLElement[];
+    tabs[1].click();
+    await settle();
+    tabs[0].click();
+    await settle();
+    expect(control(host, 'caller_id').value).toBe('Beth Anglin');
+  });
+
+  it('keeps both values when two fields are set in one tick, from a schema', async () => {
+    const onChange = vi.fn();
+    const host = mount(() => <NowForm schema={schema} onChange={onChange} />);
+    const title = control(host, 'title');
+    const count = control(host, 'count');
+    // No flush between them, as when one handler fills several fields.
+    title.value = 'x';
+    title.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    count.value = '7';
+    count.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    await settle();
+    expect(onChange.mock.lastCall![0]).toMatchObject({ title: 'x', count: 7 });
+    expect(control(host, 'title').value).toBe('x');
+  });
+
+  it('shows what a create reported on the form of the new record', async () => {
+    sdk.loadGlideForm.mockResolvedValue(incident({ impact: '3' }));
+    sdk.saveRecord.mockResolvedValue(
+      saved({ sysId: 'new1', serverMessages: [{ level: 'neutral', message: 'Incident INC1 created' }] }),
+    );
+    const [id, setId] = createSignal<string | undefined>(undefined);
+    const host = mount(() => <NowForm table="incident" sysId={id()} onCreated={setId} />);
+    await settle();
+    type(control(host, 'short_description'), 'New one');
+    await submit(host);
+    await settle();
+    await settle();
+    expect(sdk.loadGlideForm).toHaveBeenLastCalledWith({ table: 'incident', sysId: 'new1' });
+    expect(document.body.textContent).toContain('Incident INC1 created');
+  });
+
+  it('opens the tab that holds the field a save was refused for', async () => {
+    const ui = {
+      layout: {
+        sections: [
+          section('s1', 'Notes', [[cell('notes')]]),
+          section('s2', 'Main', [[cell('title')]]),
+        ],
+      },
+    };
+    const host = mount(() => <NowForm schema={schema} ui={ui as never} actions={{ submit: { onSubmit: () => {} } }} />);
+    expect(fieldOrder(host)).toEqual(['notes']);
+    await submit(host);
+    await settle();
+    expect(fieldOrder(host)).toEqual(['title']);
+    expect(host.querySelector('[data-field-error="title"]')).not.toBeNull();
   });
 });

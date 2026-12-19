@@ -11,7 +11,12 @@ export type FormContextValue = {
   /** The values. Reading one field (`data().state`) follows that field alone. */
   data: () => Record<string, unknown>;
   displayValues: () => Record<string, string>;
-  setValue: (name: string, value: unknown) => void;
+  /**
+   * Sets a field. `displayValue` is the label that goes with the value, for
+   * a control that knows it (a reference just chosen); without one the
+   * field's old label is dropped, since it described the old value.
+   */
+  setValue: (name: string, value: unknown, displayValue?: string) => void;
   table: () => string | undefined;
   sysId: () => string | undefined;
   mode: () => FormMode;

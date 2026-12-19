@@ -13,6 +13,7 @@ import {
   onSettled,
   refresh,
   Show,
+  untrack,
   useContext,
 } from 'solid-js';
 import type { Accessor } from 'solid-js';
@@ -294,13 +295,23 @@ type SaveOutcome = {
   serverMessages: ValidationFormMessage[];
 };
 
+type CarriedMessages = { session: MessageInput[]; action: MessageInput[] };
+/** One per `NowForm`: outlives the form of each record it shows. */
+type Carry = { held?: CarriedMessages & { sysId: string } };
+
 type FormModel = {
   schema: Accessor<JSONSchema>;
   ui: Accessor<UISchema>;
   data: Accessor<Record<string, unknown>>;
   displayValues: Accessor<Record<string, string>>;
   /** False when the edit could not be applied. */
-  setValue: (name: string, value: unknown) => boolean;
+  setValue: (name: string, value: unknown, displayValue?: string) => boolean;
+  /** A field's value now, including a write this flush has not shown yet. */
+  peek?: (name: string) => unknown;
+  /** Messages a form left for the one that replaces it (a record just created). */
+  takeCarried?: () => CarriedMessages | undefined;
+  /** Runs last in a save that worked, with the messages it showed. */
+  afterReport?: (said: CarriedMessages) => void;
   dirtyFields: Accessor<string[]>;
   mode: Accessor<FormMode>;
   table?: string;
@@ -359,9 +370,10 @@ export function NowForm(props: NowFormProps): JSX.Element {
         : null,
     { equals: (a, b) => a?.table === b?.table && a?.sysId === b?.sysId },
   );
+  const carry: Carry = {};
   return (
     <Show when={target()} keyed fallback={<SchemaForm {...(props as NowFormSchemaProps)} />}>
-      {(record) => <TableForm {...(props as NowFormTableProps)} record={record} />}
+      {(record) => <TableForm {...(props as NowFormTableProps)} record={record} carry={carry} />}
     </Show>
   );
 }
@@ -378,15 +390,31 @@ function SchemaForm(props: NowFormSchemaProps): JSX.Element {
   const dirtyFields = createMemo(() => changedFields(saved() ?? opened(), data(), props.schema), {
     equals: sameList,
   });
+  // `data()` shows a write at the next flush. Until then this is the value
+  // as it will be, so two fields set in one tick both land.
+  let ahead: Record<string, unknown> | undefined;
+  // Labels given with a value (a reference just chosen), each for the value it came with.
+  const [labels, setLabels] = createSignal<Record<string, { value: unknown; label: string }>>({});
+  const displayValues = createMemo(() => {
+    const given = props.displayValues ?? {};
+    const own = Object.entries(labels()).filter(([name, entry]) => Object.is(data()[name], entry.value));
+    return own.length ? { ...given, ...Object.fromEntries(own.map(([name, entry]) => [name, entry.label])) } : given;
+  });
   return createForm(props, {
     schema: () => props.schema,
     ui: () => props.ui ?? {},
     data,
-    displayValues: () => props.displayValues ?? {},
-    setValue: (name, value) => {
+    displayValues,
+    peek: (name) => (ahead ?? data())[name],
+    setValue: (name, value, displayValue) => {
       if (controlled() && !props.onChange) return false;
-      const next = { ...data(), [name]: value };
-      if (!controlled()) setInternal(next);
+      const next = { ...(ahead ?? data()), [name]: value };
+      if (!controlled()) {
+        if (!ahead) queueMicrotask(() => (ahead = undefined));
+        ahead = next;
+        setInternal(next);
+      }
+      if (displayValue !== undefined) setLabels((held) => ({ ...held, [name]: { value, label: displayValue } }));
       props.onChange?.(next, { field: name, value });
       return true;
     },
@@ -400,7 +428,7 @@ function SchemaForm(props: NowFormSchemaProps): JSX.Element {
 /* ─── table mode ─── */
 
 type TableTarget = { table: string; sysId: string };
-type TableFormProps = NowFormTableProps & { record: TableTarget };
+type TableFormProps = NowFormTableProps & { record: TableTarget; carry: Carry };
 
 function TableForm(props: TableFormProps): JSX.Element {
   const form = createGlideForm(() => ({
@@ -456,9 +484,15 @@ function LoadedForm(props: TableFormProps & { form: GlideForm }): JSX.Element {
     encodedRecord: () => form().meta.encodedRecord,
   });
   // Fields the instance derives (priority from impact and urgency).
+  // Answers can arrive out of order, or after a save reloaded the record.
+  // Only the latest one asked for a field, about the record still shown, counts.
+  const lookupRuns = new Map<string, number>();
   const runDataLookups = (field: string, next: Record<string, unknown>) => {
+    const run = (lookupRuns.get(field) ?? 0) + 1;
+    lookupRuns.set(field, run);
+    const loaded = untrack(form);
     void recompute(field, next, plain(displayValues)).then((updates) => {
-      if (!updates) return;
+      if (!updates || lookupRuns.get(field) !== run || untrack(form) !== loaded) return;
       setData((draft) => {
         Object.assign(draft, updates.values);
       });
@@ -467,14 +501,20 @@ function LoadedForm(props: TableFormProps & { form: GlideForm }): JSX.Element {
       });
     });
   };
-  const change = (field: string, value: unknown) => {
+  const change = (field: string, value: unknown, displayValue?: string) => {
     // Built by hand: the store does not show this write until the next flush.
     const next = { ...plain(data), [field]: value };
     setData((draft) => {
       draft[field] = value;
     });
+    // The label held was the old value's.
+    setDisplayValues((draft) => {
+      if (displayValue !== undefined) draft[field] = displayValue;
+      else delete draft[field];
+    });
     runDataLookups(field, next);
   };
+  let created: string | undefined;
 
   const live = createDependentChoices({
     table,
@@ -515,7 +555,9 @@ function LoadedForm(props: TableFormProps & { form: GlideForm }): JSX.Element {
       inputDisplayValue: true,
       instance: instance(),
     });
-    if (isCreate() && result.sysId) props.onCreated?.(result.sysId);
+    // Told once the save has reported: `onCreated` usually moves the form to
+    // the new record, which ends this one.
+    if (isCreate() && result.sysId) created = result.sysId;
     if (result.status === 'success' && result.serverMessages.length === 0) return undefined;
     const fieldErrors: Record<string, string[]> = {};
     for (const error of result.fieldErrors) {
@@ -604,9 +646,22 @@ function LoadedForm(props: TableFormProps & { form: GlideForm }): JSX.Element {
         ui: () => live.form().ui,
         data: () => data,
         displayValues: () => displayValues,
-        setValue: (name, value) => {
-          change(name, value);
+        setValue: (name, value, displayValue) => {
+          change(name, value, displayValue);
           return true;
+        },
+        takeCarried: () => {
+          const held = props.carry.held;
+          if (held?.sysId !== sysId()) return undefined;
+          props.carry.held = undefined;
+          return held;
+        },
+        afterReport: (said) => {
+          if (!created) return;
+          const id = created;
+          created = undefined;
+          props.carry.held = { sysId: id, ...said };
+          props.onCreated?.(id);
         },
         dirtyFields,
         mode: () => props.mode ?? (isCreate() ? 'create' : 'edit'),
@@ -700,6 +755,14 @@ function createForm(props: NowFormCommonProps, model: FormModel): JSX.Element {
     text: error.message,
     ...(error.detail ? { detail: error.detail } : {}),
   });
+  // What the form of a record just created said as it gave way to this one.
+  const carried = model.takeCarried?.();
+  if (carried) {
+    onSettled(() => {
+      messages.add('session', carried.session);
+      messages.add('action', carried.action);
+    });
+  }
   // What the server sent with the record: one batch, replaced by each load.
   createEffect(
     () => model.serverMessages?.() ?? NO_MESSAGES,
@@ -712,6 +775,9 @@ function createForm(props: NowFormCommonProps, model: FormModel): JSX.Element {
   );
 
   /* field errors */
+
+  /** Filled in where the layout is known. */
+  let revealFirstError: (errors: Record<string, string[]>) => void = () => {};
 
   const [fieldErrors, setFieldErrors] = createSignal<Record<string, string[]>>({});
   // The signal shows a write at the next flush; this is the value now.
@@ -742,10 +808,10 @@ function createForm(props: NowFormCommonProps, model: FormModel): JSX.Element {
   };
   model.hooks.resetFieldError = resetFieldError;
 
-  const setValue = (name: string, value: unknown) => {
+  const setValue = (name: string, value: unknown, displayValue?: string) => {
     // A control that re-announces the value it already has is not an edit.
-    if (Object.is(model.data()[name], value)) return;
-    if (model.setValue(name, value)) resetFieldError(name);
+    if (Object.is(model.peek ? model.peek(name) : model.data()[name], value)) return;
+    if (model.setValue(name, value, displayValue)) resetFieldError(name);
   };
 
   /* fields */
@@ -827,6 +893,7 @@ function createForm(props: NowFormCommonProps, model: FormModel): JSX.Element {
       const validation = await validator.validateForm(checked, current);
       yield;
       writeFieldErrors(validation.fieldErrors);
+      revealFirstError(validation.fieldErrors);
       // A new attempt starts both batches over, bringing back anything dismissed.
       messages.set('action', [
         ...validation.formMessages.map(
@@ -873,19 +940,24 @@ function createForm(props: NowFormCommonProps, model: FormModel): JSX.Element {
           quiet = true;
         },
       });
-      if (quiet || !outcome) return;
-      addSessionMessages(outcome.serverMessages);
-      if (outcome.replacedFields.length > 0) {
-        messages.add('action', [
-          {
-            operation: 'save',
-            level: 'caution',
-            text: `Saved, but the server replaced what you entered for: ${outcome.replacedFields
-              .map((name) => labelForField(checked, name))
-              .join(', ')}`,
-          },
-        ]);
+      const said: CarriedMessages = { session: [], action: [] };
+      if (!quiet && outcome) {
+        said.session = outcome.serverMessages.map((entry) => ({ level: entry.level, text: entry.message }));
+        if (outcome.replacedFields.length > 0) {
+          said.action = [
+            {
+              operation: 'save',
+              level: 'caution',
+              text: `Saved, but the server replaced what you entered for: ${outcome.replacedFields
+                .map((name) => labelForField(checked, name))
+                .join(', ')}`,
+            },
+          ];
+        }
+        messages.add('session', said.session);
+        messages.add('action', said.action);
       }
+      model.afterReport?.(said);
     } catch (error) {
       // A mistyped field name is the caller's bug, not a failed save.
       if (error instanceof UnknownFieldError) throw error;
@@ -1109,6 +1181,20 @@ function createForm(props: NowFormCommonProps, model: FormModel): JSX.Element {
     const values = tabSections().map(tabValue);
     const chosen = chosenTab();
     return chosen && values.includes(chosen) ? chosen : values[0];
+  };
+  // A tab's fields are in the page only while it is chosen. When a save is
+  // refused and none of the fields at fault can be seen, show the first tab
+  // that has one.
+  revealFirstError = (errors) => {
+    const tabs = tabSections();
+    if (tabs.length < 2) return;
+    const failed = (section: UISection) =>
+      section.rows.some((row) => row.some((cell) => cell.fields.some((name) => errors[name]?.length)));
+    if (primarySections().some(failed)) return;
+    const active = activeTab();
+    if (tabs.some((section) => tabValue(section) === active && failed(section))) return;
+    const first = tabs.find(failed);
+    if (first) setChosenTab(tabValue(first));
   };
 
   const context: FormContextValue = {

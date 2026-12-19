@@ -384,7 +384,9 @@ const referenceWidget: Widget = (ctx) => {
           onSearch={lookup.setSearch}
           onSelect={(option) => {
             setShown({ value: option.value, label: option.label });
-            ctx.setValue(option.value);
+            // The form keeps the label too: this widget is rebuilt when its
+            // tab is left and returned to, and an action is sent the labels.
+            form.setValue(ctx.name, option.value, option.label);
           }}
           onClear={() => {
             setShown({ value: '', label: '' });

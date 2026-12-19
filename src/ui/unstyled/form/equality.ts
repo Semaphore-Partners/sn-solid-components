@@ -16,6 +16,8 @@ function sameObjectContent(a: unknown, b: unknown): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+const isEmpty = (value: unknown) => value == null || value === '';
+
 /**
  * Whether two values of one field are the same value. Dates and times are
  * compared by what they mean, since the instance and a browser input write
@@ -23,6 +25,9 @@ function sameObjectContent(a: unknown, b: unknown): boolean {
  */
 export function fieldValuesEqual(a: unknown, b: unknown, format: string | undefined): boolean {
   if (Object.is(a, b)) return true;
+  // A field typed in and then cleared holds "" or nothing at all, depending
+  // on the control. Either way it is empty, as it was.
+  if (isEmpty(a) && isEmpty(b)) return true;
   if (typeof a === 'string' && typeof b === 'string') {
     if (format === 'date' || format === 'date-time') return sameDateTimeText(a, b);
     if (format === 'time') return sameTimeText(a, b);
