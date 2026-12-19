@@ -96,7 +96,17 @@ export function NavigationMenu(props: NavigationMenuProps): JSX.Element {
           // Focus going nowhere (a press on the panel's own text or padding)
           // is not focus leaving: a press outside is handled where it lands.
           const to = event.relatedTarget as Node | null;
-          if (to && !event.currentTarget.contains(to)) setOpen(null);
+          if (to) {
+            if (!event.currentTarget.contains(to)) setOpen(null);
+            return;
+          }
+          // Nowhere yet. If it turns out to have left the page (the browser's
+          // own controls, a frame), that is leaving too.
+          const nav = event.currentTarget;
+          requestAnimationFrame(() => {
+            const active = document.activeElement;
+            if (!nav.contains(active) && (active !== document.body || !document.hasFocus())) setOpen(null);
+          });
         }}
       />
     </NavigationMenuContext>

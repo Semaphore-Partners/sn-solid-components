@@ -96,6 +96,7 @@ import type { BucketOptions, FormMessageOptions, MessageInput } from './form/mes
 import { FormMessages, FormSkeleton, NowFormActions } from './form/parts';
 import type { JSONSchema, Widget } from './form/types';
 import { resolveWidget } from './form/widgets';
+import { fieldValuesEqual } from './form/equality';
 import { Icon } from './icons';
 import * as paths from './iconPaths';
 import { isNowFieldMarker } from './NowField';
@@ -486,19 +487,24 @@ function LoadedForm(props: TableFormProps & { form: GlideForm }): JSX.Element {
   });
   // Fields the instance derives (priority from impact and urgency).
   // Answers can arrive out of order, or after a save reloaded the record.
-  // Only the latest one asked for a field, about the record still shown, counts.
-  const lookupRuns = new Map<string, number>();
+  // An answer writes a field only if nothing later has: not a later lookup
+  // (whichever edit asked for it), not the user. One about a record since
+  // reloaded writes nothing.
+  let writes = 0;
+  const writtenAt = new Map<string, number>();
   const runDataLookups = (field: string, next: Record<string, unknown>) => {
-    const run = (lookupRuns.get(field) ?? 0) + 1;
-    lookupRuns.set(field, run);
+    const run = ++writes;
     const loaded = untrack(form);
     void recompute(field, next, plain(displayValues)).then((updates) => {
-      if (!updates || lookupRuns.get(field) !== run || untrack(form) !== loaded) return;
+      if (!updates || untrack(form) !== loaded) return;
+      const fresh = Object.keys(updates.values).filter((name) => (writtenAt.get(name) ?? 0) <= run);
+      if (fresh.length === 0) return;
+      for (const name of fresh) writtenAt.set(name, run);
       setData((draft) => {
-        Object.assign(draft, updates.values);
+        for (const name of fresh) draft[name] = updates.values[name];
       });
       setDisplayValues((draft) => {
-        Object.assign(draft, updates.displayValues);
+        for (const name of fresh) if (name in updates.displayValues) draft[name] = updates.displayValues[name];
       });
     });
   };
@@ -508,9 +514,14 @@ function LoadedForm(props: TableFormProps & { form: GlideForm }): JSX.Element {
     setData((draft) => {
       draft[field] = value;
     });
-    // The label held was the old value's.
+    writtenAt.set(field, ++writes);
+    // The label held was the old value's. Back at the loaded value (a
+    // password typed in and cleared), the loaded label, its mask, is right again.
+    const loaded = untrack(form);
+    const restored = fieldValuesEqual(value, loaded.data[field], undefined) ? loaded.displayValues?.[field] : undefined;
     setDisplayValues((draft) => {
-      if (displayValue !== undefined) draft[field] = displayValue;
+      const label = displayValue ?? restored;
+      if (label !== undefined) draft[field] = label;
       else delete draft[field];
     });
     runDataLookups(field, next);
@@ -652,10 +663,10 @@ function LoadedForm(props: TableFormProps & { form: GlideForm }): JSX.Element {
           return true;
         },
         takeCarried: () => {
+          // For the next form shown, and only if it is the record created.
           const held = props.carry.held;
-          if (held?.sysId !== sysId()) return undefined;
           props.carry.held = undefined;
-          return held;
+          return held?.sysId === sysId() ? held : undefined;
         },
         afterReport: (said) => {
           if (!created) return;
@@ -787,7 +798,10 @@ function createForm(props: NowFormCommonProps, model: FormModel): JSX.Element {
     latestErrors = next;
     setFieldErrors(next);
   };
-  const mergeFieldErrors = (errors: Record<string, string[]>) => writeFieldErrors({ ...latestErrors, ...errors });
+  const mergeFieldErrors = (errors: Record<string, string[]>) => {
+    writeFieldErrors({ ...latestErrors, ...errors });
+    revealFirstError(errors);
+  };
   const shownFieldErrors = createMemo(() => {
     const failed = pendingChoices().filter((pending) => pending.status === 'failed');
     if (failed.length === 0) return fieldErrors();

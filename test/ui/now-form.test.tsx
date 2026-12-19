@@ -1032,4 +1032,30 @@ describe('NowForm, found in review', () => {
     expect(fieldOrder(host)).toEqual(['title']);
     expect(host.querySelector('[data-field-error="title"]')).not.toBeNull();
   });
+
+  it('does not let a slow lookup for one edit overwrite what a later edit derived', async () => {
+    sdk.loadGlideForm.mockResolvedValue(
+      incident(
+        { short_description: 'Printer on fire', impact: '2', work_notes: '', priority: '3' },
+        {
+          dataLookupFields: [
+            { field: 'impact', definitions: [{ sysId: 'lookup1' }] },
+            { field: 'work_notes', definitions: [{ sysId: 'lookup2' }] },
+          ],
+        },
+      ),
+    );
+    sdk.runDataLookup
+      .mockImplementationOnce(
+        () => new Promise((resolve) => setTimeout(() => resolve([{ name: 'priority', value: 'STALE', displayValue: '' }]), 60)),
+      )
+      .mockResolvedValue([{ name: 'priority', value: '5', displayValue: '' }]);
+    const host = mount(() => <NowForm table="incident" sysId="abc" />);
+    await settle();
+    type(control(host, 'impact'), '1');
+    type(control(host, 'work_notes'), 'x');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await settle();
+    expect(control(host, 'priority').value).toBe('5');
+  });
 });

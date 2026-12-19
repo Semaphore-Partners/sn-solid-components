@@ -238,20 +238,12 @@ export function ListView(props: ListViewProps): JSX.Element {
   });
   const rowKey = (record: ListRecord): unknown => (uniqueIds() ? record.sysId : record);
   // A filter from a cell's menu. A column with choices filters by a
-  // checklist, which says "one of these": so "this one" is that alone, and
-  // "not this one" is every other choice.
+  // checklist, which says "one of these": so "this one" is that alone.
+  // "Not this one" stays as it is (a list of every other choice would also
+  // drop the rows with no value), and the filter row shows it as an operator.
   const filterFromCell = (column: NowListColumn, filter: ListFilter) => {
-    const choices = choiceOptions()[column.field];
-    if (!choices) return props.onFilterChange?.(column.field, filter);
-    const others = choices.map((choice) => choice.value).filter((value) => value !== filter.value);
-    props.onFilterChange?.(
-      column.field,
-      filter.operator === 'isnot' && others.length > 0
-        ? { operator: 'in', value: others.join(',') }
-        : filter.operator === 'is'
-          ? { operator: 'in', value: filter.value }
-          : filter,
-    );
+    const choice = choiceOptions()[column.field] && filter.operator === 'is';
+    props.onFilterChange?.(column.field, choice ? { operator: 'in', value: filter.value } : filter);
   };
 
   // Groups start closed, and a change of the grouped field closes them all

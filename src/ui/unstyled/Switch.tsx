@@ -36,6 +36,8 @@ export function Switch(props: SwitchProps): JSX.Element {
   onFormReset(
     () => button,
     () => {
+      // Its owner's to set, when it has one.
+      if (untrack(() => props.checked) !== undefined) return;
       const initial = untrack(() => props.defaultChecked ?? false);
       if (untrack(checked) !== initial) setChecked(initial);
     },

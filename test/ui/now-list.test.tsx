@@ -1166,21 +1166,30 @@ describe('NowList, found in review', () => {
     expect(lastRequest().offset).toBe(20);
   });
 
-  it('filters a choice column out as every other choice, which the checklist can show', async () => {
+  it('shows a choice column filtered out as that, with its operator, not as a checklist of the opposite', async () => {
     sdk.loadGlideList.mockImplementation(async () => fresh());
     sdk.fetchListFilterChoiceOptionsBatch.mockResolvedValue({
       priority: [
         { value: '1', label: '1 - Critical' },
-        { value: '2', label: '2 - High' },
         { value: '3', label: '3 - Moderate' },
       ],
     });
     const host = mount(() => <NowList table="incident" />);
     await settle();
+    await open(rows(host)[1].querySelectorAll<HTMLElement>('.ds-list__cell-menu')[2]);
+    await choose(menuItem('Show matching'));
+    expect(lastRequest().filters).toEqual({ priority: { operator: 'in', value: '3' } });
+    expect(named(host, 'Filter value for Priority').textContent).toBe('3 - Moderate');
     await open(rows(host)[0].querySelectorAll<HTMLElement>('.ds-list__cell-menu')[2]);
     await choose(menuItem('Filter out'));
-    expect(lastRequest().filters).toEqual({ priority: { operator: 'in', value: '2,3' } });
-    expect(named(host, 'Filter value for Priority').textContent).toBe('2 selected');
+    // Rows with no priority stay, as "is not" keeps them.
+    expect(lastRequest().filters).toEqual({ priority: { operator: 'isnot', value: '1' } });
+    expect(host.querySelector('.ds-list__filter-multiselect, [role=checkbox]')).toBeNull();
+    expect(named(host, 'Filter operator for Priority').textContent).toContain('is not');
+    named(host, 'Clear Priority filter').click();
+    await settle();
+    expect(host.querySelector('[aria-label="Filter operator for Priority"]')).toBeNull();
+    expect(named(host, 'Filter value for Priority').textContent).toBe('Value');
   });
 
   it('moves focus to the filter when its clear button goes', async () => {

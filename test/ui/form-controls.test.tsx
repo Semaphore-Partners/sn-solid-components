@@ -366,4 +366,19 @@ describe('form controls, found in review', () => {
     expect(form.checkValidity()).toBe(true);
     expect([...new FormData(form).entries()]).toEqual([['agree', 'on'], ['size', 'a']]);
   });
+
+  it('leaves a controlled box to its owner when the form is reset', async () => {
+    const onChange = vi.fn();
+    const host = mount(() => (
+      <form>
+        <Checkbox name="agree" checked onChange={onChange} />
+      </form>
+    ));
+    await settle();
+    host.querySelector('form')!.reset();
+    await settle();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(host.querySelector('[role=checkbox]')!.getAttribute('aria-checked')).toBe('true');
+    expect(new FormData(host.querySelector('form')!).get('agree')).toBe('on');
+  });
 });
