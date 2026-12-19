@@ -381,4 +381,30 @@ describe('form controls, found in review', () => {
     expect(host.querySelector('[role=checkbox]')!.getAttribute('aria-checked')).toBe('true');
     expect(new FormData(host.querySelector('form')!).get('agree')).toBe('on');
   });
+
+  it('takes a radio group back to how it started when its form is reset', async () => {
+    const host = mount(() => (
+      <form>
+        <RadioGroup name="p" defaultValue="a" required>
+          <RadioGroupItem value="a" label="A" />
+          <RadioGroupItem value="b" label="B" />
+        </RadioGroup>
+        <RadioGroup name="e" value="" required>
+          <RadioGroupItem value="x" label="X" />
+        </RadioGroup>
+      </form>
+    ));
+    await settle();
+    const form = host.querySelector('form')!;
+    const [a, b] = [...host.querySelectorAll<HTMLElement>('[role=radio]')];
+    // An empty value is no choice: the second group holds the form.
+    expect(form.checkValidity()).toBe(false);
+    expect([...new FormData(form).entries()]).toEqual([['p', 'a']]);
+    b.click();
+    await settle();
+    form.reset();
+    await settle();
+    expect(a.getAttribute('aria-checked')).toBe('true');
+    expect([...new FormData(form).entries()]).toEqual([['p', 'a']]);
+  });
 });

@@ -6,7 +6,6 @@ import {
   getListFilterOperator,
   getListFilterOperatorsForType,
 } from '@servicenow/ui-sdk';
-import { isListFilterActive } from '@servicenow/ui-sdk';
 import type { ChoiceDataOption, ListFilter, ListFilterOperator } from '@servicenow/ui-sdk';
 import { Checkbox } from '../Checkbox';
 import { Icon } from '../icons';
@@ -299,9 +298,9 @@ export function ColumnFilter(props: ColumnFilterProps): JSX.Element {
   // A choice column filters by its checklist, unless a filter it cannot
   // show is applied (a cell's "Filter out"): that one shows as it is, with
   // its operator, until it is cleared.
-  const isChoice = () =>
-    props.choiceOptions != null &&
-    !(props.filter && props.filter.operator !== 'in' && isListFilterActive(props.filter));
+  // By its operator alone, so emptying its text box to type another value
+  // does not swap the box away mid-edit.
+  const isChoice = () => props.choiceOptions != null && !(props.filter && props.filter.operator !== 'in');
   const operator = createMemo<ListFilterOperator>(() =>
     isChoice() ? 'in' : (props.filter?.operator ?? getDefaultListFilterOperatorForType(props.internalType)),
   );
@@ -445,7 +444,8 @@ export function ColumnFilter(props: ColumnFilterProps): JSX.Element {
             <TextValue {...valueProps} />
           </Match>
         </Switch>
-        <Show when={active()} fallback={<RemoveButtonSlot />}>
+        {/* Also for a choice column held away from its checklist: clearing is the way back. */}
+        <Show when={active() || (props.choiceOptions != null && !isChoice())} fallback={<RemoveButtonSlot />}>
           <ListActionButton
             label={`Clear ${props.label} filter`}
             icon={<Icon path={paths.trash} />}

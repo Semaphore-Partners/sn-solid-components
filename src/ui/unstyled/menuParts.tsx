@@ -147,7 +147,10 @@ export function createMenuParts(K: MenuNamespace, kind: 'dropdown-menu' | 'conte
     );
     return (
       <MenuOpenContext value={open}>
-        <K.Sub gutter={6} {...props} open={open()} onOpenChange={setOpen} />
+        {/* A submenu's own content is not in the group its trigger is in. */}
+        <MenuGroupContext value={false}>
+          <K.Sub gutter={6} {...props} open={open()} onOpenChange={setOpen} />
+        </MenuGroupContext>
       </MenuOpenContext>
     );
   }

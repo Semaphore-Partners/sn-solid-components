@@ -40,18 +40,21 @@ export const BUBBLE_INPUT_STYLE = {
 } as const;
 
 /**
- * Runs `reset` when the form around `element` is reset, for a control that
- * keeps its own state beside a hidden input: the browser resets the input,
- * and the control has to follow. `after` runs once the browser has.
+ * For a control that keeps its own state beside a native input: follows a
+ * reset of the form around `element`. The browser resets the input by
+ * itself, so once it has, `resync` puts the input back in step with the
+ * control (Solid then has no stray edit to write over) and `reset` takes the
+ * control back to how it started.
  */
-export function onFormReset(element: () => HTMLElement | undefined, reset: () => void, after?: () => void): void {
+export function onFormReset(element: () => HTMLElement | undefined, reset: () => void, resync: () => void): void {
   onSettled(() => {
     const form = element()?.closest('form');
     if (!form) return;
-    const listener = () => {
-      reset();
-      if (after) queueMicrotask(after);
-    };
+    const listener = () =>
+      queueMicrotask(() => {
+        resync();
+        reset();
+      });
     form.addEventListener('reset', listener);
     return () => form.removeEventListener('reset', listener);
   });

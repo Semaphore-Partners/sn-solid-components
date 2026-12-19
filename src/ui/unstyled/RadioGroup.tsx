@@ -1,6 +1,6 @@
-import { children, createContext, createEffect, createUniqueId, omit, Show, useContext } from 'solid-js';
+import { children, createContext, createEffect, createUniqueId, omit, Show, untrack, useContext } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { BUBBLE_INPUT_STYLE, createControllable } from './controllable';
+import { BUBBLE_INPUT_STYLE, createControllable, onFormReset } from './controllable';
 
 type GroupContext = {
   value: () => string | undefined;
@@ -42,6 +42,18 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
     (next) => next !== undefined && props.onChange?.(next),
   );
   let group!: HTMLDivElement;
+  let input: HTMLInputElement | undefined;
+  // A form's reset unchecks the native radio by itself; the group goes back
+  // to how it started, and the radio with it.
+  onFormReset(
+    () => group,
+    () => {
+      if (untrack(() => props.value) !== undefined) return;
+      const initial = untrack(() => props.defaultValue);
+      if (untrack(value) !== initial) select(initial);
+    },
+    () => input && (input.checked = !!untrack(value)),
+  );
   const radios = () => [...group.querySelectorAll<HTMLButtonElement>('[role=radio]')];
 
   // One tab stop: the chosen option, or the first that can be chosen.
@@ -92,13 +104,15 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
         <Show when={props.name}>
           {/* A radio, so `required` holds the form until one is chosen. */}
           <input
+            ref={input}
             type="radio"
             style={BUBBLE_INPUT_STYLE}
             tabindex={-1}
             aria-hidden="true"
             name={props.name}
             value={value() ?? ''}
-            checked={value() !== undefined}
+            // An empty value is no choice.
+            checked={!!value()}
             required={props.required}
             disabled={props.disabled}
             onFocus={() => radios().find((radio) => radio.tabIndex === 0)?.focus()}

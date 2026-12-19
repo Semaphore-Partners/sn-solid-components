@@ -78,6 +78,7 @@ function CellActionsMenu(props: {
   // What reached the button first, which the menu then carries on from.
   type Reach = 'pointer' | 'focus' | 'click';
   let reachedBy = 'pointer' as Reach;
+  let touched = false;
   const build = (by: Reach) => {
     reachedBy = by;
     setBuilt(true);
@@ -97,7 +98,9 @@ function CellActionsMenu(props: {
           // land on a button that had just been swapped out. A tap builds
           // the menu open, by the click below.
           onPointerEnter={(event) => event.pointerType !== 'touch' && build('pointer')}
-          onFocus={() => build('focus')}
+          onPointerDown={(event) => (touched = event.pointerType === 'touch')}
+          // Some browsers focus a button on a tap, before its click.
+          onFocus={() => touched || build('focus')}
           onClick={() => build('click')}
         >
           <Icon path={paths.dotsVertical} />
