@@ -136,6 +136,7 @@
     "@servicenow/ui-effect-update-state": "^19.4.2",
     "@servicenow/ui-internal": "^19.4.2",
     "@servicenow/ui-metrics": "^19.4.2",
+    "@servicenow/ui-react": "1.0.0",
     "@servicenow/ui-renderer-default": "^19.4.2",
     "@servicenow/ui-renderer-snabbdom": "^19.4.2",
     "@servicenow/ui-types": "^19.4.2",
@@ -160,6 +161,8 @@
     "build": "rm -rf dist && tsup && node scripts/copy-ui-css.mjs",
     "prepare": "npm run build",
     "test": "vitest run",
+    "css:check": "node scripts/sync-ui-css.mjs",
+    "css:sync": "node scripts/sync-ui-css.mjs --write",
     "typecheck": "tsc --noEmit",
     "docs": "vite --config docs-site/vite.config.ts",
     "docs:build": "vite build --config docs-site/vite.config.ts"

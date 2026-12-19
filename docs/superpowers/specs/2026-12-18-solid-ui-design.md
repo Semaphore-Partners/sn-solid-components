@@ -213,7 +213,6 @@ but Save; the others are covered by tests only).
   data lookup, dependent choices) exist inside `NowForm` and are not
   exported on their own.
 - Kobalte's tabs and image log `EFFECT_RELAY_TEAR` in a development build.
-- A way to re-copy the stylesheets when ui-react releases.
 - The `/ui` pages in the docs site proper.
 
 ## Left to the builder

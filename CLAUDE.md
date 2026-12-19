@@ -73,9 +73,10 @@ ServiceNow's stylesheets. Read `docs/superpowers/specs/2026-12-18-solid-ui-desig
 before changing it. The rules that differ from the wrappers:
 
 - **ui-react is the specification** for names, props, markup and `ds-*`
-  classes; there is no adapter interface in the sdk. Unpack the package
-  (`npm pack @servicenow/ui-react`) and read both the component's
-  `dist/unstyled/<Name>.js` and its `.d.ts` before porting it: tone and size
+  classes; there is no adapter interface in the sdk. It is a pinned
+  devDependency, there to be read and compared with, never imported: read
+  both the component's `dist/unstyled/<Name>.js` and its `.d.ts` in
+  `node_modules/@servicenow/ui-react` before porting it: tone and size
   names are not guessable (`caution` and `negative`, not `warning` and
   `critical`), and a wrong one fails silently as an unstyled class.
 - **Solid 2's shape wins over React's.** `class` lists, not a `cx` helper;
@@ -83,7 +84,11 @@ before changing it. The rules that differ from the wrappers:
   `loading` and `error`; accessors in, never values.
 - **The stylesheets in `src/ui/*.css` are copied from ui-react and not edited.**
   They select on Radix's `data-state`, so a part they style sets `data-state`
-  beside Kobalte's own attributes.
+  beside Kobalte's own attributes. A test fails when a copy differs from the
+  installed ui-react's. To take a ui-react release: bump the pinned version,
+  run `pnpm css:check` to see which stylesheets changed, read each diff
+  against the component it styles (a new class or `data-` attribute needs
+  the markup to match), then `pnpm css:sync`.
 - **Each component is two files:** `src/ui/unstyled/<Name>.tsx` holds it, and
   `src/ui/<Name>.tsx` imports its stylesheets and re-exports it. Add the name
   to `UI_COMPONENTS` in `tsup.config.ts`.
