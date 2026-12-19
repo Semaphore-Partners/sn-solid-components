@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web';
 import * as KDialog from '@kobalte/core/dialog';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
 import { Icon } from './icons';
+import * as paths from './iconPaths';
 
 /**
  * ServiceNow's stylesheets select on Radix's `data-state`. Kobalte marks the
@@ -60,7 +61,7 @@ export function DialogContent(props: DialogContentProps): JSX.Element {
         {props.children}
         <Show when={!props.hideCloseButton}>
           <KDialog.CloseButton class="ds-dialog-close" aria-label="Close">
-            <Icon name="cross" />
+            <Icon path={paths.cross} />
           </KDialog.CloseButton>
         </Show>
       </KDialog.Content>

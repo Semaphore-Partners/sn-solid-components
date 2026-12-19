@@ -4,6 +4,7 @@ import type { JSX } from '@solidjs/web';
 import { Popper } from '@kobalte/core/popper';
 import { useFieldA11y } from './fieldA11y';
 import { Icon } from './icons';
+import * as paths from './iconPaths';
 import type { InputSize } from './Input';
 
 export type TypeaheadOption = {
@@ -136,7 +137,7 @@ export function Typeahead<T extends TypeaheadOption = TypeaheadOption>(props: Ty
       }}
     >
       <div class="ds-typeahead__control" ref={setControl}>
-        <Icon name="magnifyingGlass" class="ds-typeahead__search-icon" />
+        <Icon path={paths.magnifyingGlass} class="ds-typeahead__search-icon" />
         <input
           id={baseId()}
           name={props.name}
@@ -176,7 +177,7 @@ export function Typeahead<T extends TypeaheadOption = TypeaheadOption>(props: Ty
             onMouseDown={(event) => event.preventDefault()}
             onClick={clear}
           >
-            <Icon name="cross" />
+            <Icon path={paths.cross} />
           </button>
         </Show>
       </div>
@@ -235,7 +236,7 @@ export function Typeahead<T extends TypeaheadOption = TypeaheadOption>(props: Ty
                           >
                             <span class="ds-select-item__indicator">
                               <Show when={option.value === props.selectedValue}>
-                                <Icon name="check" size={12} />
+                                <Icon path={paths.check} size={12} />
                               </Show>
                             </span>
                             {props.children ? props.children(option) : option.label}

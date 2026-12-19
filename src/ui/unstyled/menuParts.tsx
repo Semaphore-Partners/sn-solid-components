@@ -5,6 +5,7 @@ import type * as KDropdownMenu from '@kobalte/core/dropdown-menu';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
 import { createControllable } from './controllable';
 import { Icon } from './icons';
+import * as paths from './iconPaths';
 import { radixOrigin, sideOf } from './popper';
 
 /** Whether a menu part is inside a group, which a label has to know. */
@@ -98,7 +99,7 @@ export function createMenuParts(K: MenuNamespace, kind: 'dropdown-menu' | 'conte
     return (
       <K.CheckboxItem {...omit(props, 'class', 'children')} class={['ds-menu-checkbox-item', props.class]}>
         <K.ItemIndicator class="ds-menu-item__indicator">
-          <Icon name="check" size={12} />
+          <Icon path={paths.check} size={12} />
         </K.ItemIndicator>
         {props.children}
       </K.CheckboxItem>
@@ -109,7 +110,7 @@ export function createMenuParts(K: MenuNamespace, kind: 'dropdown-menu' | 'conte
     return (
       <K.RadioItem {...omit(props, 'class', 'children')} class={['ds-menu-radio-item', props.class]}>
         <K.ItemIndicator class="ds-menu-item__indicator">
-          <Icon name="dotFilled" />
+          <Icon path={paths.dotFilled} />
         </K.ItemIndicator>
         {props.children}
       </K.RadioItem>
@@ -159,7 +160,7 @@ export function createMenuParts(K: MenuNamespace, kind: 'dropdown-menu' | 'conte
         data-state={stateOf()}
       >
         {props.children}
-        <Icon name="chevronRight" class="ds-menu-subtrigger__chevron" />
+        <Icon path={paths.chevronRight} class="ds-menu-subtrigger__chevron" />
       </K.SubTrigger>
     );
   }

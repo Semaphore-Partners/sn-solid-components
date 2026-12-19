@@ -2,6 +2,7 @@ import { children, createUniqueId, omit, Show, untrack } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { createControllable, onFormReset } from './controllable';
 import { Icon } from './icons';
+import * as paths from './iconPaths';
 
 export type CheckedState = boolean | 'indeterminate';
 
@@ -70,7 +71,7 @@ export function Checkbox(props: CheckboxProps): JSX.Element {
     >
       <Show when={checked()}>
         <span class="ds-checkbox__indicator" data-state={stateOf(checked())}>
-          <Icon name={checked() === 'indeterminate' ? 'dividerHorizontal' : 'check'} size={12} />
+          <Icon path={checked() === 'indeterminate' ? paths.dividerHorizontal : paths.check} size={12} />
         </span>
       </Show>
     </button>

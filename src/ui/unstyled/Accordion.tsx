@@ -4,6 +4,7 @@ import * as KAccordion from '@kobalte/core/accordion';
 import { useCollapsibleContext } from '@kobalte/core/collapsible';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
 import { Icon } from './icons';
+import * as paths from './iconPaths';
 
 /**
  * ServiceNow's styles select on Radix's `data-state` and size the opening
@@ -40,7 +41,7 @@ export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
         data-state={stateOf()}
       >
         <span>{props.children}</span>
-        <Icon name="chevronDown" class="ds-accordion-trigger__chevron" />
+        <Icon path={paths.chevronDown} class="ds-accordion-trigger__chevron" />
       </KAccordion.Trigger>
     </KAccordion.Header>
   );

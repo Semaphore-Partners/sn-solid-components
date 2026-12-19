@@ -4,6 +4,7 @@ import * as KSelect from '@kobalte/core/select';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
 import { useFieldA11y } from './fieldA11y';
 import { Icon } from './icons';
+import * as paths from './iconPaths';
 import type { InputSize } from './Input';
 
 export type SelectOption = {
@@ -115,7 +116,7 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
     >
       {props.children}
       <KSelect.Icon class="ds-select-trigger__icon">
-        <Icon name="chevronDown" />
+        <Icon path={paths.chevronDown} />
       </KSelect.Icon>
     </KSelect.Trigger>
   );
@@ -161,7 +162,7 @@ export function SelectItem(props: SelectItemProps): JSX.Element {
   return (
     <KSelect.Item {...omit(props, 'class', 'children')} class={['ds-select-item', props.class]}>
       <KSelect.ItemIndicator class="ds-select-item__indicator">
-        <Icon name="check" size={12} />
+        <Icon path={paths.check} size={12} />
       </KSelect.ItemIndicator>
       {/* A span: the stylesheet's rule that cuts a long label short looks for one. */}
       <KSelect.ItemLabel as="span">{props.children}</KSelect.ItemLabel>

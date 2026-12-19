@@ -9,6 +9,7 @@ import {
 import type { ChoiceDataOption, ListFilter, ListFilterOperator } from '@servicenow/ui-sdk';
 import { Checkbox } from '../Checkbox';
 import { Icon } from '../icons';
+import * as paths from '../iconPaths';
 import { useInstanceOptions } from '../NowInstanceProvider';
 import { Popover, PopoverContent, PopoverTrigger } from '../Popover';
 import { Select, SelectContent, SelectTrigger, SelectValue } from '../Select';
@@ -136,7 +137,7 @@ function ChoiceChecklist(props: {
         data-placeholder={props.selected.length === 0 ? '' : undefined}
       >
         <span class="ds-list__filter-select-summary">{summary()}</span>
-        <Icon name="chevronDown" class="ds-select-trigger__icon" />
+        <Icon path={paths.chevronDown} class="ds-select-trigger__icon" />
       </PopoverTrigger>
       <PopoverContent class="ds-list__filter-multiselect" hideArrow>
         <div class="ds-list__filter-multiselect-actions">
@@ -441,7 +442,7 @@ export function ColumnFilter(props: ColumnFilterProps): JSX.Element {
         <Show when={active()} fallback={<RemoveButtonSlot />}>
           <ListActionButton
             label={`Clear ${props.label} filter`}
-            icon={<Icon name="trash" />}
+            icon={<Icon path={paths.trash} />}
             class="ds-list__filter-remove"
             onClick={remove}
           />

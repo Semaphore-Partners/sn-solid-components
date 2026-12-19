@@ -5,6 +5,7 @@ import type { AvailableColumn } from '@servicenow/ui-sdk';
 import { Button } from '../Button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '../Dialog';
 import { Icon } from '../icons';
+import * as paths from '../iconPaths';
 import { Input } from '../Input';
 import { useInstanceOptions } from '../NowInstanceProvider';
 import { columnLabelText, reorderVisible, sameList } from './columns';
@@ -346,7 +347,7 @@ function ColumnsPicker(props: EditColumnsDialogProps): JSX.Element {
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => setSearch('')}
           >
-            <Icon name="cross" />
+            <Icon path={paths.cross} />
           </Button>
         </Show>
       </div>
@@ -384,7 +385,7 @@ function ColumnsPicker(props: EditColumnsDialogProps): JSX.Element {
             disabled={availablePicked().size === 0}
             onClick={addPicked}
           >
-            <Icon name="chevronRight" />
+            <Icon path={paths.chevronRight} />
           </Button>
           <Button
             iconOnly
@@ -392,7 +393,7 @@ function ColumnsPicker(props: EditColumnsDialogProps): JSX.Element {
             disabled={selectedPicked().size === 0}
             onClick={removePicked}
           >
-            <Icon name="chevronLeft" />
+            <Icon path={paths.chevronLeft} />
           </Button>
         </div>
         <div class="ds-list-columns__panel">
@@ -412,10 +413,10 @@ function ColumnsPicker(props: EditColumnsDialogProps): JSX.Element {
         </div>
         <div class="ds-list-columns__transfer">
           <Button iconOnly aria-label="Move up" disabled={!canMove('up')} onClick={() => move('up')}>
-            <Icon name="chevronUp" />
+            <Icon path={paths.chevronUp} />
           </Button>
           <Button iconOnly aria-label="Move down" disabled={!canMove('down')} onClick={() => move('down')}>
-            <Icon name="chevronDown" />
+            <Icon path={paths.chevronDown} />
           </Button>
         </div>
       </div>

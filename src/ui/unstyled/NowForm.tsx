@@ -97,6 +97,7 @@ import { FormMessages, FormSkeleton, NowFormActions } from './form/parts';
 import type { JSONSchema, Widget } from './form/types';
 import { resolveWidget } from './form/widgets';
 import { Icon } from './icons';
+import * as paths from './iconPaths';
 import { isNowFieldMarker } from './NowField';
 import type { NowFieldProps } from './NowField';
 import { NotificationMessage } from './NotificationMessage';
@@ -1288,7 +1289,7 @@ function createForm(props: NowFormCommonProps, model: FormModel): JSX.Element {
                 <For each={errors()}>
                   {(message) => (
                     <p class="ds-form__field-error">
-                      <Icon name="exclamationTriangle" />
+                      <Icon path={paths.exclamationTriangle} />
                       {message}
                     </p>
                   )}

@@ -5,6 +5,7 @@ import { Badge } from '../Badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../DropdownMenu';
 import { Skeleton } from '../form/Skeleton';
 import { Icon } from '../icons';
+import * as paths from '../iconPaths';
 import { ListActionButton, RemoveButtonSlot } from './ActionButton';
 import {
   activeFilterCount,
@@ -46,7 +47,7 @@ function ColumnHeaderMenu(props: {
   return (
     <DropdownMenu placement="bottom-start">
       <DropdownMenuTrigger class="ds-list__th-menu" aria-label={`Column options for ${props.labelText}`}>
-        <Icon name="dotsVertical" />
+        <Icon path={paths.dotsVertical} />
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <Show
@@ -99,7 +100,7 @@ function CellActionsMenu(props: {
           onFocus={() => build('focus')}
           onClick={() => build('click')}
         >
-          <Icon name="dotsVertical" />
+          <Icon path={paths.dotsVertical} />
         </button>
       }
     >
@@ -112,7 +113,7 @@ function CellActionsMenu(props: {
             if (reachedBy === 'focus') queueMicrotask(() => trigger.focus());
           }}
         >
-          <Icon name="dotsVertical" />
+          <Icon path={paths.dotsVertical} />
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem onSelect={() => props.onFilter({ operator: 'is', value: props.value })}>
@@ -367,19 +368,19 @@ export function ListView(props: ListViewProps): JSX.Element {
           <Show when={actionsEnabled()}>
             <div class="ds-list__toolbar">
               <Show when={props.onRefresh}>
-                <ListActionButton label="Refresh" icon={<Icon name="reload" />} onClick={() => void props.onRefresh?.()} />
+                <ListActionButton label="Refresh" icon={<Icon path={paths.reload} />} onClick={() => void props.onRefresh?.()} />
               </Show>
               <Show when={props.onEditColumns}>
                 <ListActionButton
                   label="Edit columns"
-                  icon={<Icon name="gear" />}
+                  icon={<Icon path={paths.gear} />}
                   onClick={() => props.onEditColumns?.()}
                 />
               </Show>
               <Show when={filtersEnabled()}>
                 <ListActionButton
                   label={filtersVisible() ? 'Hide filters' : 'Show filters'}
-                  icon={<Icon name="mixerHorizontal" />}
+                  icon={<Icon path={paths.mixerHorizontal} />}
                   pressed={filtersVisible()}
                   onClick={() => setFiltersVisible((visible) => !visible)}
                   badge={
@@ -418,7 +419,7 @@ export function ListView(props: ListViewProps): JSX.Element {
                         aria-expanded={allCollapsed() ? 'false' : 'true'}
                         aria-label={allCollapsed() ? 'Expand all groups' : 'Collapse all groups'}
                       >
-                        <Icon name={allCollapsed() ? 'chevronRight' : 'chevronDown'} />
+                        <Icon path={allCollapsed() ? paths.chevronRight : paths.chevronDown} />
                       </button>
                     </Show>
                   </th>
@@ -451,7 +452,7 @@ export function ListView(props: ListViewProps): JSX.Element {
                               </button>
                             </Show>
                             <Show when={props.groupBy === column.field}>
-                              <Icon name="stack" class="ds-list__th-group-icon" />
+                              <Icon path={paths.stack} class="ds-list__th-group-icon" />
                             </Show>
                           </span>
                           <Show when={canGroup(column)}>
@@ -482,7 +483,7 @@ export function ListView(props: ListViewProps): JSX.Element {
                         <Show when={appliedFilterCount() > 0} fallback={<RemoveButtonSlot />}>
                           <ListActionButton
                             label="Clear all filters"
-                            icon={<Icon name="trash" />}
+                            icon={<Icon path={paths.trash} />}
                             class="ds-list__filter-remove"
                             onClick={clearAllFilters}
                           />
@@ -553,7 +554,7 @@ export function ListView(props: ListViewProps): JSX.Element {
                             onClick={() => toggleGroup(group().key)}
                           >
                             <span class="ds-list__group-chevron" aria-hidden="true">
-                              <Icon name={collapsed() ? 'chevronRight' : 'chevronDown'} />
+                              <Icon path={collapsed() ? paths.chevronRight : paths.chevronDown} />
                             </span>
                             <span class="ds-list__group-label">{group().label}</span>
                             <span class="ds-list__group-count">{group().count ?? group().records.length}</span>

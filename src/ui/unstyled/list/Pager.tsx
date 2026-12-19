@@ -1,6 +1,7 @@
 import { createMemo, For, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { Icon } from '../icons';
+import * as paths from '../iconPaths';
 import { Select, SelectContent, SelectTrigger, SelectValue } from '../Select';
 import type { SelectOption } from '../Select';
 import { pageItems, sameList } from './columns';
@@ -66,7 +67,7 @@ export function Pager(props: { state: PaginationState }): JSX.Element {
             disabled={!canPrev()}
             onClick={() => state().goToPage(0)}
           >
-            <Icon name="doubleArrowLeft" />
+            <Icon path={paths.doubleArrowLeft} />
           </button>
           <button
             type="button"
@@ -75,7 +76,7 @@ export function Pager(props: { state: PaginationState }): JSX.Element {
             disabled={!canPrev()}
             onClick={() => state().goToPage(current() - 1)}
           >
-            <Icon name="chevronLeft" />
+            <Icon path={paths.chevronLeft} />
           </button>
 
           <For each={items()} keyed={false}>
@@ -107,7 +108,7 @@ export function Pager(props: { state: PaginationState }): JSX.Element {
             disabled={!canNext()}
             onClick={() => state().goToPage(current() + 1)}
           >
-            <Icon name="chevronRight" />
+            <Icon path={paths.chevronRight} />
           </button>
           <Show when={totalPages() != null}>
             <button
@@ -117,7 +118,7 @@ export function Pager(props: { state: PaginationState }): JSX.Element {
               disabled={!canNext()}
               onClick={() => state().goToPage((totalPages() ?? 1) - 1)}
             >
-              <Icon name="doubleArrowRight" />
+              <Icon path={paths.doubleArrowRight} />
             </button>
           </Show>
         </nav>

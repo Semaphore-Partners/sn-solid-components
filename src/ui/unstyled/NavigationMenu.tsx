@@ -3,6 +3,7 @@ import { Portal } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
 import { createControllable } from './controllable';
 import { Icon } from './icons';
+import * as paths from './iconPaths';
 
 type NavContext = {
   open: () => string | null;
@@ -154,7 +155,7 @@ export function NavigationMenuTrigger(props: JSX.ButtonHTMLAttributes<HTMLButton
       }}
     >
       {props.children}
-      <Icon name="chevronDown" class="ds-nav-trigger__caret" />
+      <Icon path={paths.chevronDown} class="ds-nav-trigger__caret" />
     </button>
   );
 }

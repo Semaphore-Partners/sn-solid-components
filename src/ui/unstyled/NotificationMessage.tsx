@@ -2,6 +2,7 @@ import { children, createEffect, createSignal, omit, Show } from 'solid-js';
 import { Portal } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
 import { Icon } from './icons';
+import * as paths from './iconPaths';
 
 export type NotificationLevel = 'neutral' | 'caution' | 'negative';
 
@@ -20,9 +21,9 @@ export type NotificationMessageProps = JSX.HTMLAttributes<HTMLDivElement> & {
 };
 
 const LEVEL_ICON = {
-  neutral: 'infoCircled',
-  caution: 'exclamationTriangle',
-  negative: 'crossCircled',
+  neutral: paths.infoCircled,
+  caution: paths.exclamationTriangle,
+  negative: paths.crossCircled,
 } as const;
 
 type Handler<E extends Event> = ((event: E) => void) | undefined;
@@ -85,7 +86,7 @@ export function NotificationMessage(props: NotificationMessageProps): JSX.Elemen
         (props.onFocusOut as Handler<FocusEvent>)?.(event);
       }}
     >
-      <Icon name={LEVEL_ICON[level()]} class="ds-notification__icon" />
+      <Icon path={LEVEL_ICON[level()]} class="ds-notification__icon" />
       <div class="ds-notification__text">
         <Show when={heading()}>
           <span class="ds-notification__heading">{heading()}</span>
@@ -102,7 +103,7 @@ export function NotificationMessage(props: NotificationMessageProps): JSX.Elemen
           aria-label={props.dismissLabel ?? 'Dismiss message'}
           onClick={() => props.onDismiss?.()}
         >
-          <Icon name="cross" />
+          <Icon path={paths.cross} />
         </button>
       </Show>
       <Show when={timed()}>

@@ -2,6 +2,7 @@ import { children, omit, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { useFieldA11y } from './fieldA11y';
 import { Icon } from './icons';
+import * as paths from './iconPaths';
 
 export type InputSize = 'xs' | 'sm' | 'md' | 'lg';
 
@@ -88,7 +89,7 @@ export function Field(props: FieldProps): JSX.Element {
         }
       >
         <span class="ds-field__error">
-          <Icon name="exclamationTriangle" />
+          <Icon path={paths.exclamationTriangle} />
           {error()}
         </span>
       </Show>
