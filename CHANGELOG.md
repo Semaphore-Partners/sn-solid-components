@@ -22,6 +22,12 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
   `Tooltip`, `Typeahead`, `NowInstanceProvider` and `createGlideForm`, each
   component styled (`/ui/Button`) and unstyled (`/ui/unstyled/Button`). See
   `docs/superpowers/specs/2026-12-18-solid-ui-design.md`.
+- `/ui`: `NowForm`, with `NowField`, `FieldWrapper`, `NowFormActions`,
+  `NowFormProvider`, `FormMessages`, `useFormActions`, `useFormDirty` and
+  `useFormContext`. Given a `table` it loads the record's form, lays it out
+  in the instance's sections and tabs, validates, saves what changed and
+  reloads; given a `schema` it leaves the saving to you. It has a widget for
+  each kind of field, reference search, data lookups and dependent choices.
 - `/seismic` exports the Horizon wrappers under their own name. The package
   root still exports them too.
 - The package now has dependencies, `@kobalte/core` and `@servicenow/ui-sdk`.

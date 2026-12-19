@@ -121,8 +121,33 @@ before changing it. The rules that differ from the wrappers:
   `unstyled/popper.ts`. `gutter` and `placement` go on the root, where
   Kobalte has them, not on the content as Radix's `sideOffset` and `side` do.
   An arrow is 10px, which with the 6px gutter gives ServiceNow's 11px gap.
+- **`NowForm`'s parts are in `unstyled/form/`**; `NowForm.tsx` holds the two
+  modes and the form they share (`createForm`). ui-react's TypeScript, with
+  its comments, can be recovered from the `.js.map` files in its package, and
+  is the thing to read before changing the form.
+- **A widget is a function that runs once**, given a `ctx` whose members are
+  getters (`ctx.value`, `ctx.ui`, `ctx.errors`). Read them in JSX or through
+  the sdk's helpers (`labelOf(ctx)`); a widget that copies `ctx.value` into a
+  variable at its top never updates. Each field has a memo of its own value,
+  so an edit to one field is not news to the others.
+- **A control must not take new props as an edit.** Kobalte's select
+  announces its selection again when its `options` array is replaced; with
+  the array rebuilt on every edit that looped. Memo what a control is given,
+  and the form ignores a change to the value a field already has.
+- **Saving is a Solid `action`** (`submit` in `createForm`): its writes show
+  together when it ends, so the reloaded record, its messages and the
+  cleared edits are one update, and `createOptimistic` carries "Saving…".
+  Inside it, `await` leaves the transaction and a bare `yield` returns to
+  it: write only after a `yield`. Call `refresh(form)` in the generator
+  itself and don't await it there. Custom actions run as plain async
+  functions, because their handlers may await a reload.
+- **A store shows a write at the next flush.** A handler that needs the
+  values as they will be builds them by hand (`{ ...plain(data), [field]:
+  value }`), as table mode does for data lookups.
 - `test/ui/live/` runs against a real instance and is skipped unless
-  `SN_LIVE_URL`, `SN_LIVE_TOKEN` and `SN_LIVE_SYS_ID` are set. It only reads.
+  `SN_LIVE_URL`, `SN_LIVE_TOKEN` and `SN_LIVE_SYS_ID` are set.
+  `createGlideForm.live` only reads. `now-form.live` creates an incident,
+  edits it and deletes it again, through the form.
 
 ## Docs site (`docs-site/`, `main` only)
 

@@ -1,49 +1,11 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { Errored, flush, Loading } from 'solid-js';
+import { Errored, Loading } from 'solid-js';
 import { render } from '@solidjs/web';
-import type { InstanceOptions } from '@servicenow/ui-sdk';
 import { createGlideForm } from '../../../src/ui/createGlideForm';
 import { NowInstanceProvider } from '../../../src/ui/unstyled/NowInstanceProvider';
+import { instance, live, SN_LIVE_SYS_ID, until } from './instance';
 
-/**
- * Against a real instance. Skipped unless these are set:
- *
- *   SN_LIVE_URL    https://<instance>.service-now.com
- *   SN_LIVE_TOKEN  an OAuth access token for it
- *   SN_LIVE_SYS_ID an incident's sys_id
- *
- * It only reads.
- */
-// The repo has no Node types; this is the one place that reads the environment.
-const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
-const { SN_LIVE_URL, SN_LIVE_TOKEN, SN_LIVE_SYS_ID } = env;
-const live = SN_LIVE_URL && SN_LIVE_TOKEN && SN_LIVE_SYS_ID ? describe : describe.skip;
-
-// jsdom's own request layer enforces the browser's cross-origin rules, so the
-// requests go through Node's fetch, as an app outside an instance would send
-// them through its own client.
-const instance: InstanceOptions = {
-  baseUrl: SN_LIVE_URL,
-  getAuthHeaders: () => ({ Authorization: `Bearer ${SN_LIVE_TOKEN}` }),
-  httpClient: {
-    async request(url, method, options) {
-      const query = new URLSearchParams(
-        Object.entries(options.params ?? {}).map(([key, value]) => [key, String(value)]),
-      ).toString();
-      const response = await fetch(query ? `${url}?${query}` : url, {
-        method,
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          ...(options.headers as Record<string, string>),
-        },
-        body: options.data === undefined ? undefined : JSON.stringify(options.data),
-      });
-      if (!response.ok) throw new Error(`${method} ${new URL(url).pathname}: ${response.status}`);
-      return { data: await response.json(), status: response.status };
-    },
-  },
-};
+// It only reads.
 
 let dispose: (() => void) | undefined;
 afterEach(() => {
@@ -51,15 +13,6 @@ afterEach(() => {
   dispose = undefined;
   document.body.replaceChildren();
 });
-
-async function until(done: () => boolean, ms = 20_000): Promise<void> {
-  const end = Date.now() + ms;
-  while (!done() && Date.now() < end) {
-    flush();
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
-  flush();
-}
 
 function mount(sysId: string): HTMLElement {
   function Record() {

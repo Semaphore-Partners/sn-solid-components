@@ -97,10 +97,21 @@ does not apply here.
 | `TooltipProvider` | none | Kobalte shares the skip-delay between tooltips without one |
 | `<SelectItem value>` children | `options` on `Select` | Kobalte's select is driven by data, which is also what a choice field has |
 | `ReactNode` icon props read freely | Read once, through `<Show>` | A JSX prop creates its elements on each read |
+| `useGlideSubmit`, `submitting` state, then `reload()` | One `action`, with `createOptimistic` for "Saving…" and `refresh(form)` | The save's writes show as one update: reloaded values, messages and cleared edits together |
+| `useState` data, copied from each load in render | A store derived from the form (`createStore(draft => …form().data…)`) | It takes edits, and each reload seeds it again; a field re-renders only for its own value |
+| `useDirtyFields`, marked incrementally and rebased by hand | A memo comparing the store with the loaded record | It cannot drift, and a data lookup's values count without being told to |
+| A widget is a component re-run with a new `ctx` | A widget runs once with a `ctx` of getters | The sdk's helpers (`labelOf(ctx)`, `isReadOnly(ctx)`) stay reactive unchanged |
+| `<NowField>` read through `Children.forEach` | It returns a marker holding its live props | A `label` that changes relabels the field |
+| `useFormActions()` returns the value | It returns an accessor of a state object with getters | A bar outside the form follows it through `NowFormProvider` |
+| `useGlideActions`, `useDataLookup`, `useDependentChoices`, `useReferenceLookup` exported | Internal to the form (`unstyled/form/lookups.ts`) | Not offered until something outside the form needs them |
+| Display mode shows a choice's stored value when no display value is given | It shows the choice's label | The schema has it |
 
-Still to decide as the port goes on: saving as an `action` (the starter's
-pattern) in place of `useGlideSubmit`, and whether compound parts are also
-offered Kobalte-style (`Dialog.Content`) beside the flat names ui-react uses.
+Saving as an `action` was tried before the form was written and holds: a
+store derived from an async memo takes local edits and is seeded again when
+`refresh` lands, and writes made inside the action show together with it.
+
+Still to decide: whether compound parts are also offered Kobalte-style
+(`Dialog.Content`) beside the flat names ui-react uses.
 
 ## The spike
 
@@ -154,19 +165,28 @@ for that itself.
 Measured, minified, without Solid: `Button` 0.8 kB, `Dialog` 32.5 kB (Kobalte's
 dialog, focus trap, dismissable layer and scroll lock).
 
+`NowForm` was checked the same three ways (2026-12-18). Tests: 37, with the
+sdk's network calls replaced, each asserting that nothing was warned. Browser:
+layout, validation, saving, the confirmation, the three modes, the skeleton
+and the dark theme. Instance: an incident's real form drawn from demo5 (29
+fields, five tabs), then one incident created (the caller chosen through the
+reference search, after the form refused to save without one), edited, saved,
+reloaded in place and deleted.
+
 Not checked: the sdk's default cookie-and-`g_ck` path from a page served by an
-instance, any write, and a build of a consuming app through the package's
-exports.
+instance, a build of a consuming app through the package's exports, and on a
+real instance a platform UI action, a data lookup, a dependent choice list
+and a save a business rule partly refuses (demo5's incident has no action
+but Save; the others are covered by tests only).
 
 ## What is left
 
-- 4 more components of ui-react's 33, the form family: FieldWrapper, NowField,
-  NowForm, NowList. `NowForm` is the large one (about 3,800 lines compiled in
-  ui-react).
+- 1 more component of ui-react's 33: `NowList`.
 - `Select`'s option groups (`SelectGroup`, `SelectLabel`, `SelectSeparator`).
 - `NavigationMenuViewport`, the one shared panel that resizes between items.
-- The other data primitives: submit, delete, actions, reference lookup, data
-  lookup, dependent choices, list.
+- The list's data primitive. The form's (submit, delete, actions, reference
+  lookup, data lookup, dependent choices) exist inside `NowForm` and are not
+  exported on their own.
 - A way to re-copy the stylesheets when ui-react releases.
 - The `/ui` pages in the docs site proper.
 

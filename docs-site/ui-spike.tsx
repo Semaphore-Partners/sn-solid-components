@@ -66,6 +66,9 @@ import {
 import { NotificationMessage, NotificationStack } from '../src/ui/NotificationMessage';
 import { ReadOnlyValue } from '../src/ui/ReadOnlyValue';
 import { Typeahead } from '../src/ui/Typeahead';
+import { NowField } from '../src/ui/NowField';
+import { NowForm, NowFormActions, NowFormProvider, useFormDirty } from '../src/ui/NowForm';
+import { NowInstanceProvider } from '../src/ui/unstyled/NowInstanceProvider';
 import { Checkbox } from '../src/ui/Checkbox';
 import { Field, Input } from '../src/ui/Input';
 import { RadioGroup, RadioGroupItem } from '../src/ui/RadioGroup';
@@ -447,11 +450,11 @@ function Spike() {
         <ReadOnlyValue name="number" value="INC0000002" />
         <TypeaheadDemo />
       </div>
+      <FormDemo />
     </main>
   );
 }
 
-render(() => <Spike />, document.getElementById('root')!);
 
 function TypeaheadDemo() {
   const PEOPLE = ['Abel Tuter', 'Beth Anglin', 'Charlie Whitherspoon', 'David Loo', 'Fred Luddy', 'Joe Employee'].map(
@@ -473,3 +476,106 @@ function TypeaheadDemo() {
     />
   );
 }
+
+const FORM_SCHEMA = {
+  type: 'object' as const,
+  required: ['short_description', 'state'],
+  properties: {
+    number: { type: 'string' as const, title: 'Number', readOnly: true },
+    short_description: { type: 'string' as const, title: 'Short description', description: 'One line that says what is wrong' },
+    state: {
+      type: 'string' as const,
+      title: 'State',
+      oneOf: [
+        { const: '1', title: 'New' },
+        { const: '2', title: 'In progress' },
+        { const: '6', title: 'Resolved' },
+      ],
+    },
+    urgency: { type: 'string' as const, title: 'Urgency', enum: ['High', 'Medium', 'Low'] },
+    opened_at: { type: 'string' as const, title: 'Opened', format: 'date-time' },
+    reopen_count: { type: 'integer' as const, title: 'Reopen count', minimum: 0 },
+    active: { type: 'boolean' as const, title: 'Active' },
+    description: { type: 'string' as const, title: 'Description', maxLength: 4000 },
+    close_notes: { type: 'string' as const, title: 'Resolution notes', maxLength: 4000 },
+    contact: { type: 'string' as const, title: 'Contact email', format: 'email' },
+  },
+};
+const formSection = (sysId: string, caption: string, rows: string[][][]) => ({
+  sysId,
+  caption,
+  captionDisplay: caption,
+  rows: rows.map((row) => row.map((fields) => ({ fields }))),
+});
+const FORM_UI = {
+  fields: { urgency: { 'ui:widget': 'radio' }, number: { 'ui:readonly': true } },
+  layout: {
+    sections: [
+      formSection('main', '', [[['number', 'state', 'active'], ['urgency', 'opened_at', 'reopen_count']], [['short_description', 'description']]]),
+      formSection('resolution', 'Resolution', [[['close_notes']]]),
+      formSection('contact', 'Contact', [[['contact']]]),
+    ],
+  },
+};
+
+function DirtyNote() {
+  const dirty = useFormDirty();
+  return <span id="form-dirty">{dirty()?.isDirty ? `Unsaved: ${dirty()!.dirtyFields.join(', ')}` : 'No unsaved changes'}</span>;
+}
+
+function FormDemo() {
+  const [mode, setMode] = createSignal<'edit' | 'readonly' | 'display'>('edit');
+  const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+  return (
+    <>
+      <h2 id="form">NowForm</h2>
+      <div style={{ display: 'flex', gap: '8px', 'margin-bottom': '12px' }}>
+        <For each={['edit', 'readonly', 'display'] as const}>
+          {(option) => (
+            <Button size="sm" variant={mode() === option ? 'primary' : 'secondary'} onClick={() => setMode(option)}>
+              {option}
+            </Button>
+          )}
+        </For>
+      </div>
+      <NowFormProvider>
+        <div id="form-header" style={{ display: 'flex', 'align-items': 'center', gap: '12px', 'margin-bottom': '12px' }}>
+          <DirtyNote />
+          <NowFormActions actionOverrides={{ save: { label: 'Save (header)' } }} />
+        </div>
+        <NowForm
+          schema={FORM_SCHEMA}
+          ui={FORM_UI as never}
+          mode={mode()}
+          defaultData={{ number: 'INC0000002', short_description: 'Printer on fire', state: '2', urgency: 'Medium', opened_at: '2026-12-18 09:30:15', reopen_count: 1, active: true }}
+          actions={{
+            submit: { onSubmit: () => wait(1200) },
+            cancel: { onCancel: () => {} },
+            custom: [
+              {
+                name: 'escalate',
+                label: 'Escalate',
+                confirm: { title: 'Escalate this incident', description: 'The duty manager is paged.', confirmLabel: 'Escalate' },
+                onClick: async (ctx) => {
+                  await wait(600);
+                  ctx.addMessages([{ level: 'caution', text: 'Escalated to the duty manager' }]);
+                },
+              },
+            ],
+          }}
+        >
+          <NowField name="short_description" validate={({ value }) => (String(value ?? '').length < 5 ? 'Say a little more' : null)} />
+        </NowForm>
+      </NowFormProvider>
+      <h3>Loading</h3>
+      <div id="form-skeleton">
+        <NowInstanceProvider instance={{ httpClient: { request: () => new Promise(() => {}) } } as never}>
+          <NowForm table="incident" sysId="never-loads" />
+        </NowInstanceProvider>
+      </div>
+    </>
+  );
+}
+
+// Last, so every constant above exists when the page first renders.
+render(() => <Spike />, document.getElementById('root')!);
