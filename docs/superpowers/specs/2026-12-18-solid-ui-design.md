@@ -192,8 +192,16 @@ change the signed-in user's list layout), a choice column's checklist against
 real choices, and table mode's look in a browser other than through the view
 it shares with data mode.
 
+A consuming app was built from the packed tarball with Vite (2026-12-18),
+and its production bundle run in a browser. It typechecks with library
+checking on. `…/ui/Button` brings 8.6 kB of CSS (the tokens and the button),
+the `…/ui` barrel all 70.7 kB, and either unstyled entry none; the script is
+the same size by every route, so the barrels tree-shake. The first build
+found that styled entries lost their stylesheets to tree-shaking, which is
+why the barrel now re-exports the built entries.
+
 Not checked: the sdk's default cookie-and-`g_ck` path from a page served by an
-instance, a build of a consuming app through the package's exports, and on a
+instance, and on a
 real instance a platform UI action, a data lookup, a dependent choice list
 and a save a business rule partly refuses (demo5's incident has no action
 but Save; the others are covered by tests only).

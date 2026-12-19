@@ -144,6 +144,14 @@ before changing it. The rules that differ from the wrappers:
 - **A store shows a write at the next flush.** A handler that needs the
   values as they will be builds them by hand (`{ ...plain(data), [field]:
   value }`), as table mode does for data lookups.
+- **A styled entry's stylesheet imports stay in `dist/ui/<Component>.js`**,
+  which `sideEffects` in `package.json` names. The styled barrel re-exports
+  those files (`styledBarrelReexports` in `tsup.config.ts`) and does not
+  bundle them: bundled, the imports moved to a shared chunk with no exports,
+  and a consumer's bundler dropped it, so components arrived unstyled. The
+  build fails if an import strays (`scripts/copy-ui-css.mjs`). A styled entry
+  that needs another component's styles imports that stylesheet, not the
+  other styled entry.
 - **`NowList`'s parts are in `unstyled/list/`**; `NowList.tsx` holds the two
   modes, and `ListView` is the table both draw.
 - **A list is a deferred memo** (`createGlideList` uses `createDeferred`).

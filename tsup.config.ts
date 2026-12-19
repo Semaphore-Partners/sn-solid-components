@@ -92,6 +92,22 @@ const keepCssImports: Plugin = {
   },
 };
 
+// The styled barrel re-exports the styled entries as they are built, rather
+// than taking their modules in. Bundled in, a styled entry's stylesheet
+// imports would move to a shared chunk with no exports, and a consumer's
+// bundler drops such a chunk from a package that declares `sideEffects`.
+// Kept in `dist/ui/<Component>.js`, they are in a file `sideEffects` names.
+const styledBarrelReexports = (extension: string): Plugin => ({
+  name: 'styled-barrel-reexports',
+  setup(build) {
+    build.onResolve({ filter: /^\.\/[A-Za-z]+$/ }, (args) =>
+      /[\\/]src[\\/]ui[\\/]index\.ts$/.test(args.importer)
+        ? { path: `${args.path}${extension}`, external: true }
+        : undefined,
+    );
+  },
+});
+
 export default defineConfig([
   // Compiled ESM + .d.ts: the `"import"` condition. Entries share chunks, so
   // a context reaches a consumer whichever entry each side came from.
@@ -103,7 +119,7 @@ export default defineConfig([
     // no `clean`: the two configs build in parallel into the same dist/,
     // so cleaning happens in the build script instead
     external: ['solid-js', '@solidjs/web'],
-    esbuildPlugins: [keepCssImports, solidBabel],
+    esbuildPlugins: [styledBarrelReexports('.js'), keepCssImports, solidBabel],
   },
   // Preserved JSX: the `"solid"` condition, for Solid-aware bundlers that
   // compile JSX themselves.
@@ -113,7 +129,7 @@ export default defineConfig([
     splitting: true,
     external: ['solid-js', '@solidjs/web'],
     outExtension: () => ({ js: '.jsx' }),
-    esbuildPlugins: [keepCssImports],
+    esbuildPlugins: [styledBarrelReexports('.jsx'), keepCssImports],
     esbuildOptions(options) {
       options.jsx = 'preserve';
     },
