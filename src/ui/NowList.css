@@ -1,0 +1,293 @@
+@layer ui {/*
+ * Record list — Horizon data table: regular-weight headers over a white
+ * surface, hairline row dividers, rows that wrap their content (rather than
+ * truncate), a primary-tinted hover, and link-coloured identifier /
+ * reference columns. All colours / spacing / type read from the `--ds-*`
+ * tokens.
+ */.ds-list {
+	background: var(--ds-bg-surface);
+	border: var(--ds-border-width) solid var(--ds-border-subtle);
+	border-radius: var(--ds-radius-lg);
+	overflow: hidden; /* clip the table's square corners to the rounded surface */
+	color: var(--ds-text-primary);
+	font-family: var(--ds-font-family-body);
+	font-size: var(--ds-font-size-md);
+}/* Scroll the table horizontally when the columns can't all fit, rather than
+   letting the wrapper's overflow:hidden clip the rightmost ones. */.ds-list__scroll {
+	overflow-x: auto;
+}.ds-list__table {
+	/* Fill the container when there's room, but grow to the columns' natural
+       width (triggering horizontal scroll) when the viewport is too narrow. */
+	min-width: 100%;
+	border-collapse: collapse;
+	table-layout: auto;
+}/* Caption row: title on the left, action toolbar on the right. */.ds-list__caption {
+	display: flex;
+	align-items: center;
+	gap: var(--ds-space-4);
+	padding: var(--ds-space-4) var(--ds-space-3) var(--ds-space-3);
+}.ds-list__caption-text {
+	font-family: var(--ds-font-family-heading);
+	font-size: var(--ds-font-size-xl);
+	font-weight: var(--ds-font-weight-regular);
+	color: var(--ds-text-primary);
+}/* `margin-left: auto` keeps this right-aligned whether or not it has a
+   caption-text sibling. */.ds-list__toolbar {
+	display: flex;
+	align-items: center;
+	gap: var(--ds-space-2);
+	margin-left: auto;
+}/* Header: regular-weight labels on the surface (no shaded band). */.ds-list__head .ds-list__th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: var(--ds-bg-surface);
+	text-align: start;
+	vertical-align: middle;
+	height: 44px;
+	box-sizing: border-box;
+	padding: var(--ds-space-2) var(--ds-space-3);
+	font-size: var(--ds-font-size-md);
+	font-weight: var(--ds-font-weight-regular);
+	color: var(--ds-text-primary);
+	white-space: nowrap;
+	border-bottom: var(--ds-border-width) solid var(--ds-border-subtle);
+}/* Leading gutter column */.ds-list__th.ds-list__gutter-th {
+	width: 1%;
+	padding-left: var(--ds-space-2);
+	padding-right: var(--ds-space-2);
+	vertical-align: middle;
+	text-align: center;
+}.ds-list__gutter-cell {
+	width: 1%;
+	padding: 0;
+}/* Expand/collapse-all toggle (icon-only) in the gutter header. */.ds-list__expand-all {
+	appearance: none;
+	background: none;
+	border: 0;
+	margin: 0;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	color: var(--ds-text-tertiary);
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--ds-radius-sm);
+}.ds-list__expand-all:hover {
+	background: var(--ds-bg-hover);
+	color: var(--ds-text-primary);
+}.ds-list__expand-all:focus-visible {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+}/* Header content row: label/sort button on the left, options menu on the
+   right. The menu reveals on header hover or focus to stay quiet otherwise. */.ds-list__th-inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ds-space-2);
+}/* Left side of the header: optional group folder + the label/sort button. */.ds-list__th-main {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ds-space-1);
+	min-width: 0;
+}.ds-list__th-label {
+	display: inline-block;
+}/* Folder marking the grouped column — tinted to stand out from the label. */.ds-list__th-group-icon {
+	flex: none;
+	color: var(--ds-text-accent);
+}/* Column options trigger (group by / ungroup). */.ds-list__th-menu {
+	appearance: none;
+	background: none;
+	border: 0;
+	margin: 0;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--ds-radius-sm);
+	color: var(--ds-text-tertiary);
+	cursor: pointer;
+	/* Hidden until the header is hovered/focused, or the menu is open. */
+	opacity: 0;
+	transition: opacity var(--ds-duration-fast) var(--ds-easing-standard);
+}.ds-list__th:hover .ds-list__th-menu,
+.ds-list__th-menu:focus-visible,
+.ds-list__th-menu[data-state="open"] {
+	opacity: 1;
+}.ds-list__th-menu:hover {
+	background: var(--ds-bg-hover);
+	color: var(--ds-text-primary);
+}.ds-list__th-menu:focus-visible {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+}/* Sortable header: the label is a button that toggles the server-side sort. */.ds-list__sort {
+	appearance: none;
+	background: none;
+	border: 0;
+	margin: 0;
+	padding: 0;
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ds-space-1);
+}.ds-list__sort:focus-visible {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+	border-radius: var(--ds-radius-sm);
+}.ds-list__sort-arrow {
+	font-size: var(--ds-font-size-xs);
+	color: var(--ds-text-tertiary);
+}/* Dim the table while the next page / sort is loading (rows stay in place). *//* Refetch in flight: a 3px indeterminate bar over the top edge. Zero height,
+   so it doesn't move the table. */.ds-list__progress {
+	position: relative;
+	height: 0;
+}.ds-list__progress::before {
+	content: "";
+	position: absolute;
+	inset-inline: 0;
+	top: 0;
+	height: 3px;
+	background:
+		linear-gradient(90deg, transparent, var(--ds-color-accent-7), transparent) 0
+		0 / 40% 100% no-repeat;
+	animation: ds-list-progress 1.2s linear infinite;
+	z-index: 1;
+}@keyframes ds-list-progress {
+	from {
+		background-position: -40% 0;
+	}
+	to {
+		background-position: 140% 0;
+	}
+}@media (prefers-reduced-motion: reduce) {
+	.ds-list__progress::before {
+		animation: none;
+		background: var(--ds-color-accent-7);
+	}
+}.ds-list[data-loading] .ds-list__table {
+	opacity: 0.5;
+	transition: opacity var(--ds-duration-fast) var(--ds-easing-standard);
+}/* Hairline dividers between rows; the last row sits on the surface edge. */.ds-list__row {
+	border-bottom: var(--ds-border-width) solid var(--ds-border-subtle);
+	transition: background-color var(--ds-duration-fast) ease;
+}.ds-list__row:last-child {
+	border-bottom: 0;
+}/* Horizon row hover: primary at 7%. */.ds-list__row:hover {
+	background: color-mix(in oklch, var(--ds-color-accent-7) 7%, transparent);
+}/* Interactive rows (onRowClick) get a pointer + keyboard focus ring. */.ds-list__row[data-clickable] {
+	cursor: pointer;
+}.ds-list__row[data-clickable]:focus-visible {
+	outline: none;
+	/* Inset so the surface's overflow doesn't clip it. */
+	box-shadow: inset 0 0 0 2px var(--ds-border-focus);
+}/* Cells: wrap their content and top-align, the way Workspace rows do. The
+   max-width caps a single long field (e.g. a description) so it wraps onto
+   several lines instead of stretching the table; pass `width` on a column to
+   override per-column. */.ds-list__cell {
+	padding: var(--ds-space-2) var(--ds-space-3);
+	color: var(--ds-text-primary);
+	vertical-align: top;
+	line-height: var(--ds-line-height-normal);
+	max-width: 22rem;
+	overflow-wrap: break-word;
+}/* The first column and reference cells read as links (clickable identifiers). */.ds-list__cell:first-child,
+.ds-list__cell[data-reference] {
+	color: var(--ds-text-accent);
+}/* Value on the left, a hover-revealed actions menu on the right. */.ds-list__cell-inner {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--ds-space-2);
+}.ds-list__cell-text {
+	display: block;
+	/* Fill the row so `data-align` centering/end-alignment still works, and
+	   shrink below its content size so long unbroken text still wraps
+	   (overflow-wrap) instead of stretching the flex row past max-width. */
+	flex: 1;
+	min-width: 0;
+}/* Quick-filter menu ("Show matching" / "Filter out"). Hidden until the cell
+   is hovered/focused, or the menu is open. */.ds-list__cell-menu {
+	appearance: none;
+	background: none;
+	border: 0;
+	margin: 0;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--ds-radius-sm);
+	color: var(--ds-text-tertiary);
+	cursor: pointer;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity var(--ds-duration-fast) var(--ds-easing-standard);
+}.ds-list__cell:hover .ds-list__cell-menu,
+.ds-list__cell-menu:focus-visible,
+.ds-list__cell-menu[data-state="open"] {
+	opacity: 1;
+	pointer-events: auto;
+}.ds-list__cell-menu:hover {
+	background: var(--ds-bg-hover);
+	color: var(--ds-text-primary);
+}.ds-list__cell-menu:focus-visible {
+	outline: none;
+	box-shadow: inset 0 0 0 2px var(--ds-border-focus);
+}/* Alignment variants (header + cell). */.ds-list__th[data-align="center"],
+.ds-list__cell[data-align="center"] {
+	text-align: center;
+}.ds-list__th[data-align="end"],
+.ds-list__cell[data-align="end"] {
+	text-align: end;
+}/* Group header row (groupBy): a full-width banded row whose label toggles
+   the group open/closed. Sits below the sticky column header. */.ds-list__group-cell {
+	padding: 0;
+	background: var(--ds-bg-subtle);
+	border-bottom: var(--ds-border-width) solid var(--ds-border-subtle);
+}/* A trailing group abuts the surface's rounded bottom; keep groups visually
+   separated when several stack. */.ds-list__group + .ds-list__group .ds-list__group-cell {
+	border-top: var(--ds-border-width) solid var(--ds-border-subtle);
+}.ds-list__group-toggle {
+	appearance: none;
+	background: none;
+	border: 0;
+	margin: 0;
+	width: 100%;
+	padding: var(--ds-space-2) var(--ds-space-3);
+	font: inherit;
+	font-weight: var(--ds-font-weight-regular);
+	color: var(--ds-text-primary);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	gap: var(--ds-space-2);
+	text-align: start;
+}.ds-list__group-toggle:hover {
+	background: var(--ds-bg-hover);
+}.ds-list__group-toggle:focus-visible {
+	outline: none;
+	/* Inset so the surface's overflow doesn't clip it. */
+	box-shadow: inset 0 0 0 2px var(--ds-border-focus);
+}.ds-list__group-chevron {
+	display: inline-flex;
+	color: var(--ds-text-tertiary);
+}/* Count chip after the label. */.ds-list__group-count {
+	min-width: 1.25rem;
+	padding: 0 var(--ds-space-2);
+	border-radius: var(--ds-radius-full, 999px);
+	background: var(--ds-bg-surface);
+	color: var(--ds-text-secondary);
+	font-size: var(--ds-font-size-xs);
+	font-weight: var(--ds-font-weight-regular);
+	text-align: center;
+}
+}

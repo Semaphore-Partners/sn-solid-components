@@ -47,6 +47,7 @@ const UI_COMPONENTS = [
   'NotificationMessage',
   'NowField',
   'NowForm',
+  'NowList',
   'Popover',
   'Progress',
   'RadioGroup',
@@ -63,7 +64,7 @@ const UI_COMPONENTS = [
   'Typeahead',
 ];
 // Reactive primitives over @servicenow/ui-sdk, where ui-react has hooks.
-const UI_PRIMITIVES = ['createGlideForm'];
+const UI_PRIMITIVES = ['createGlideForm', 'createGlideList'];
 
 const entry = {
   index: 'src/index.tsx',

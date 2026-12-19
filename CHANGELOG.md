@@ -28,6 +28,11 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
   in the instance's sections and tabs, validates, saves what changed and
   reloads; given a `schema` it leaves the saving to you. It has a widget for
   each kind of field, reference search, data lookups and dependent choices.
+- `/ui`: `NowList` and `createGlideList`. Given a `table` the list loads its
+  rows in the instance's list layout and sorts, pages, filters and groups on
+  the instance, with "Edit columns" saved to the user's list layout; given
+  `records` it filters and groups them in the page. That completes
+  `@servicenow/ui-react`'s 33 components.
 - `/seismic` exports the Horizon wrappers under their own name. The package
   root still exports them too.
 - The package now has dependencies, `@kobalte/core` and `@servicenow/ui-sdk`.

@@ -56,7 +56,7 @@ markup, `ds-*` class names and stylesheets.
 | `…/ui/<Component>` | Styled: the unstyled component plus its stylesheets |
 | `…/ui/unstyled/<Component>` | The same markup and `ds-*` classes, no stylesheet |
 | `…/ui`, `…/ui/unstyled` | The two barrels |
-| `…/ui/createGlideForm` | Data primitives, where ui-react has `hooks/` |
+| `…/ui/createGlideForm`, `…/ui/createGlideList` | Data primitives, where ui-react has `hooks/` |
 | `…/ui/tokens.css`, `…/ui/<name>.css` | The stylesheets |
 | `…/seismic` | The Horizon wrappers, also still the package root |
 
@@ -105,6 +105,12 @@ does not apply here.
 | `useFormActions()` returns the value | It returns an accessor of a state object with getters | A bar outside the form follows it through `NowFormProvider` |
 | `useGlideActions`, `useDataLookup`, `useDependentChoices`, `useReferenceLookup` exported | Internal to the form (`unstyled/form/lookups.ts`) | Not offered until something outside the form needs them |
 | Display mode shows a choice's stored value when no display value is given | It shows the choice's label | The schema has it |
+| `useGlideList()` returning `{ records, loading, error, setSort, setPage, … }` | `createGlideList(() => request)`, a deferred memo (`createDeferred`) | Sort, page and filters are the caller's signals, read by the request. After the first page the controls move at once and the rows follow |
+| `useEffect`s that reset the page when the query, sort or filters change | The offset is a writable derived signal (`createSignal(() => …)`) | It also returns to the first page when `table` or `query` change, which ui-react's does not |
+| A draft per filter input, synced from the applied filter in an effect | The draft is a writable derived signal over the applied filter | Typing writes it; applying or clearing the filter recomputes it |
+| A column's `label` is a `ReactNode` | A string, or a function for anything drawn | An element given as a prop is created once and can sit in one place only; the label shows in the header, the filter row and the menus |
+| A menu per cell, built with the page | Each is a plain button until the pointer or focus reaches it | 50 rows drew in about 0.4 s with the menus and 0.1 s without |
+| Data mode infers its columns from the rows shown | From the rows given | A filter that leaves no rows does not take its own column away |
 
 Saving as an `action` was tried before the form was written and holds: a
 store derived from an async memo takes local edits and is seeded again when
@@ -173,6 +179,19 @@ fields, five tabs), then one incident created (the caller chosen through the
 reference search, after the form refused to save without one), edited, saved,
 reloaded in place and deleted.
 
+`NowList` likewise (2026-12-18). Tests: 45, the sdk's calls replaced, none
+warning. Browser: filtering, grouping, the filter row's toggle, sorting and
+paging with the progress bar, the outline, the failure banner, "Edit columns"
+and the dark theme; a cell's menu from the keyboard. Instance, reading only:
+demo5's incident list in its own layout (13 columns, 3,294 records) sorted
+both ways, paged and filtered on the instance; grouped by priority; and a
+table that does not exist, which reaches `onError`.
+
+Not checked for the list: "Edit columns" saving to a real instance (it would
+change the signed-in user's list layout), a choice column's checklist against
+real choices, and table mode's look in a browser other than through the view
+it shares with data mode.
+
 Not checked: the sdk's default cookie-and-`g_ck` path from a page served by an
 instance, a build of a consuming app through the package's exports, and on a
 real instance a platform UI action, a data lookup, a dependent choice list
@@ -181,12 +200,12 @@ but Save; the others are covered by tests only).
 
 ## What is left
 
-- 1 more component of ui-react's 33: `NowList`.
 - `Select`'s option groups (`SelectGroup`, `SelectLabel`, `SelectSeparator`).
 - `NavigationMenuViewport`, the one shared panel that resizes between items.
-- The list's data primitive. The form's (submit, delete, actions, reference
-  lookup, data lookup, dependent choices) exist inside `NowForm` and are not
+- The form's data primitives (submit, delete, actions, reference lookup,
+  data lookup, dependent choices) exist inside `NowForm` and are not
   exported on their own.
+- Kobalte's tabs and image log `EFFECT_RELAY_TEAR` in a development build.
 - A way to re-copy the stylesheets when ui-react releases.
 - The `/ui` pages in the docs site proper.
 

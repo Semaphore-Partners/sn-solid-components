@@ -1,6 +1,6 @@
 // A page to look at the /ui spike in a real browser. Not part of the docs
 // site's navigation; open /ui.html while `pnpm docs` runs.
-import { createSignal, For } from 'solid-js';
+import { createMemo, createSignal, For } from 'solid-js';
 import { render } from '@solidjs/web';
 import { Button, type ButtonSize, type ButtonVariant } from '../src/ui/Button';
 import {
@@ -69,6 +69,11 @@ import { Typeahead } from '../src/ui/Typeahead';
 import { NowField } from '../src/ui/NowField';
 import { NowForm, NowFormActions, NowFormProvider, useFormDirty } from '../src/ui/NowForm';
 import { NowInstanceProvider } from '../src/ui/unstyled/NowInstanceProvider';
+import { NowList, type NowListColumn, type NowListSort } from '../src/ui/NowList';
+// The view both of the list's modes draw. Used directly here to show how a
+// table's list looks (paging, sorting, loading) without an instance to ask.
+import { ListView } from '../src/ui/unstyled/list/ListView';
+import { EditColumnsDialog } from '../src/ui/unstyled/list/ColumnsDialog';
 import { Checkbox } from '../src/ui/Checkbox';
 import { Field, Input } from '../src/ui/Input';
 import { RadioGroup, RadioGroupItem } from '../src/ui/RadioGroup';
@@ -451,6 +456,7 @@ function Spike() {
         <TypeaheadDemo />
       </div>
       <FormDemo />
+      <ListDemo />
     </main>
   );
 }
@@ -571,6 +577,176 @@ function FormDemo() {
       <div id="form-skeleton">
         <NowInstanceProvider instance={{ httpClient: { request: () => new Promise(() => {}) } } as never}>
           <NowForm table="incident" sysId="never-loads" />
+        </NowInstanceProvider>
+      </div>
+    </>
+  );
+}
+
+const LIST_PRIORITY = [
+  ['1', '1 - Critical', 'negative'],
+  ['2', '2 - High', 'caution'],
+  ['3', '3 - Moderate', 'info'],
+  ['4', '4 - Low', 'neutral'],
+] as const;
+const LIST_PEOPLE = ['Ada Lovelace', 'Grace Hopper', 'Alan Turing', 'Edsger Dijkstra', ''];
+const LIST_WHAT = ['Printer on fire', 'Mouse is sticky', 'VPN drops every hour', 'Laptop will not wake', 'Password expired', 'Screen flickers'];
+const LIST_ROWS = Array.from({ length: 137 }, (_, index) => {
+  const priority = LIST_PRIORITY[(index * 7) % 4];
+  const person = LIST_PEOPLE[(index * 3) % 5];
+  const cell = (value: string, displayValue = value) => ({ value, displayValue });
+  return {
+    sysId: `row-${index}`,
+    fields: {
+      number: cell(`INC${String(1000 + index).padStart(7, '0')}`),
+      short_description: cell(`${LIST_WHAT[index % 6]} (${index + 1})`),
+      priority: cell(priority[0], priority[1]),
+      assigned_to: person ? { ...cell(`user-${(index * 3) % 5}`, person), link: '#' } : cell(''),
+      active: cell(index % 5 === 0 ? 'false' : 'true'),
+      opened_at: cell(`2026-12-${String(1 + (index % 18)).padStart(2, '0')} 09:30:00`),
+    },
+  };
+});
+const LIST_COLUMNS: NowListColumn[] = [
+  { field: 'number', label: 'Number', width: 130 },
+  { field: 'short_description', label: 'Short description' },
+  {
+    field: 'priority',
+    label: 'Priority',
+    width: 150,
+    render: (row) => (
+      <Badge tone={LIST_PRIORITY.find((option) => option[0] === row.fields.priority.value)![2] as never}>
+        {row.fields.priority.displayValue}
+      </Badge>
+    ),
+  },
+  { field: 'assigned_to', label: 'Assigned to', internalType: 'reference' },
+  { field: 'active', label: 'Active', internalType: 'boolean', width: 110 },
+  { field: 'opened_at', label: 'Opened', internalType: 'glide_date_time' },
+];
+
+function ListDemo() {
+  const [clicked, setClicked] = createSignal('nothing yet');
+  // What a table's list does on the instance, done here on a timer.
+  const [sort, setSort] = createSignal<NowListSort | null>(null);
+  const [offset, setOffset] = createSignal(0);
+  const [pageSize, setPageSize] = createSignal(20);
+  const [loading, setLoading] = createSignal(false);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const ask = () => {
+    setLoading(true);
+    clearTimeout(timer);
+    return new Promise<void>((resolve) => {
+      timer = setTimeout(() => {
+        setLoading(false);
+        resolve();
+      }, 900);
+    });
+  };
+  const sorted = createMemo(() => {
+    const by = sort();
+    if (!by) return LIST_ROWS;
+    const sign = by.dir === 'asc' ? 1 : -1;
+    return [...LIST_ROWS].sort(
+      (a, b) => sign * a.fields[by.field as 'number'].displayValue.localeCompare(b.fields[by.field as 'number'].displayValue),
+    );
+  });
+  const pageRows = createMemo(() => sorted().slice(offset(), offset() + pageSize()));
+  const [columns, setColumns] = createSignal(LIST_COLUMNS);
+  const [columnsOpen, setColumnsOpen] = createSignal(false);
+  // An instance that knows the table's fields, and nothing else.
+  const fields = [...LIST_COLUMNS.map((column) => [column.field, column.label as string]), ['state', 'State'], ['category', 'Category'], ['caller_id', 'Caller'], ['sys_updated_on', 'Updated']];
+  const fieldsOnly = {
+    httpClient: {
+      request: async () => {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        return {
+          status: 200,
+          data: { data: { GlideLayout_Query: { fieldNameListDataRetriever: { fieldGlideList: [{ fieldNameData: fields.map(([value, displayValue]) => ({ value, displayValue })) }] } } } },
+        };
+      },
+    },
+  };
+  return (
+    <>
+      <h2 id="list">NowList</h2>
+      <h3>Given records</h3>
+      <p id="list-clicked">Opened: {clicked()}</p>
+      <div id="list-data">
+        <NowList
+          records={LIST_ROWS.slice(0, 50)}
+          columns={LIST_COLUMNS}
+          caption="Fifty incidents, filtered and grouped in the page"
+          onRowClick={(row) => setClicked(row.fields.number.displayValue)}
+        />
+      </div>
+      <h3>As a table's list looks</h3>
+      <div id="list-paged">
+        <ListView
+          records={pageRows()}
+          columns={columns()}
+          onEditColumns={() => setColumnsOpen(true)}
+          caption="Sorting and paging, with a pretend instance that takes 0.9 s"
+          keepFilterRowMounted
+          hideFilter
+          sort={sort()}
+          onSort={(field) => {
+            setSort((current) => ({ field, dir: current?.field === field && current.dir === 'asc' ? 'desc' : 'asc' }));
+            setOffset(0);
+            void ask();
+          }}
+          loading={loading()}
+          onRefresh={ask}
+          pagination={{
+            get offset() {
+              return offset();
+            },
+            get pageSize() {
+              return pageSize();
+            },
+            get pageStep() {
+              return pageSize();
+            },
+            get count() {
+              return pageRows().length;
+            },
+            total: LIST_ROWS.length,
+            pageSizeOptions: [10, 20, 50],
+            grouped: false,
+            goToPage: (index) => {
+              setOffset(index * pageSize());
+              void ask();
+            },
+            onPageSize: (size) => {
+              setPageSize(size);
+              setOffset(0);
+              void ask();
+            },
+          }}
+        />
+        <NowInstanceProvider instance={fieldsOnly as never}>
+          <EditColumnsDialog
+            open={columnsOpen()}
+            onOpenChange={setColumnsOpen}
+            table="incident"
+            currentColumns={columns()}
+            onSave={async (chosen) => {
+              await new Promise((resolve) => setTimeout(resolve, 600));
+              setColumns(chosen.map((field) => LIST_COLUMNS.find((column) => column.field === field) ?? { field, label: fields.find(([name]) => name === field)?.[1] }));
+              setColumnsOpen(false);
+            }}
+          />
+        </NowInstanceProvider>
+      </div>
+      <h3>Loading, and failed</h3>
+      <div id="list-skeleton">
+        <NowInstanceProvider instance={{ httpClient: { request: () => new Promise(() => {}) } } as never}>
+          <NowList table="incident" caption="Never answers" defaultLimit={5} />
+        </NowInstanceProvider>
+      </div>
+      <div id="list-failed">
+        <NowInstanceProvider instance={{ httpClient: { request: () => Promise.reject(new Error('offline')) } } as never}>
+          <NowList table="incident" caption="Always fails" onError={() => {}} />
         </NowInstanceProvider>
       </div>
     </>

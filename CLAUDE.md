@@ -144,10 +144,35 @@ before changing it. The rules that differ from the wrappers:
 - **A store shows a write at the next flush.** A handler that needs the
   values as they will be builds them by hand (`{ ...plain(data), [field]:
   value }`), as table mode does for data lookups.
+- **`NowList`'s parts are in `unstyled/list/`**; `NowList.tsx` holds the two
+  modes, and `ListView` is the table both draw.
+- **A list is a deferred memo** (`createGlideList` uses `createDeferred`).
+  After the first page a new sort, page or filter moves the controls at once
+  and the rows follow, with `isPending(() => list())` for the progress bar.
+  A plain async memo holds the whole update until the rows are in, so the
+  pager lags and a second click starts from the old page. After a failed
+  first load `list()` reads as `undefined` while it asks again: table mode
+  reads it through `page()` and allows for that.
+- **State that resets when something else changes is a writable derived
+  signal** (`createSignal(() => …)`): the offset returns to 0 when the
+  table, query, grouping, filters, sort or page size change; a filter's
+  typed text follows the applied filter; open groups close when the
+  grouping changes. No effect copies one signal into another.
+- **What survives a load is kept by a memo's `equals`.** The columns memo
+  compares by content (`sameColumns`), so the headers and the filter row are
+  not drawn again for each page and an input keeps its focus.
+- **A cell's menu is built when the pointer or focus first reaches it.** A
+  Kobalte menu per cell made a 50-row page take about 0.4 s to draw; as plain
+  buttons it takes about 0.1 s.
+- **An `Errored` fallback must name its error argument.** Solid logs the
+  error to the console for a fallback that declares no parameters.
+- **A dialog takes focus after the next paint.** A test that opens one waits
+  for that (`vi.waitFor`) before it moves focus itself.
 - `test/ui/live/` runs against a real instance and is skipped unless
   `SN_LIVE_URL`, `SN_LIVE_TOKEN` and `SN_LIVE_SYS_ID` are set.
-  `createGlideForm.live` only reads. `now-form.live` creates an incident,
-  edits it and deletes it again, through the form.
+  `createGlideForm.live` and `now-list.live` only read. `now-form.live`
+  creates an incident, edits it and deletes it again, through the form.
+  Demo data repeats incident numbers, so don't compare pages by number.
 
 ## Docs site (`docs-site/`, `main` only)
 

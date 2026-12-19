@@ -32,6 +32,8 @@ export * from './fieldA11y';
 export * from './Accordion';
 export * from './NowInstanceProvider';
 export * from '../createGlideForm';
+export * from '../createGlideList';
 export * from './FieldWrapper';
 export * from './NowField';
 export * from './NowForm';
+export * from './NowList';
