@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web';
 import * as KDropdownMenu from '@kobalte/core/dropdown-menu';
 import { createControllable } from './controllable';
-import { createMenuParts, MenuOpenContext } from './menuParts';
+import { createMenuParts, menuGroup, MenuOpenContext } from './menuParts';
 
 export type {
   MenuCheckboxItemProps as DropdownMenuCheckboxItemProps,
@@ -32,9 +32,9 @@ export function DropdownMenu(props: DropdownMenuProps): JSX.Element {
 }
 
 export const DropdownMenuTrigger = KDropdownMenu.Trigger;
-export const DropdownMenuGroup = KDropdownMenu.Group;
+export const DropdownMenuGroup = menuGroup(KDropdownMenu.Group);
 /** Radio items that share one `value`. */
-export const DropdownMenuRadioGroup = KDropdownMenu.RadioGroup;
+export const DropdownMenuRadioGroup = menuGroup(KDropdownMenu.RadioGroup);
 
 const parts = createMenuParts(KDropdownMenu, 'dropdown-menu');
 export const DropdownMenuContent = parts.Content;
@@ -42,7 +42,7 @@ export const DropdownMenuContent = parts.Content;
 export const DropdownMenuItem = parts.Item;
 export const DropdownMenuCheckboxItem = parts.CheckboxItem;
 export const DropdownMenuRadioItem = parts.RadioItem;
-/** A heading for a group. Put it inside the group it names. */
+/** A heading. Inside a group it names the group to a screen reader. */
 export const DropdownMenuLabel = parts.Label;
 export const DropdownMenuSeparator = parts.Separator;
 export const DropdownMenuSub = parts.Sub;

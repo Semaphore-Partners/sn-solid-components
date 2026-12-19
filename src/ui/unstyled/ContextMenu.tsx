@@ -1,7 +1,7 @@
 import { createSignal } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import * as KContextMenu from '@kobalte/core/context-menu';
-import { createMenuParts, MenuOpenContext } from './menuParts';
+import { createMenuParts, menuGroup, MenuOpenContext } from './menuParts';
 
 export type {
   MenuCheckboxItemProps as ContextMenuCheckboxItemProps,
@@ -35,8 +35,8 @@ export function ContextMenu(props: ContextMenuProps): JSX.Element {
 
 /** The area that answers a right-click. */
 export const ContextMenuTrigger = KContextMenu.Trigger;
-export const ContextMenuGroup = KContextMenu.Group;
-export const ContextMenuRadioGroup = KContextMenu.RadioGroup;
+export const ContextMenuGroup = menuGroup(KContextMenu.Group);
+export const ContextMenuRadioGroup = menuGroup(KContextMenu.RadioGroup);
 
 const parts = createMenuParts(KContextMenu, 'context-menu');
 export const ContextMenuContent = parts.Content;

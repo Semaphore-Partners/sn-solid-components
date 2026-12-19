@@ -92,7 +92,10 @@ function CellActionsMenu(props: {
           aria-haspopup="menu"
           aria-expanded="false"
           aria-label={label()}
-          onPointerEnter={() => build('pointer')}
+          // Not for a finger: its press arrives with the enter, and would
+          // land on a button that had just been swapped out. A tap builds
+          // the menu open, by the click below.
+          onPointerEnter={(event) => event.pointerType !== 'touch' && build('pointer')}
           onFocus={() => build('focus')}
           onClick={() => build('click')}
         >

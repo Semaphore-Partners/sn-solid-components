@@ -301,3 +301,20 @@ describe('Select and Slider, found in review', () => {
     expect(thumbs.map((thumb) => thumb.getAttribute('aria-label'))).toEqual(['From', 'To']);
   });
 });
+
+describe('DropdownMenu, found in review', () => {
+  it('draws a label that is not in a group', async () => {
+    mount(() => (
+      <DropdownMenu defaultOpen>
+        <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuLabel>Record</DropdownMenuLabel>
+          <DropdownMenuItem>Save</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ));
+    await settle();
+    expect(document.querySelector('.ds-menu-label')!.textContent).toBe('Record');
+    expect(document.querySelector('[role=menuitem]')!.textContent).toBe('Save');
+  });
+});

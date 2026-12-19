@@ -7,6 +7,18 @@ import { createControllable } from './controllable';
 import { Icon } from './icons';
 import { radixOrigin, sideOf } from './popper';
 
+/** Whether a menu part is inside a group, which a label has to know. */
+const MenuGroupContext = createContext(false);
+
+/** Kobalte's group, telling what is inside that it is in one. */
+export function menuGroup<P extends object>(Group: (props: P) => JSX.Element): (props: P) => JSX.Element {
+  return (props) => (
+    <MenuGroupContext value={true}>
+      <Group {...props} />
+    </MenuGroupContext>
+  );
+}
+
 /**
  * The parts a dropdown menu and a context menu share. Kobalte builds both on
  * one menu, so the same wrappers serve either: pass its namespace in.
@@ -105,7 +117,21 @@ export function createMenuParts(K: MenuNamespace, kind: 'dropdown-menu' | 'conte
   }
 
   function Label(props: MenuLabelProps): JSX.Element {
-    return <K.GroupLabel {...omit(props, 'class')} class={['ds-menu-label', props.class]} />;
+    // In a group it names the group. Kobalte's label throws outside one, so
+    // a label on its own is a plain heading, as in ui-react.
+    return (
+      <Show
+        when={useContext(MenuGroupContext)}
+        fallback={
+          <span
+            {...(omit(props, 'class') as JSX.HTMLAttributes<HTMLSpanElement>)}
+            class={['ds-menu-label', props.class]}
+          />
+        }
+      >
+        <K.GroupLabel {...omit(props, 'class')} class={['ds-menu-label', props.class]} />
+      </Show>
+    );
   }
 
   function Separator(props: MenuSeparatorProps): JSX.Element {
