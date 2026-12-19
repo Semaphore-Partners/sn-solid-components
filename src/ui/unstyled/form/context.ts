@@ -20,6 +20,8 @@ export type FormContextValue = {
   table: () => string | undefined;
   sysId: () => string | undefined;
   mode: () => FormMode;
+  /** True while a save or an action runs. Every field is read-only meanwhile. */
+  busy: () => boolean;
 };
 
 export const FormContext = createContext<FormContextValue | null>(null);

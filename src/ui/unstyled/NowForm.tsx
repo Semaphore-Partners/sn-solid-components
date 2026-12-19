@@ -37,12 +37,14 @@ import {
   saveRecord,
   serializeFormFields,
   toFieldContext,
+  loadGlideForm,
   toFormMessages,
   toGlideWriteError,
   walkSchema,
   widgetKindOf,
 } from '@servicenow/ui-sdk';
 import type {
+  LoadGlideFormResult,
   FieldSpec,
   FormActionRecord,
   FormActionsResult,
@@ -53,7 +55,6 @@ import type {
   ValidationResult,
   WidgetContext,
 } from '@servicenow/ui-sdk';
-import { createGlideForm } from '../createGlideForm';
 import type { GlideForm } from '../createGlideForm';
 import {
   AlertDialog,
@@ -433,11 +434,34 @@ type TableTarget = { table: string; sysId: string };
 type TableFormProps = NowFormTableProps & { record: TableTarget; carry: Carry };
 
 function TableForm(props: TableFormProps): JSX.Element {
-  const form = createGlideForm(() => ({
-    table: props.record.table,
-    sysId: props.record.sysId,
-    ...(props.view ? { view: props.view } : {}),
-  }));
+  const provided = useInstanceOptions();
+  // A first load that fails has nothing to show but the failure. A later one
+  // (the read back after a save, a reload) keeps the record already shown,
+  // with its edits, and says the read failed: the form is still worth more
+  // than an error in its place.
+  let shown: LoadGlideFormResult | undefined;
+  const [unread, setUnread] = createSignal<GlideWriteError | null>(null);
+  const form: GlideForm = createMemo<LoadGlideFormResult>(() => {
+    const instance = provided();
+    const request = {
+      table: props.record.table,
+      sysId: props.record.sysId,
+      ...(props.view ? { view: props.view } : {}),
+      ...(instance ? { instance } : {}),
+    };
+    return loadGlideForm(request).then(
+      (loaded) => {
+        shown = loaded;
+        setUnread(null);
+        return loaded;
+      },
+      (error) => {
+        if (!shown) throw error;
+        setUnread(toGlideWriteError(error));
+        return shown;
+      },
+    );
+  });
   return (
     <Errored
       fallback={(error) => (
@@ -447,7 +471,7 @@ function TableForm(props: TableFormProps): JSX.Element {
       )}
     >
       <Loading fallback={<FormSkeleton class={props.class} />}>
-        <LoadedForm {...props} form={form} />
+        <LoadedForm {...props} form={form} unread={unread()} />
       </Loading>
     </Errored>
   );
@@ -459,7 +483,7 @@ function reseed<T>(draft: Record<string, T>, source: Record<string, T>): void {
   Object.assign(draft, source);
 }
 
-function LoadedForm(props: TableFormProps & { form: GlideForm }): JSX.Element {
+function LoadedForm(props: TableFormProps & { form: GlideForm; unread: GlideWriteError | null }): JSX.Element {
   const instance = useInstanceOptions();
   const form = () => props.form();
   const table = () => props.record.table;
@@ -642,11 +666,17 @@ function LoadedForm(props: TableFormProps & { form: GlideForm }): JSX.Element {
       }));
   });
 
-  const serverMessages = createMemo(() =>
-    toFormMessages(form(), {
+  const serverMessages = createMemo(() => {
+    const sent = toFormMessages(form(), {
       stripMarkup: keepMarkup(props.messageOptions?.load?.stripMarkup, props.allowDangerousMarkup),
-    }),
-  );
+    });
+    const unread = props.unread;
+    if (!unread) return sent;
+    return [
+      ...sent,
+      { level: 'caution' as const, message: `This record could not be read again, so it may not be current: ${unread.message}` },
+    ];
+  });
 
   return (
     <Show
@@ -1221,6 +1251,7 @@ function createForm(props: NowFormCommonProps, model: FormModel): JSX.Element {
     table: () => model.table,
     sysId: () => model.sysId,
     mode,
+    busy: () => busy(),
   };
 
   /** One field. Runs once per name; everything in it follows the form. */

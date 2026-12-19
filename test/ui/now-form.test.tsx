@@ -1058,4 +1058,55 @@ describe('NowForm, found in review', () => {
     await settle();
     expect(control(host, 'priority').value).toBe('5');
   });
+
+  it('keeps the form, and says so, when the record cannot be read back after a save', async () => {
+    sdk.loadGlideForm
+      .mockResolvedValueOnce(incident({ short_description: 'Printer on fire', impact: '2' }))
+      .mockRejectedValue(new Error('Network is down'));
+    sdk.saveRecord.mockResolvedValue(saved());
+    const host = mount(() => <NowForm table="incident" sysId="abc" />);
+    await settle();
+    type(control(host, 'impact'), '1');
+    await submit(host);
+    await settle();
+    expect(sdk.loadGlideForm).toHaveBeenCalledTimes(2);
+    expect(host.textContent).not.toContain('Error loading');
+    expect(control(host, 'impact').value).toBe('1');
+    expect(document.body.textContent).toContain('could not be read again');
+    expect(document.body.textContent).toContain('Network is down');
+  });
+
+  it('keeps a select as it is, and the focus in it, while a save runs', async () => {
+    const choice = (value: string) => ({ const: value, title: value });
+    sdk.loadGlideForm.mockResolvedValue(
+      incident(
+        { short_description: 'Printer on fire', category: 'hardware' },
+        {
+          schema: {
+            type: 'object',
+            properties: {
+              short_description: { type: 'string', title: 'Short description' },
+              category: { type: 'string', title: 'Category', oneOf: [choice('hardware'), choice('software')] },
+            },
+          },
+        },
+      ),
+    );
+    let finish!: (value: unknown) => void;
+    sdk.saveRecord.mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+    const host = mount(() => <NowForm table="incident" sysId="abc" />);
+    await settle();
+    const trigger = host.querySelector<HTMLElement>('[data-field="category"] button')!;
+    type(control(host, 'short_description'), 'Printer still on fire');
+    trigger.focus();
+    host.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await settle();
+    expect(control(host, 'short_description').readOnly).toBe(true);
+    expect(host.querySelector('[data-field="category"] button')).toBe(trigger);
+    expect(document.activeElement).toBe(trigger);
+    finish(saved());
+    await settle();
+    await settle();
+    expect(host.querySelector('[data-field="category"] button')).toBe(trigger);
+  });
 });

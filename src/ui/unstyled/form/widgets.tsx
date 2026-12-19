@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, Show, useContext } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import {
   getReferenceSelection,
@@ -22,7 +22,7 @@ import { ReadOnlyValue } from '../ReadOnlyValue';
 import { Select, SelectContent, SelectTrigger, SelectValue } from '../Select';
 import { Textarea } from '../Textarea';
 import { Typeahead } from '../Typeahead';
-import { useFormContext } from './context';
+import { FormContext, useFormContext } from './context';
 import { createAttachmentUrl, createReferenceLookup } from './lookups';
 import type { JSONSchema, Widget } from './types';
 
@@ -254,6 +254,19 @@ function schemaValueOf(schema: JSONSchema, value: string): unknown {
   return match === undefined ? value : match;
 }
 
+/**
+ * Whether to draw the field as read-only text. A save makes every field
+ * read-only while it runs; a control that would be swapped for text and back
+ * (a select, radios, a reference) would lose the focus it had, so it stays as
+ * it was and only stops taking changes.
+ */
+function createSwap(ctx: WidgetContext): { readOnly: () => boolean; busy: () => boolean } {
+  const form = useContext(FormContext);
+  const busy = () => !!form?.busy();
+  const readOnly = createMemo<boolean>((before) => (busy() && before !== undefined ? before : isReadOnly(ctx)));
+  return { readOnly, busy };
+}
+
 const selectWidget: Widget = (ctx) => {
   const current = createMemo(() => (ctx.value == null ? '' : String(ctx.value)));
   const choices = createMemo(() => optionsOf(ctx.schema));
@@ -265,11 +278,12 @@ const selectWidget: Widget = (ctx) => {
     ...(!matched() && current() ? [{ value: current(), label: `${current()} (unmapped)` }] : []),
     ...choices().map((choice) => ({ value: toKey(choice.value), label: choice.label })),
   ]);
-  const showRequired = () => !!ctx.required && !isReadOnly(ctx) && !isDisabled(ctx);
+  const swap = createSwap(ctx);
+  const showRequired = () => !!ctx.required && !swap.readOnly() && !isDisabled(ctx);
   return (
     <FieldWrapper ctx={ctx}>
       <Show
-        when={!isReadOnly(ctx)}
+        when={!swap.readOnly()}
         fallback={
           <ReadOnlyValue
             name={ctx.name}
@@ -282,6 +296,7 @@ const selectWidget: Widget = (ctx) => {
           options={options()}
           value={matched() ? toKey(current()) : current() || null}
           onChange={(key) => {
+            if (swap.busy()) return;
             if (key != null && fromKey(key) !== current()) ctx.setValue(schemaValueOf(ctx.schema, fromKey(key)));
           }}
           placeholder={placeholderOf(ctx)}
@@ -302,7 +317,8 @@ const radioWidget: Widget = (ctx) => {
   const extra = createMemo(() => extraHtmlAttrs(ctx.ui));
   const current = () => (ctx.value == null ? '' : String(ctx.value));
   const choices = createMemo(() => optionsOf(ctx.schema));
-  const showRequired = () => !!ctx.required && !isReadOnly(ctx) && !isDisabled(ctx);
+  const swap = createSwap(ctx);
+  const showRequired = () => !!ctx.required && !swap.readOnly() && !isDisabled(ctx);
   return (
     <FieldShell
       as="fieldset"
@@ -320,7 +336,7 @@ const radioWidget: Widget = (ctx) => {
         </Show>
       </legend>
       <Show
-        when={!isReadOnly(ctx)}
+        when={!swap.readOnly()}
         fallback={
           <ReadOnlyValue
             name={ctx.name}
@@ -331,7 +347,7 @@ const radioWidget: Widget = (ctx) => {
         <RadioGroup
           name={ctx.name}
           value={current()}
-          onChange={(value) => ctx.setValue(value)}
+          onChange={(value) => swap.busy() || ctx.setValue(value)}
           required={ctx.required || undefined}
           aria-required={showRequired() ? 'true' : undefined}
           aria-invalid={isInvalid(ctx) ? 'true' : undefined}
@@ -348,6 +364,7 @@ const radioWidget: Widget = (ctx) => {
 
 const referenceWidget: Widget = (ctx) => {
   const form = useFormContext();
+  const swap = createSwap(ctx);
   type Shown = { value: string; label: string };
   // The form holds the reference's sys_id; the label for a choice just made
   // is only known here. So this follows the form's value, and keeps its own
@@ -371,7 +388,7 @@ const referenceWidget: Widget = (ctx) => {
   return (
     <FieldWrapper ctx={ctx} modifier="reference">
       <Show
-        when={form.table() && !isReadOnly(ctx) && !isDisabled(ctx)}
+        when={form.table() && !swap.readOnly() && !isDisabled(ctx)}
         fallback={<Input value={shown().label} readonly disabled={isDisabled(ctx) || undefined} />}
       >
         <Typeahead<ReferenceOption>
@@ -383,12 +400,14 @@ const referenceWidget: Widget = (ctx) => {
           error={lookup.error()}
           onSearch={lookup.setSearch}
           onSelect={(option) => {
+            if (swap.busy()) return;
             setShown({ value: option.value, label: option.label });
             // The form keeps the label too: this widget is rebuilt when its
             // tab is left and returned to, and an action is sent the labels.
             form.setValue(ctx.name, option.value, option.label);
           }}
           onClear={() => {
+            if (swap.busy()) return;
             setShown({ value: '', label: '' });
             ctx.setValue('');
           }}
