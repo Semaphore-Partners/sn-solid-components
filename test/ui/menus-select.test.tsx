@@ -206,4 +206,63 @@ describe('ScrollArea', () => {
     expect(viewport.style.overflow).toBe('auto');
     expect(viewport.textContent).toBe('Long');
   });
+
+  it('draws groups under their labels, ruled off from what is above', async () => {
+    const onChange = vi.fn();
+    const grouped = [
+      { value: 'none', label: 'None' },
+      { label: 'Hardware', options: [{ value: 'laptop', label: 'Laptop' }, { value: 'phone', label: 'Phone', disabled: true }] },
+      { label: 'Software', options: [{ value: 'email', label: 'Email' }] },
+    ];
+    const host = mount(() => (
+      <Select options={grouped} defaultValue="email" onChange={onChange}>
+        <SelectTrigger aria-label="Category">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent />
+      </Select>
+    ));
+    const trigger = host.querySelector<HTMLElement>('button')!;
+    // A grouped option is found for the value given.
+    expect(trigger.textContent).toBe('Email');
+    trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+    trigger.click();
+    await settle();
+    const list = document.querySelector<HTMLElement>('.ds-select-viewport')!;
+    expect([...list.children].map((child) => child.className.split(' ')[0] + ':' + child.textContent)).toEqual([
+      'ds-select-item:None',
+      'ds-select-separator:',
+      'ds-select-label:Hardware',
+      'ds-select-item:Laptop',
+      'ds-select-item:Phone',
+      'ds-select-separator:',
+      'ds-select-label:Software',
+      'ds-select-item:Email',
+    ]);
+    expect(list.querySelector('.ds-select-label')!.getAttribute('role')).toBe('presentation');
+    const laptop = [...list.querySelectorAll<HTMLElement>('.ds-select-item')][1];
+    laptop.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+    laptop.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'mouse' }));
+    laptop.click();
+    await settle(60);
+    expect(onChange).toHaveBeenCalledWith('laptop');
+    expect(trigger.textContent).toBe('Laptop');
+  });
+
+  it('has no rule above a group that comes first', async () => {
+    const host = mount(() => (
+      <Select options={[{ label: 'Hardware', options: [{ value: 'laptop', label: 'Laptop' }] }]}>
+        <SelectTrigger aria-label="Category">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent />
+      </Select>
+    ));
+    const trigger = host.querySelector<HTMLElement>('button')!;
+    trigger.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
+    trigger.click();
+    await settle();
+    expect(document.querySelector('.ds-select-separator')).toBeNull();
+    expect(document.querySelector('.ds-select-label')!.textContent).toBe('Hardware');
+  });
 });

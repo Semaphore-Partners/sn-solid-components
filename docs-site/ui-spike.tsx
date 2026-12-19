@@ -403,6 +403,21 @@ function Spike() {
             <SelectContent />
           </Select>
         </div>
+        <div style={{ width: '220px' }}>
+          <Select
+            placeholder="Category"
+            options={[
+              { value: 'none', label: 'None' },
+              { label: 'Hardware', options: [{ value: 'laptop', label: 'Laptop' }, { value: 'phone', label: 'Phone' }] },
+              { label: 'Software', options: [{ value: 'email', label: 'Email' }, { value: 'vpn', label: 'VPN' }] },
+            ]}
+          >
+            <SelectTrigger id="select-grouped" aria-label="Category" style={{ width: '100%' }}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent />
+          </Select>
+        </div>
         <div style={{ width: '220px', display: 'grid', gap: '16px' }}>
           <Slider id="slider" label="Volume" />
           <Slider defaultValue={[20, 80]} thumbLabels={['From', 'To']} label="Range" />

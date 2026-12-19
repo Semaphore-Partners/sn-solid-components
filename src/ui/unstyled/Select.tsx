@@ -1,4 +1,4 @@
-import { omit } from 'solid-js';
+import { omit, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import * as KSelect from '@kobalte/core/select';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
@@ -12,9 +12,17 @@ export type SelectOption = {
   disabled?: boolean;
 };
 
-export type SelectProps = {
-  /** What can be chosen, in order. */
+/** Options under a heading. A rule is drawn above every group but one that comes first. */
+export type SelectOptionGroup = {
+  label: string;
   options: SelectOption[];
+};
+
+const isGroup = (entry: SelectOption | SelectOptionGroup): entry is SelectOptionGroup => 'options' in entry;
+
+export type SelectProps = {
+  /** What can be chosen, in order: options, and groups of them. */
+  options: (SelectOption | SelectOptionGroup)[];
   /** The chosen option's `value`. */
   value?: string | null;
   defaultValue?: string;
@@ -34,14 +42,19 @@ export type SelectProps = {
 
 /**
  * A picker of one option from a list. The options are data, not children:
- * give them as `options` and the list renders itself.
+ * give them as `options` and the list renders itself. An entry with its own
+ * `options` is a group, drawn under its `label`; this is what ui-react's
+ * `SelectGroup`, `SelectLabel` and `SelectSeparator` are for.
  */
 export function Select(props: SelectProps): JSX.Element {
   const find = (value: string | null | undefined) =>
-    value == null ? undefined : props.options.find((option) => option.value === value);
+    value == null
+      ? undefined
+      : props.options.flatMap((entry) => (isGroup(entry) ? entry.options : entry)).find((option) => option.value === value);
   return (
-    <KSelect.Root<SelectOption>
+    <KSelect.Root<SelectOption, SelectOptionGroup>
       options={props.options}
+      optionGroupChildren="options"
       optionValue="value"
       optionTextValue="label"
       optionDisabled="disabled"
@@ -59,6 +72,14 @@ export function Select(props: SelectProps): JSX.Element {
       gutter={4}
       sameWidth={false}
       itemComponent={(item) => <SelectItem item={item.item}>{item.item.rawValue.label}</SelectItem>}
+      sectionComponent={(group) => (
+        <>
+          <Show when={props.options[0] !== group.section.rawValue}>
+            <li role="presentation" aria-hidden="true" class="ds-select-separator" />
+          </Show>
+          <KSelect.Section class="ds-select-label">{group.section.rawValue.label}</KSelect.Section>
+        </>
+      )}
     >
       <KSelect.HiddenSelect />
       {props.children}

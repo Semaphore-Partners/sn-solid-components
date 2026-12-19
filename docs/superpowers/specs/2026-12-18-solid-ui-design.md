@@ -96,6 +96,7 @@ does not apply here.
 | `side`, `sideOffset` on a popper's content | `placement`, `gutter` on its root | Where Kobalte has them |
 | `TooltipProvider` | none | Kobalte shares the skip-delay between tooltips without one |
 | `<SelectItem value>` children | `options` on `Select` | Kobalte's select is driven by data, which is also what a choice field has |
+| `SelectGroup`, `SelectLabel`, `SelectSeparator` | An entry of `options` with its own `label` and `options` | The same data, one level deeper; the rule above a group is drawn for it |
 | `ReactNode` icon props read freely | Read once, through `<Show>` | A JSX prop creates its elements on each read |
 | `useGlideSubmit`, `submitting` state, then `reload()` | One `action`, with `createOptimistic` for "Saving…" and `refresh(form)` | The save's writes show as one update: reloaded values, messages and cleared edits together |
 | `useState` data, copied from each load in render | A store derived from the form (`createStore(draft => …form().data…)`) | It takes edits, and each reload seeds it again; a field re-renders only for its own value |
@@ -208,7 +209,6 @@ but Save; the others are covered by tests only).
 
 ## What is left
 
-- `Select`'s option groups (`SelectGroup`, `SelectLabel`, `SelectSeparator`).
 - `NavigationMenuViewport`, the one shared panel that resizes between items.
 - The form's data primitives (submit, delete, actions, reference lookup,
   data lookup, dependent choices) exist inside `NowForm` and are not
