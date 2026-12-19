@@ -41,6 +41,16 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
   root still exports them too.
 - The package now has dependencies, `@kobalte/core` and `@servicenow/ui-sdk`.
   Only the `/ui` entries import them.
+- `/ui`: `Tabs` and `Avatar` are written here, not on Kobalte's, so a dev
+  build logs nothing. `Avatar` gains `onLoadingStatusChange`.
+- `/ui`: a review pass. `NowList` keys rows by `sys_id` (a refresh keeps
+  rows and focus), starts over for another `table`, and sends only filters
+  that filter; `NowForm` keeps a chosen reference's label, orders data
+  lookups, opens the tab holding a refused field, and treats a cleared field
+  as unchanged; a widget's `setValue` takes the label as a third argument.
+  `Typeahead` works inside a modal `Dialog`; `Select` keeps its value when
+  the chosen option is chosen again; a named `Checkbox` or `Switch` follows
+  its form's reset.
 
 ## 0.3.0 (December 2026)
 
