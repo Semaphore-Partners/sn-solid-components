@@ -124,6 +124,7 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
 }
 
 export type RadioGroupItemProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, 'value'> & {
+  /** Not empty: an empty value is the group's "nothing chosen". */
   value: string;
   /** Text beside the radio. Clicking it chooses the option. */
   label?: JSX.Element;
@@ -135,7 +136,7 @@ export function RadioGroupItem(props: RadioGroupItemProps): JSX.Element {
   const rest = omit(props, 'value', 'label', 'class', 'id', 'disabled', 'onClick');
   const generatedId = createUniqueId();
   const id = () => props.id ?? generatedId;
-  const checked = () => group.value() === props.value;
+  const checked = () => !!props.value && group.value() === props.value;
   const disabled = () => group.disabled() || !!props.disabled;
   const state = () => (checked() ? 'checked' : 'unchecked');
   const label = children(() => props.label);

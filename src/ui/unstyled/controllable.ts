@@ -50,8 +50,10 @@ export function onFormReset(element: () => HTMLElement | undefined, reset: () =>
   onSettled(() => {
     const form = element()?.closest('form');
     if (!form) return;
-    const listener = () =>
+    const listener = (event: Event) =>
       queueMicrotask(() => {
+        // A reset the form's owner refused resets nothing.
+        if (event.defaultPrevented) return;
         resync();
         reset();
       });

@@ -6,6 +6,7 @@ import {
   getListFilterOperator,
   getListFilterOperatorsForType,
 } from '@servicenow/ui-sdk';
+import { isListFilterActive } from '@servicenow/ui-sdk';
 import type { ChoiceDataOption, ListFilter, ListFilterOperator } from '@servicenow/ui-sdk';
 import { Checkbox } from '../Checkbox';
 import { Icon } from '../icons';
@@ -298,9 +299,15 @@ export function ColumnFilter(props: ColumnFilterProps): JSX.Element {
   // A choice column filters by its checklist, unless a filter it cannot
   // show is applied (a cell's "Filter out"): that one shows as it is, with
   // its operator, until it is cleared.
-  // By its operator alone, so emptying its text box to type another value
-  // does not swap the box away mid-edit.
-  const isChoice = () => props.choiceOptions != null && !(props.filter && props.filter.operator !== 'in');
+  // Once shown so it stays so while its value is emptied to type another:
+  // the box is not swapped away mid-edit. One with no value that was never
+  // shown (set before the choices arrived) gives way to the checklist.
+  const held = createMemo<boolean>((was) => {
+    const filter = props.filter;
+    if (props.choiceOptions == null || !filter || filter.operator === 'in') return false;
+    return was === true || isListFilterActive(filter);
+  });
+  const isChoice = () => props.choiceOptions != null && !held();
   const operator = createMemo<ListFilterOperator>(() =>
     isChoice() ? 'in' : (props.filter?.operator ?? getDefaultListFilterOperatorForType(props.internalType)),
   );

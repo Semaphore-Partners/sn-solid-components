@@ -99,9 +99,18 @@ function CellActionsMenu(props: {
           // the menu open, by the click below.
           onPointerEnter={(event) => event.pointerType !== 'touch' && build('pointer')}
           onPointerDown={(event) => (touched = event.pointerType === 'touch')}
-          // Some browsers focus a button on a tap, before its click.
-          onFocus={() => touched || build('focus')}
-          onClick={() => build('click')}
+          // A press that became a scroll has no focus or click to follow.
+          onPointerCancel={() => (touched = false)}
+          // Some browsers focus a button on a tap, before its click. Only
+          // that one focus is passed over.
+          onFocus={() => {
+            if (touched) touched = false;
+            else build('focus');
+          }}
+          onClick={() => {
+            touched = false;
+            build('click');
+          }}
         >
           <Icon path={paths.dotsVertical} />
         </button>

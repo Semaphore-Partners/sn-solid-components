@@ -8,6 +8,8 @@ import { Switch } from '../../src/ui/unstyled/Switch';
 import { Textarea } from '../../src/ui/unstyled/Textarea';
 import { Toggle, ToggleGroup, ToggleGroupItem } from '../../src/ui/unstyled/Toggle';
 import { FieldA11yContext } from '../../src/ui/unstyled/fieldA11y';
+import { ColumnFilter } from '../../src/ui/unstyled/list/filters';
+import type { ChoiceDataOption, ListFilter } from '@servicenow/ui-sdk';
 
 let dispose: (() => void) | undefined;
 function mount(view: () => unknown): HTMLElement {
@@ -406,5 +408,54 @@ describe('form controls, found in review', () => {
     await settle();
     expect(a.getAttribute('aria-checked')).toBe('true');
     expect([...new FormData(form).entries()]).toEqual([['p', 'a']]);
+  });
+
+  it('leaves its controls alone when the form refuses a reset', async () => {
+    const changes: unknown[] = [];
+    const host = mount(() => (
+      <form onReset={(event) => event.preventDefault()}>
+        <Checkbox name="c" onChange={(next) => changes.push(next)} />
+        <RadioGroup name="r" defaultValue="a">
+          <RadioGroupItem value="a" label="A" />
+          <RadioGroupItem value="b" label="B" />
+        </RadioGroup>
+      </form>
+    ));
+    await settle();
+    const form = host.querySelector('form')!;
+    host.querySelector<HTMLElement>('[role=checkbox]')!.click();
+    host.querySelectorAll<HTMLElement>('[role=radio]')[1].click();
+    await settle();
+    form.reset();
+    await settle();
+    expect(changes).toEqual([true]);
+    expect(host.querySelector('[role=checkbox]')!.getAttribute('aria-checked')).toBe('true');
+    expect([...new FormData(form).entries()]).toEqual([['c', 'on'], ['r', 'b']]);
+  });
+
+  it('holds a choice column as a text box only once its filter has shown as one', async () => {
+    const choices: ChoiceDataOption[] = [{ value: '1', label: 'High' } as ChoiceDataOption];
+    const [options, setOptions] = createSignal<ChoiceDataOption[] | null>(null);
+    const [filter, setFilter] = createSignal<ListFilter | undefined>({ operator: 'isnot', value: '' });
+    const host = mount(() => (
+      <ColumnFilter label="Priority" filter={filter()} onChange={() => {}} choiceOptions={options()} resetKey={0} />
+    ));
+    await settle();
+    const textBox = () => host.querySelector('input[type=text], input:not([type])');
+    expect(textBox()).not.toBeNull();
+    // Set with no value before the choices came: the checklist takes over.
+    setOptions(choices);
+    await settle();
+    expect(textBox()).toBeNull();
+    // Applied with a value, then emptied to type another: the box stays.
+    setFilter({ operator: 'isnot', value: '1' });
+    await settle();
+    expect(textBox()).not.toBeNull();
+    setFilter({ operator: 'isnot', value: '' });
+    await settle();
+    expect(textBox()).not.toBeNull();
+    setFilter(undefined);
+    await settle();
+    expect(textBox()).toBeNull();
   });
 });
