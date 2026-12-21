@@ -687,6 +687,9 @@ describe('NowForm, on a table', () => {
     sdk.executeFormAction.mockResolvedValue({ operation: 'update' });
     const host = mount(() => <NowForm table="incident" sysId="abc" />);
     await settle();
+    // The read back takes a moment, as it does on an instance.
+    const record = incident({ short_description: 'Printer on fire' }, { actions: { buttons, links: [], contextMenu: [] } });
+    sdk.loadGlideForm.mockImplementation(() => new Promise((resolve) => setTimeout(() => resolve(record), 20)));
     expect(action(host, 'platform:u1')).toBeNull();
     const resolve = action(host, 'platform:r1')!;
     expect(resolve.textContent).toBe('Resolve');
@@ -699,6 +702,10 @@ describe('NowForm, on a table', () => {
     expect(sent.fields).toContainEqual(expect.objectContaining({ name: 'short_description', value: 'Fixed' }));
     expect(sdk.loadGlideForm).toHaveBeenCalledTimes(2);
     expect(sdk.fetchFormActions).not.toHaveBeenCalled();
+    // The run ends once the record is read again.
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    await settle();
+    expect(action(host, 'platform:r1')!.textContent).toBe('Resolve');
   });
 
   it('fills in what the instance derives from an edit, and counts it as unsaved', async () => {

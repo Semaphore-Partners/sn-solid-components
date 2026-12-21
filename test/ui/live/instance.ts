@@ -34,9 +34,23 @@ export const instance: InstanceOptions = {
         },
         body: options.data === undefined ? undefined : JSON.stringify(options.data),
       });
-      if (!response.ok) throw new Error(`${method} ${new URL(url).pathname}: ${response.status}`);
       // A delete answers 204 with nothing in it.
       const body = await response.text();
+      if (!response.ok) {
+        // As the sdk's own client reports it, with the instance's answer:
+        // that is where a refusal says why.
+        let data: unknown;
+        try {
+          data = JSON.parse(body);
+        } catch {
+          data = body;
+        }
+        throw Object.assign(new Error(`Request failed with status code ${response.status}`), {
+          name: 'SnHttpError',
+          status: response.status,
+          response: { status: response.status, data },
+        });
+      }
       return { data: body ? JSON.parse(body) : undefined, status: response.status };
     },
   },
