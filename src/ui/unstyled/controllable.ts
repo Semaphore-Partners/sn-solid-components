@@ -61,3 +61,13 @@ export function onFormReset(element: () => HTMLElement | undefined, reset: () =>
     return () => form.removeEventListener('reset', listener);
   });
 }
+
+/**
+ * The element with focus in the same tree as `node`. `document.activeElement`
+ * stops at a shadow host, so inside a shadow root (a Seismic component, say)
+ * it never names the focused control.
+ */
+export function focusedIn(node: Node): Element | null {
+  const root = node.getRootNode() as Document | ShadowRoot;
+  return root.activeElement ?? null;
+}

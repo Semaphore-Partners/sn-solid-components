@@ -2,6 +2,7 @@ import { children, createMemo, createSignal, createUniqueId, For, Repeat, Show }
 import type { JSX } from '@solidjs/web';
 import type { ListFilter, ListRecord } from '@servicenow/ui-sdk';
 import { Badge } from '../Badge';
+import { focusedIn } from '../controllable';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../DropdownMenu';
 import { Skeleton } from '../form/Skeleton';
 import { Icon } from '../icons';
@@ -230,7 +231,7 @@ export function ListView(props: ListViewProps): JSX.Element {
     setResetKey((key) => key + 1);
     // The button goes once nothing is filtered: focus moves to the toolbar's filter button.
     queueMicrotask(() => {
-      if (rootElement.contains(document.activeElement)) return;
+      if (rootElement.contains(focusedIn(rootElement))) return;
       rootElement.querySelector<HTMLElement>('.ds-list__toolbar [aria-pressed]')?.focus();
     });
   };

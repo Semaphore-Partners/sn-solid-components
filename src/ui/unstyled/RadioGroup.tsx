@@ -1,6 +1,6 @@
 import { children, createContext, createEffect, createUniqueId, omit, Show, untrack, useContext } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { BUBBLE_INPUT_STYLE, createControllable, onFormReset } from './controllable';
+import { BUBBLE_INPUT_STYLE, createControllable, focusedIn, onFormReset } from './controllable';
 
 type GroupContext = {
   value: () => string | undefined;
@@ -74,7 +74,7 @@ export function RadioGroup(props: RadioGroupProps): JSX.Element {
     const step = NEXT.includes(event.key) ? 1 : PREVIOUS.includes(event.key) ? -1 : 0;
     if (!step || event.defaultPrevented) return;
     const enabled = radios().filter((radio) => !radio.disabled);
-    const from = enabled.indexOf(document.activeElement as HTMLButtonElement);
+    const from = enabled.indexOf(focusedIn(event.currentTarget) as HTMLButtonElement);
     if (from === -1) return;
     event.preventDefault();
     const to = enabled[(from + step + enabled.length) % enabled.length];

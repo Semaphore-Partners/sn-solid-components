@@ -9,6 +9,7 @@ import {
 import { isListFilterActive } from '@servicenow/ui-sdk';
 import type { ChoiceDataOption, ListFilter, ListFilterOperator } from '@servicenow/ui-sdk';
 import { Checkbox } from '../Checkbox';
+import { focusedIn } from '../controllable';
 import { Icon } from '../icons';
 import * as paths from '../iconPaths';
 import { useInstanceOptions } from '../NowInstanceProvider';
@@ -381,7 +382,7 @@ export function ColumnFilter(props: ColumnFilterProps): JSX.Element {
     // The clear button goes with the filter. Focus moves to the filter's
     // first control, not to the top of the page.
     queueMicrotask(() => {
-      if (root.contains(document.activeElement)) return;
+      if (root.contains(focusedIn(root))) return;
       root.querySelector<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled])')?.focus();
     });
   };

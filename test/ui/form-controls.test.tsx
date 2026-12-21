@@ -410,6 +410,35 @@ describe('form controls, found in review', () => {
     expect([...new FormData(form).entries()]).toEqual([['p', 'a']]);
   });
 
+  it('moves through a radio group with the arrow keys inside a shadow root', async () => {
+    // document.activeElement stops at the shadow host, as in a Seismic component.
+    const outer = document.createElement('div');
+    document.body.append(outer);
+    const host = document.createElement('div');
+    outer.attachShadow({ mode: 'open' }).append(host);
+    const chosen: string[] = [];
+    dispose = render(
+      (() => (
+        <RadioGroup defaultValue="a" onChange={(value: string) => chosen.push(value)}>
+          <RadioGroupItem value="a" label="A" />
+          <RadioGroupItem value="b" label="B" />
+        </RadioGroup>
+      )) as never,
+      host,
+    );
+    await settle();
+    const [a, b] = [...host.querySelectorAll<HTMLElement>('[role=radio]')];
+    a.focus();
+    expect(document.activeElement).toBe(outer);
+    a.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, composed: true }));
+    await settle();
+    expect(chosen).toEqual(['b']);
+    expect(b.getAttribute('aria-checked')).toBe('true');
+    expect(outer.shadowRoot!.activeElement).toBe(b);
+    outer.remove();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('leaves its controls alone when the form refuses a reset', async () => {
     const changes: unknown[] = [];
     const host = mount(() => (

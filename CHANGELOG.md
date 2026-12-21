@@ -11,6 +11,9 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 - Starter: the component's tag is now `x-acme-incident-card`. An instance
   refuses a deploy whose tag does not start with its vendor code, which the
   starter's README and the guide now say.
+- `/ui`: inside a shadow root (a Seismic component), a `RadioGroup` now moves
+  with the arrow keys, and a list or navigation menu no longer mistakes focus
+  inside itself for focus that has left.
 - `/ui`: the start of Solid-native components that mirror
   `@servicenow/ui-react`, built on Kobalte and `@servicenow/ui-sdk`, with
   ServiceNow's stylesheets. So far `Accordion`, `AlertDialog`, `Avatar`,

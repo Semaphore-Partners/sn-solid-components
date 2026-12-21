@@ -1,7 +1,7 @@
 import { createContext, createEffect, createSignal, createUniqueId, omit, onSettled, Show, useContext } from 'solid-js';
 import { Portal } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
-import { createControllable } from './controllable';
+import { createControllable, focusedIn } from './controllable';
 import { Icon } from './icons';
 import * as paths from './iconPaths';
 
@@ -104,8 +104,8 @@ export function NavigationMenu(props: NavigationMenuProps): JSX.Element {
           // own controls, a frame), that is leaving too.
           const nav = event.currentTarget;
           requestAnimationFrame(() => {
-            const active = document.activeElement;
-            if (!nav.contains(active) && (active !== document.body || !document.hasFocus())) setOpen(null);
+            if (nav.contains(focusedIn(nav))) return;
+            if (document.activeElement !== document.body || !document.hasFocus()) setOpen(null);
           });
         }}
       />
