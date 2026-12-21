@@ -49,7 +49,7 @@ function oneReact(): Plugin {
     name: 'bench-one-react',
     enforce: 'pre',
     resolveId(source, importer, options) {
-      if (!/^(react|react-dom|scheduler)(\/|$)/.test(source) || importer === from) return null;
+      if (!/^(react|react-dom|scheduler|@servicenow\/react-components)(\/|$)/.test(source) || importer === from) return null;
       return this.resolve(source, from, { ...options, skipSelf: true });
     },
   };

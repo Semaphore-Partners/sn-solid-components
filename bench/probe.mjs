@@ -36,7 +36,8 @@ try {
   await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load' });
   await page.waitForFunction('window.__probe');
   if (cpu > 1) await page.emulateCPUThrottling(cpu);
-  const out = await page.evaluate((a, b) => window.__probe.run(a, b), count, controls);
+  const only = process.argv.includes('--seismic-swap');
+  const out = only ? await page.evaluate(() => window.__probe.seismicSwap(1000)) : await page.evaluate((a, b) => window.__probe.run(a, b), count, controls);
   for (const [name, value] of Object.entries(out)) console.log(name.padEnd(40), JSON.stringify(value));
 } finally {
   await browser.close();

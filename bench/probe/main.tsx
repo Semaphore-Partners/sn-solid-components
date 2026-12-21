@@ -3,6 +3,8 @@
  * experiments that say why a number is what it is. Each mounts one thing,
  * measures it, and unmounts. Run with `node bench/probe.mjs`.
  */
+import '../harness/elements';
+import { Button as WrappedButton } from '@servicenow/react-components/Button';
 import { createSignal, flush, For, omit, Show, type JSX as SolidJSX } from 'solid-js';
 import { render } from '@solidjs/web';
 import { createElement as h, memo, useState, type ReactNode } from 'react';
@@ -194,7 +196,77 @@ async function control(mount: () => Controls) {
   return { createMs: round(median(create)), disableMs: round(median(disable)), nodes };
 }
 
+// ---- Is the React wrappers' slow swap the test, or React? -------------------
+const painted = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 0))));
+/** Time until the page has painted and gone quiet after act, and the nodes it moved. */
+async function untilPainted(list: Element, act: () => void) {
+  let moved = 0;
+  const observer = new MutationObserver((records) => { for (const record of records) moved += record.addedNodes.length; });
+  observer.observe(list, { childList: true });
+  const times: number[] = [];
+  for (let i = 0; i < 7; i++) {
+    const start = performance.now();
+    act();
+    // Seismic components redraw after the call: wait until their shadow roots stop changing.
+    await painted();
+    await painted();
+    times.push(performance.now() - start);
+    await nextTask();
+  }
+  observer.disconnect();
+  return { nodesMovedEach: moved / 7, msUntilQuiet: round(median(times)) };
+}
+async function seismicSwap(count: number) {
+  const out: Record<string, unknown> = {};
+  // ServiceNow's React wrappers, the benchmark's own row.
+  const Row = memo(function Row(props: { label: string }) { return h(WrappedButton, { label: props.label, variant: 'secondary', onClicked: onClick }); });
+  let rows = Array.from({ length: count }, (_, i) => ({ id: i + 1, label: `Row ${i + 1}` }));
+  let set: (next: typeof rows) => void = () => {};
+  function App() {
+    const [current, setCurrent] = useState(rows);
+    set = setCurrent;
+    return h('div', null, current.map((row) => h(Row, { key: row.id, label: row.label })));
+  }
+  const root = createRoot(host);
+  flushSync(() => root.render(h(App)));
+  await nextTask(); await painted(); await painted();
+  const exchange = (a: number, b: number) => () => { const next = [...rows]; [next[a], next[b]] = [next[b], next[a]]; rows = next; flushSync(() => set(next)); };
+  const reactList = host.firstElementChild!;
+  out['seismic swap | react wrappers | rows 2 and 999 (the benchmark)'] = await untilPainted(reactList, exchange(1, count - 2));
+  out['seismic swap | react wrappers | rows 2 and 3 (neighbours)'] = await untilPainted(reactList, exchange(1, 2));
+  out['seismic swap | react wrappers | nothing (same rows again)'] = await untilPainted(reactList, () => { rows = [...rows]; flushSync(() => set(rows)); });
+  flushSync(() => root.unmount());
+  host.textContent = '';
+  await nextTask();
+
+  // No framework: the same components, moved by hand.
+  const list = document.createElement('div');
+  for (let i = 0; i < count; i++) {
+    const button = document.createElement('now-button') as HTMLElement & { label: string; variant: string };
+    button.label = `Row ${i + 1}`;
+    button.variant = 'secondary';
+    list.append(button);
+  }
+  host.append(list);
+  await nextTask(); await painted(); await painted();
+  out['seismic swap | by hand | move 2 components'] = await untilPainted(list, () => {
+    const a = list.children[1], b = list.children[count - 2], after = b.nextSibling;
+    list.insertBefore(b, a.nextSibling);
+    list.insertBefore(a, after);
+  });
+  out['seismic swap | by hand | move 997 components (what React does)'] = await untilPainted(list, () => {
+    // React's result for this swap: the second-from-last goes second, the old second goes second from last, and every row between is re-inserted.
+    const kids = [...list.children];
+    const order = [kids[0], kids[count - 2], ...kids.slice(2, count - 2), kids[1], kids[count - 1]];
+    for (let i = 2; i < count - 1; i++) list.insertBefore(order[i], order[i + 1] ?? null);
+    list.insertBefore(order[1], order[2]);
+  });
+  host.textContent = '';
+  return out;
+}
+
 (window as unknown as { __probe: unknown }).__probe = {
+  seismicSwap,
   async run(count: number, controls: number) {
     const out: Record<string, unknown> = {};
     for (const [name, make] of Object.entries(SOLID_BUTTONS)) out[`memory | solid | ${name}`] = await memory(() => solidList(make, count), count);
