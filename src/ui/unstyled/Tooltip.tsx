@@ -1,5 +1,6 @@
 import { omit, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import { usePortalMount } from './PortalMountProvider';
 import * as KTooltip from '@kobalte/core/tooltip';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
 import { radixOrigin, sideOf } from './popper';
@@ -26,10 +27,11 @@ export type TooltipContentProps = PolymorphicProps<
 >;
 
 export function TooltipContent(props: TooltipContentProps): JSX.Element {
+  const mount = usePortalMount();
   const rest = omit(props, 'class', 'children', 'hideArrow', 'style');
   const state = () => (KTooltip.useTooltipContext().isOpen() ? 'delayed-open' : 'closed');
   return (
-    <KTooltip.Portal>
+    <KTooltip.Portal mount={mount()}>
       <KTooltip.Content
         {...rest}
         class={['ds-panel', 'ds-tooltip-content', props.class]}

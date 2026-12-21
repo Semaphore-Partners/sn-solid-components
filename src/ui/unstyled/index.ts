@@ -31,6 +31,7 @@ export * from './Toggle';
 export * from './fieldA11y';
 export * from './Accordion';
 export * from './NowInstanceProvider';
+export * from './PortalMountProvider';
 export * from '../createGlideForm';
 export * from '../createGlideList';
 export * from './FieldWrapper';

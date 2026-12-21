@@ -1,5 +1,6 @@
 import { omit, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import { usePortalMount } from './PortalMountProvider';
 import * as KHoverCard from '@kobalte/core/hover-card';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
 import { radixOrigin, sideOf } from './popper';
@@ -22,10 +23,11 @@ export type HoverCardContentProps = PolymorphicProps<
 >;
 
 export function HoverCardContent(props: HoverCardContentProps): JSX.Element {
+  const mount = usePortalMount();
   const rest = omit(props, 'class', 'children', 'hideArrow', 'style');
   const state = () => (KHoverCard.useHoverCardContext().isOpen() ? 'open' : 'closed');
   return (
-    <KHoverCard.Portal>
+    <KHoverCard.Portal mount={mount()}>
       <KHoverCard.Content
         {...rest}
         class={['ds-panel', 'ds-hovercard-content', props.class]}

@@ -1,5 +1,6 @@
 import { omit, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import { usePortalMount } from './PortalMountProvider';
 import * as KDialog from '@kobalte/core/dialog';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
 import { Icon } from './icons';
@@ -43,9 +44,10 @@ export type DialogContentProps = PolymorphicProps<
 
 /** The dialog's panel, portalled to the body over a dimmed overlay. */
 export function DialogContent(props: DialogContentProps): JSX.Element {
+  const mount = usePortalMount();
   const rest = omit(props, 'class', 'children', 'hideCloseButton', 'size', 'placement');
   return (
-    <KDialog.Portal>
+    <KDialog.Portal mount={mount()}>
       <KDialog.Overlay class="ds-overlay" data-state={stateOf()} />
       <KDialog.Content
         class={[

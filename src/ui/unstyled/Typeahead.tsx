@@ -1,6 +1,8 @@
 import { createEffect, createMemo, createSignal, createUniqueId, For, Match, Show, Switch } from 'solid-js';
 import { Portal } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
+import { usePortalMount } from './PortalMountProvider';
+import { elementById, eventTarget } from './controllable';
 import { Popper } from '@kobalte/core/popper';
 import { useFieldA11y } from './fieldA11y';
 import { Icon } from './icons';
@@ -52,6 +54,7 @@ export type TypeaheadProps<T extends TypeaheadOption = TypeaheadOption> = {
  * choice's label as `valueLabel`.
  */
 export function Typeahead<T extends TypeaheadOption = TypeaheadOption>(props: TypeaheadProps<T>): JSX.Element {
+  const mount = usePortalMount();
   const field = useFieldA11y();
   const [open, setOpen] = createSignal(false);
   // Dirty: the user has typed since the input took focus, so it shows their text.
@@ -117,14 +120,14 @@ export function Typeahead<T extends TypeaheadOption = TypeaheadOption>(props: Ty
   createEffect(open, (isOpen) => {
     if (!isOpen) return;
     const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Node;
+      const target = eventTarget(event);
       if (!root()?.contains(target) && !panel()?.contains(target)) close();
     };
     document.addEventListener('pointerdown', onPointerDown, true);
     return () => document.removeEventListener('pointerdown', onPointerDown, true);
   });
   createEffect(active, (index) => {
-    if (index >= 0) document.getElementById(optionId(index))?.scrollIntoView?.({ block: 'nearest' });
+    if (index >= 0) elementById(panel(), optionId(index))?.scrollIntoView?.({ block: 'nearest' });
   });
 
   return (
@@ -183,7 +186,7 @@ export function Typeahead<T extends TypeaheadOption = TypeaheadOption>(props: Ty
       </div>
       <Show when={open()}>
         <Popper anchorRef={control} contentRef={panel} placement="bottom-start" gutter={0} sameWidth>
-          <Portal>
+          <Portal mount={mount()}>
             <Popper.Positioner>
               {/* Marked as a top layer: inside a modal dialog the panel is
                   otherwise outside content, hidden from a screen reader and

@@ -87,6 +87,40 @@ import '@semaphore-partners/sn-solid-components/ui/Button.css';`,
     ],
   },
   {
+    id: 'shadow',
+    title: 'Inside a shadow root',
+    blocks: [
+      {
+        p: 'A Seismic component renders in a shadow root, and two things have to follow it there. The stylesheets must be in the shadow root, because a stylesheet in the document does not style what is inside one. The popups must be too: left in `document.body` they are outside those stylesheets, and a trigger\'s ARIA references cannot reach them.',
+      },
+      {
+        p: 'Import the components from `/ui/unstyled`, which have the same class names and import no stylesheet, and add the stylesheets you need to the shadow root as text. The styled entry of a component, `ui/Dialog.js` say, is only its unstyled one plus the stylesheets it needs, so its imports are the list. `tokens.css` declares the `--ds-*` properties on `:host` as well as `:root`. Then wrap the app in `PortalMountProvider` with an element in the shadow root:',
+      },
+      {
+        code: `import { render } from '@solidjs/web';
+import { PortalMountProvider } from '@semaphore-partners/sn-solid-components/ui/unstyled';
+import tokens from '@semaphore-partners/sn-solid-components/ui/tokens.css?inline';
+import dialog from '@semaphore-partners/sn-solid-components/ui/Dialog.css?inline';
+import overlay from '@semaphore-partners/sn-solid-components/ui/Overlay.css?inline';
+
+const style = document.createElement('style');
+style.textContent = tokens + dialog + overlay;
+const app = document.createElement('div');
+const popups = document.createElement('div');
+shadowRoot.append(style, app, popups);
+
+render(() => (
+  <PortalMountProvider mount={popups}>
+    <App />
+  </PortalMountProvider>
+), app);`,
+      },
+      {
+        p: '`?inline` is Vite\'s way to import a stylesheet as text; other bundlers have their own. For dark, put `data-theme="dark"` on the host element. One thing is lost: while a dialog is open, the rest of the page is not hidden from a screen reader, because the dialog cannot mark what is outside its shadow root.',
+      },
+    ],
+  },
+  {
     id: 'instance',
     title: 'Connect to an instance',
     blocks: [

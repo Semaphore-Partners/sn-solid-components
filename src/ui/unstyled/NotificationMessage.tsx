@@ -1,6 +1,7 @@
 import { children, createEffect, createSignal, omit, Show } from 'solid-js';
 import { Portal } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
+import { usePortalMount } from './PortalMountProvider';
 import { Icon } from './icons';
 import * as paths from './iconPaths';
 
@@ -122,6 +123,7 @@ export type NotificationStackProps = JSX.HTMLAttributes<HTMLDivElement> & {
 
 /** Holds messages. The last child is the front of a toast stack. */
 export function NotificationStack(props: NotificationStackProps): JSX.Element {
+  const mount = usePortalMount();
   const placement = () => props.placement ?? 'inline';
   const stack = () => (
     <div
@@ -131,7 +133,7 @@ export function NotificationStack(props: NotificationStackProps): JSX.Element {
   );
   return (
     <Show when={placement() === 'toast'} fallback={stack()}>
-      <Portal>{stack()}</Portal>
+      <Portal mount={mount()}>{stack()}</Portal>
     </Show>
   );
 }

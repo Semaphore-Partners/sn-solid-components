@@ -1,6 +1,7 @@
 import { children, createContext, omit, Show, useContext } from 'solid-js';
 import type { Accessor } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import { usePortalMount } from './PortalMountProvider';
 import type * as KDropdownMenu from '@kobalte/core/dropdown-menu';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
 import { createControllable } from './controllable';
@@ -66,8 +67,9 @@ export function createMenuParts(K: MenuNamespace, kind: 'dropdown-menu' | 'conte
   };
 
   function Content(props: MenuContentProps): JSX.Element {
+    const mount = usePortalMount();
     return (
-      <K.Portal>
+      <K.Portal mount={mount()}>
         <K.Content
           {...omit(props, 'class', 'style')}
           class={['ds-panel', 'ds-menu-content', props.class]}
@@ -169,8 +171,9 @@ export function createMenuParts(K: MenuNamespace, kind: 'dropdown-menu' | 'conte
   }
 
   function SubContent(props: MenuSubContentProps): JSX.Element {
+    const mount = usePortalMount();
     return (
-      <K.Portal>
+      <K.Portal mount={mount()}>
         <K.SubContent
           {...omit(props, 'class', 'style')}
           class={['ds-panel', 'ds-menu-content', props.class]}

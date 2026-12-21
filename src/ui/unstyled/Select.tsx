@@ -1,5 +1,6 @@
 import { omit, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import { usePortalMount } from './PortalMountProvider';
 import * as KSelect from '@kobalte/core/select';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
 import { useFieldA11y } from './fieldA11y';
@@ -148,8 +149,9 @@ const contentStyle = {
 
 /** The list. It renders the root's `options`. */
 export function SelectContent(props: SelectContentProps): JSX.Element {
+  const mount = usePortalMount();
   return (
-    <KSelect.Portal>
+    <KSelect.Portal mount={mount()}>
       <KSelect.Content
         {...omit(props, 'class', 'style', 'children')}
         class={['ds-select-content', props.class]}

@@ -11,6 +11,11 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 - Starter: the component's tag is now `x-acme-incident-card`. An instance
   refuses a deploy whose tag does not start with its vendor code, which the
   starter's README and the guide now say.
+- `/ui`: `PortalMountProvider` sets where a subtree's popups are mounted, so
+  inside a shadow root they can stay in it, styled and reachable by their
+  triggers' ARIA references. The shipped `tokens.css` declares the tokens on
+  `:host` as well as `:root`. A typeahead or navigation menu in a shadow root
+  no longer takes a press inside itself for one outside.
 - `/ui`: inside a shadow root (a Seismic component), a `RadioGroup` now moves
   with the arrow keys, and a list or navigation menu no longer mistakes focus
   inside itself for focus that has left.

@@ -1,5 +1,6 @@
 import { omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import { usePortalMount } from './PortalMountProvider';
 import * as KAlertDialog from '@kobalte/core/alert-dialog';
 import { useDialogContext } from '@kobalte/core/dialog';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
@@ -22,8 +23,9 @@ export const AlertDialogCancel = KAlertDialog.CloseButton;
 export type AlertDialogContentProps = PolymorphicProps<'div', KAlertDialog.AlertDialogContentProps<'div'>>;
 
 export function AlertDialogContent(props: AlertDialogContentProps): JSX.Element {
+  const mount = usePortalMount();
   return (
-    <KAlertDialog.Portal>
+    <KAlertDialog.Portal mount={mount()}>
       <KAlertDialog.Overlay class="ds-overlay" data-state={stateOf()} />
       <KAlertDialog.Content
         // It asks a question, so only its buttons and Escape answer it.

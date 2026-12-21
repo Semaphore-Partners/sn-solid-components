@@ -1,7 +1,7 @@
 import { createContext, createEffect, createSignal, createUniqueId, omit, onSettled, Show, useContext } from 'solid-js';
 import { Portal } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
-import { createControllable, focusedIn } from './controllable';
+import { createControllable, eventTarget, focusedIn } from './controllable';
 import { Icon } from './icons';
 import * as paths from './iconPaths';
 
@@ -69,7 +69,7 @@ export function NavigationMenu(props: NavigationMenuProps): JSX.Element {
     (isOpen) => {
       if (!isOpen) return;
       const onPointerDown = (event: PointerEvent) => {
-        if (!root?.contains(event.target as Node)) setOpen(null);
+        if (!root?.contains(eventTarget(event))) setOpen(null);
       };
       document.addEventListener('pointerdown', onPointerDown, true);
       return () => document.removeEventListener('pointerdown', onPointerDown, true);

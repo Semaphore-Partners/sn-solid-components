@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { fetchAvailableColumns } from '@servicenow/ui-sdk';
 import type { AvailableColumn } from '@servicenow/ui-sdk';
 import { Button } from '../Button';
+import { elementById } from '../controllable';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '../Dialog';
 import { Icon } from '../icons';
 import * as paths from '../iconPaths';
@@ -57,7 +58,7 @@ function ColumnListbox(props: ListboxProps): JSX.Element {
   const optionId = (field: string) => `${baseId}-${field}`;
 
   createEffect(focused, (field) => {
-    if (field) document.getElementById(optionId(field))?.scrollIntoView?.({ block: 'nearest' });
+    if (field) elementById(box, optionId(field))?.scrollIntoView?.({ block: 'nearest' });
   });
 
   props.handle({

@@ -1,5 +1,6 @@
 import { omit, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import { usePortalMount } from './PortalMountProvider';
 import * as KPopover from '@kobalte/core/popover';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
 import { radixOrigin, sideOf } from './popper';
@@ -25,10 +26,11 @@ export type PopoverContentProps = PolymorphicProps<
 >;
 
 export function PopoverContent(props: PopoverContentProps): JSX.Element {
+  const mount = usePortalMount();
   const rest = omit(props, 'class', 'children', 'hideArrow', 'style');
   const state = () => (KPopover.usePopoverContext().isOpen() ? 'open' : 'closed');
   return (
-    <KPopover.Portal>
+    <KPopover.Portal mount={mount()}>
       <KPopover.Content
         {...rest}
         class={['ds-panel', 'ds-popover-content', props.class]}

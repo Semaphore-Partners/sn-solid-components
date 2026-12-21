@@ -71,3 +71,17 @@ export function focusedIn(node: Node): Element | null {
   const root = node.getRootNode() as Document | ShadowRoot;
   return root.activeElement ?? null;
 }
+
+/**
+ * What an event was really aimed at. A listener on the document sees the
+ * shadow host as the target of anything that happened inside a shadow root.
+ */
+export function eventTarget(event: Event): Node | null {
+  return (event.composedPath?.()[0] ?? event.target) as Node | null;
+}
+
+/** `getElementById` in the tree `node` is in, which may be a shadow root. */
+export function elementById(node: Node | null | undefined, id: string): HTMLElement | null {
+  const root = (node?.getRootNode() ?? document) as Document | ShadowRoot;
+  return root.getElementById?.(id) ?? null;
+}
