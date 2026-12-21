@@ -99,7 +99,14 @@ const html = `<!doctype html>
   table.what td, table.what th { text-align: left; vertical-align: top; }
   table.what td:first-child { white-space: nowrap; font-weight: 600; }
   ol.surprises { padding-left: 22px; max-width: 76ch; }
-  ol.surprises li { margin: 10px 0; }
+  ol.surprises li { margin: 14px 0; }
+  .why { display: block; margin-top: 4px; color: var(--text-2); }
+  .why b { color: var(--text); }
+  table.mini { width: auto; margin: 8px 0; }
+  table.mini th, table.mini td { text-align: left; padding: 3px 18px 3px 0; }
+  table.numbers td { white-space: nowrap; }
+  .x { display: inline-block; min-width: 4em; text-align: right; color: var(--text-2); font-size: 12px; }
+  .x.ratio-good { color: var(--good); } .x.ratio-bad { color: var(--bad); }
   .ratio-good { color: var(--good); font-weight: 600; }
   .ratio-bad { color: var(--bad); font-weight: 600; }
   #tip { position: fixed; pointer-events: none; background: var(--text); color: var(--surface); font-size: 12px; line-height: 1.45; padding: 7px 10px; border-radius: 6px; opacity: 0; transition: opacity 0.08s; z-index: 10; max-width: 260px; }
@@ -110,33 +117,33 @@ const html = `<!doctype html>
 <body>
 <main>
   <h1>How fast are the layers over ServiceNow's components?</h1>
-  <p class="lede">The same operations, timed under each layer that can draw ServiceNow's components: ours in Solid, ServiceNow's in React, and the Horizon elements with nothing over them. Run on 21 December 2026, locally and on the demo5 instance. Lower is better throughout.</p>
+  <p class="lede">The same operations, timed under each layer that can draw ServiceNow's components: ours in Solid, ServiceNow's in React, and the Seismic components with nothing over them. Run on 21 December 2026, locally and on the demo5 instance. Lower is better throughout.</p>
 
   <div class="tiles">
-    <div class="tile"><b>≈ 4×</b><span><code>/ui</code> builds and disables a 1,000-row form about four times faster than <code>ui-react</code></span></div>
-    <div class="tile"><b>4× to 22×</b><span>ServiceNow's React wrappers take that much longer than ours to swap two Horizon buttons</span></div>
-    <div class="tile"><b>≈ 6×</b><span>plain components put 1,000 buttons on screen that much sooner than Horizon elements: 19 ms against 110 ms</span></div>
-    <div class="tile"><b>≈ 0</b><span>difference a wrapper makes to mounting or updating Horizon elements: the elements are the cost</span></div>
-    <div class="tile worse"><b>3.9×</b><span>the memory <code>/ui</code> holds for 10,000 buttons, against <code>ui-react</code>: 44 MB to 11 MB</span></div>
+    <div class="tile"><b>≈ 6×</b><span>plain components put 1,000 buttons on screen that much sooner than Seismic components: 18 ms against 110 ms</span></div>
+    <div class="tile"><b>≈ 0</b><span>difference a wrapper makes to mounting or updating Seismic components: the components are the cost</span></div>
+    <div class="tile"><b>9,997</b><span>buttons React moves to swap two rows of 10,000. Solid moves 2</span></div>
+    <div class="tile"><b>≈ 4×</b><span><code>/ui</code> builds a form faster than <code>ui-react</code>, and nearly all of it is the select</span></div>
+    <div class="tile worse"><b>1.7×</b><span>the memory <code>/ui</code> holds for 10,000 buttons against <code>ui-react</code>. It was 3.9× until this benchmark found why</span></div>
   </div>
 
   <h2>What was tested</h2>
   <p>Five pages, in two families. Section 1 below puts all five in one chart. The families differ in what ends up in the page; the pages within a family differ only in the layer that puts it there.</p>
 
-  <h3>Family A: three ways to drive the Horizon elements</h3>
-  <p>The Horizon elements (<code>now-button</code>, <code>now-input</code> and the rest) are ServiceNow's Seismic custom elements, the ones the platform's workspaces are built from. Each is a small application of its own: it has a private shadow root with its own styles, keeps its own state, and redraws itself with its own virtual DOM a moment <em>after</em> it is given new properties. Nothing outside can make it draw sooner.</p>
+  <h3>Family A: three ways to drive the Seismic components</h3>
+  <p>The Seismic components (<code>now-button</code>, <code>now-input</code> and the rest) are ServiceNow's custom elements, built on its Seismic framework: the ones the platform's workspaces are made from. Horizon is the design system, the look itself, and all five pages draw it; what sets this family apart is Seismic. Each is a small application of its own: it has a private shadow root with its own styles, keeps its own state, and redraws itself with its own virtual DOM a moment <em>after</em> it is given new properties. Nothing outside can make it draw sooner.</p>
   <table class="what">
     <thead><tr><th>Page</th><th>Package</th><th>What the layer does</th></tr></thead>
     <tbody>
-      <tr><td>Horizon elements alone</td><td>the elements, 19.8.2</td><td>Nothing. The page creates each element and sets its properties by hand. This is the least work possible, so it is the floor the other two are measured against.</td></tr>
+      <tr><td>Seismic components alone</td><td><code>@servicenow/now-button</code> and the rest, 19.8.2</td><td>Nothing. The page creates each element and sets its properties by hand. This is the least work possible, so it is the floor the other two are measured against.</td></tr>
       <tr><td>Our Solid wrappers</td><td><code>sn-solid-components</code> 0.3.0, Solid 2</td><td>One Solid component per element. It runs once, creates the element, and ties each property to a signal, so changing a label sets that one property on that one element and touches nothing else.</td></tr>
       <tr><td>ServiceNow's React wrappers</td><td><code>@servicenow/react-components</code> 0.1.8, React 19</td><td>One React component per element; the package ours was first ported from. On a change React runs the component again, compares the result with last time, and sets what differs.</td></tr>
     </tbody>
   </table>
   <p>In all three the element does the drawing. The layer only decides which properties to set and when.</p>
 
-  <h3>Family B: two libraries with no Horizon elements at all</h3>
-  <p>These draw ServiceNow's look with ordinary HTML: a real <code>button</code>, a real <code>input</code>, styled by ServiceNow's stylesheets. There is no shadow root and no second rendering engine, so the framework's work is all the work there is.</p>
+  <h3>Family B: two libraries with no Seismic underneath</h3>
+  <p>These draw the same Horizon look with ordinary HTML: a real <code>button</code>, a real <code>input</code>, styled by ServiceNow's stylesheets. There is no shadow root and no second rendering engine, so the framework's work is all the work there is.</p>
   <table class="what">
     <thead><tr><th>Page</th><th>Package</th><th>How it is built</th></tr></thead>
     <tbody>
@@ -150,30 +157,55 @@ const html = `<!doctype html>
     <li><b>React re-runs and compares.</b> A component is a function React calls again whenever something it depends on changes. React then compares the new description of the page with the old one and applies the differences. The cost of an update grows with how much is re-run and compared, which is why careful React code memoises (as these pages do).</li>
     <li><b>Solid wires once.</b> A component runs a single time. While it runs it connects each piece of changing data straight to the spot in the page that shows it. An update goes directly to that spot, with nothing re-run and nothing compared. The cost of that wiring is paid at creation, and kept in memory afterwards.</li>
   </ul>
-  <p>Both halves of that last sentence show up in the results: Solid's updates are cheap, and its memory is not.</p>
+  <p>Both halves of that last sentence show up in the results: Solid's updates are cheap, and it holds more memory per component.</p>
 
-  <h2>What stood out</h2>
+  <h2>What stood out, and what explains it</h2>
+  <p>Each of these looked odd enough to check. The checks are small experiments in <code>bench/probe</code> that mount one thing at a time and measure it; <code>node bench/probe.mjs</code> runs them again.</p>
   <ol class="surprises">
-    <li><b>Most of a Horizon element's cost happens after the code has finished.</b> Creating 1,000 buttons returns in 17 ms, but they are not on screen until 111 ms. About 85% of the time is the elements drawing themselves afterwards, where no wrapper can reach. That is why the three pages of family A are indistinguishable: they differ only inside the 17 ms.</li>
-    <li><b>A Horizon button costs many times what a plain one does.</b> At the same size, 1,000 Horizon buttons take about 110 ms to appear and 1,000 plain ones take 19 ms, one frame, which is as fast as this timing can read. At scale the per-button cost is about 0.11 ms against 0.007 ms in <code>/ui</code>, roughly 15 times. The script tells the same story: 1.6 MB for four Horizon elements against 189 kB for the four <code>/ui</code> components. The Horizon button does more (its own shadow root, styles and state), so this is the price of that design and not a like-for-like race, but it is the largest difference anywhere in the data, far larger than any difference between frameworks.</li>
-    <li><b>For React, swapping two rows costs as much as building the whole list.</b> In <code>ui-react</code>, swap takes 136 ms and creating all 10,000 buttons takes 133 ms. Over the Horizon elements it is 116 ms against 115 ms. The rows swapped are the second and the second from last. When two rows far apart trade places, React's list algorithm is known to move every row between them instead of the two; these numbers fit that, though it was not traced here. With Horizon elements each move also makes the element redraw. Solid moves two nodes: 23 ms and 27 ms.</li>
-    <li><b>Disabling a form is where React falls furthest behind, and only in family B.</b> Setting one flag on 3,000 controls takes <code>ui-react</code> 283 ms, more than half of what building the form took (527 ms). <code>/ui</code> takes 64 ms. Over the Horizon elements the same operation shows no difference at all (49 to 53 ms across the three), because there the element's own redraw swamps it.</li>
-    <li><b>For forms, <code>ui-react</code> sits halfway between Horizon and <code>/ui</code>.</b> A 100-row form takes 77 ms as Horizon elements, 36 ms in <code>ui-react</code> and 18 ms in <code>/ui</code>; on a slowed CPU 390, 179 and 58 ms. Dropping the Horizon elements for ServiceNow's own React library halves the cost of a form. Our port takes it to between a quarter and a seventh.</li>
-    <li><b>Solid uses four times the memory in family B, and no more than React in family A.</b> 44 MB against 11 MB for 10,000 buttons, but 16.5 MB against 16.7 MB over the Horizon elements. The usual expectation is that Solid is the lighter of the two. The wrappers show it can be; something in the <code>/ui</code> button is holding about 4 kB each, and it has not been traced.</li>
-    <li><b>A slower CPU hurts <code>ui-react</code> more than proportionally.</b> With the CPU slowed 4×, <code>/ui</code>'s button creation slows 4.1× (74 to 305 ms) but <code>ui-react</code>'s slows 6.7× (133 to 895 ms), and its runs range from 533 to 1,341 ms. The cause is unknown; garbage collection during the run is a guess. So the gap between the two is wider on a slow device than the headline figures suggest.</li>
+    <li><b>Most of a Seismic component's cost happens after the code has finished.</b> Creating 1,000 buttons returns in 17 ms, but they are not on screen until about 110 ms. About 85% of the time is the components drawing themselves afterwards, where no wrapper can reach. That is why the three pages of family A are indistinguishable: they differ only inside the 17 ms.</li>
+    <li><b>A Seismic button costs many times what a plain one does.</b> At the same size, 1,000 Seismic buttons take about 110 ms to appear and 1,000 plain ones take 18 ms, one frame, which is as fast as this timing can read; with the CPU slowed four times it is about 550 ms against 25 ms. The script tells the same story: 1.6 MB for four Seismic components against 189 kB for the four <code>/ui</code> ones. The Seismic button does more (its own shadow root, styles and state), so this is the price of that design and not a like-for-like race, but it is the largest difference anywhere in the data, far larger than any difference between frameworks.</li>
+    <li><b>For React, swapping two rows costs as much as building the whole list.</b> In <code>ui-react</code>, swap takes 131 ms and creating all 10,000 buttons takes 126 ms. <span class="why"><b>Checked:</b> with plain buttons and no library at all, React moved 9,997 of the 10,000 buttons to exchange the second with the second from last; Solid moved 2. This is how React reorders a keyed list: it keeps rows that are already in rising order and moves the rest, and one row jumping to the front puts almost every other row out of order. It is not a mistake in how the page uses React, and memoising does not help, because no component re-renders: the cost is moving DOM nodes. Over Seismic components each move also makes the component redraw, hence 116 ms against 27 ms there.</span></li>
+    <li><b>The form gap is a select gap.</b> <code>/ui</code> builds a 1,000-row form in 132 ms and <code>ui-react</code> in 496 ms. <span class="why"><b>Checked</b>, one control at a time, 1,000 of each:
+      <table class="mini"><thead><tr><th>create, then disable (ms)</th><th><code>/ui</code></th><th><code>ui-react</code></th></tr></thead><tbody>
+      <tr><td>Input</td><td>13, then 17</td><td>9, then 17</td></tr>
+      <tr><td>Checkbox</td><td>15, then 12</td><td>39, then 19</td></tr>
+      <tr><td>Select, 5 options</td><td>90, then 62</td><td>394, then 151</td></tr>
+      <tr><td>Select, 2 options</td><td></td><td>266, then 103</td></tr>
+      </tbody></table>
+      Inputs tie, and React is slightly ahead. The select is nearly 90% of <code>ui-react</code>'s form. Its cost grows with the number of options even though every select is closed: Radix mounts each option as a component while the list is shut, so that it can show the chosen option's text. Kobalte is handed the options as data and builds nothing until the list opens. So this result compares two select designs far more than it compares React with Solid. A form with no selects would show almost no difference.</span></li>
+    <li><b>Disabling follows the same pattern.</b> 257 ms against 60 ms for 3,000 controls, and again the select is most of it (151 of about 187 ms in <code>ui-react</code>). Part of this one <em>is</em> the framework: React re-runs each row and everything in it to change one flag, where Solid sets the flag on the three controls.</li>
+    <li><b><code>/ui</code> used four times the memory of <code>ui-react</code>, and this was our bug.</b> The first run measured 44 MB against 11 MB for 10,000 buttons. <span class="why"><b>Checked:</b> a plain Solid button holds 0.6 kB and ours held 4.3 kB. Of that, 2.8 kB was two conditional wrappers for a leading and trailing icon, set up on every button whether or not it had one. A button given no icon now skips them. It holds 1.6 kB, the 10,000 take 19 MB, and creating them went from 74 ms to 50 ms. What remains (about twice <code>ui-react</code>'s 0.8 kB) is the cost of keeping each property separately updatable, which is the trade Solid makes. Other <code>/ui</code> components have not been checked for the same pattern.</span></li>
+    <li><b>A slower CPU seemed to hurt <code>ui-react</code> more than proportionally.</b> With the CPU slowed 4×, creating 10,000 buttons had a median of 817 ms, 6.5× its normal 126 ms. <span class="why"><b>Checked:</b> the ten runs fall into two groups. About half take 525 to 575 ms, which is the expected 4×; the rest take 800 to 1,570 ms, with the extra time inside the call. So the usual cost is proportional and something intermittent doubles it. A garbage-collection pause fits (React allocates a new description of all 10,000 rows on each update) but was not confirmed. <code>/ui</code>'s runs stay within 197 to 243 ms.</span></li>
     <li><b>The instance made no difference.</b> Served from demo5 inside a signed-in session, every timing matched the local run to within about a frame.</li>
   </ol>
 
+  <h2>Is each framework used the way it is meant to be?</h2>
+  <p>The two work so differently that a benchmark can easily favour one by writing the other badly. What was checked:</p>
+  <ul>
+    <li><b>Both are production builds.</b> React's is its minified production bundle. Solid's carries none of its development diagnostics. A development build of either would be several times slower.</li>
+    <li><b>One React.</b> Both React pages use the same single copy of React 19.2.9.</li>
+    <li><b>React is written as a careful React app would be.</b> Rows are memoised components with stable keys and a stable click handler, so an update re-renders only the rows whose data changed. Each operation is one state update.</li>
+    <li><b>Solid is written as Solid intends.</b> Each row's label is its own signal, lists use <code>For</code>, and props are never destructured, so an update reaches only the node that shows it.</li>
+    <li><b>Both are timed the same way.</b> Each side is told to apply its update immediately (<code>flushSync</code> in React, <code>flush</code> in Solid), so neither is charged for the other's scheduling.</li>
+    <li><b>Each library's components are used as its documentation shows.</b> This is where the designs differ most: <code>ui-react</code>'s select takes its options as child components and <code>/ui</code>'s takes them as data. That is each library's documented use, not a choice made here, but it decides the form result, as above.</li>
+  </ul>
+  <p>What this leaves:</p>
+  <ul>
+    <li><b>No misuse was found that changes a conclusion.</b> The one defect found was in our own <code>/ui</code> button, and it made Solid look worse, not better. It is fixed and the runs repeated.</li>
+    <li><b>One small asymmetry remains.</b> The Solid form passes each input and select its value; the React form passes a starting value and leaves the control to manage itself, which is the usual React way to avoid a handler on every control. Inputs tie in the per-control check, so this does not appear to matter.</li>
+    <li><b>The headline "about 4× for forms" should be read as "<code>/ui</code>'s select against <code>ui-react</code>'s select".</b> For buttons, inputs and checkboxes the two libraries are between equal and about 2.5× apart.</li>
+  </ul>
+
   <h2>1. All five at the same size</h2>
-  <p>Every page given the same job: 1,000 buttons and 100 form rows, the size the Horizon elements can be run at. (At 10,000 Horizon elements a single run takes long enough that the runner times out.) At this size the two family B pages finish most operations inside one frame, so their "to paint" bars sit at the floor of about 17 ms; switch to "Call + layout", or to the slowed CPU, to tell them apart.</p>
+  <p>Every page given the same job: 1,000 buttons and 100 form rows, the size the Seismic components can be run at. (At 10,000 Seismic components a single run takes long enough that the runner times out.) At this size the two family B pages finish most operations inside one frame, so their "to paint" bars sit at the floor of about 17 ms; switch to "Call + layout", or to the slowed CPU, to tell them apart.</p>
   <div data-chart="all"></div>
   <h3>What it shows</h3>
   <ul>
-    <li><b>The gap between the families dwarfs the gap between frameworks.</b> 1,000 buttons are on screen in about 110 ms as Horizon elements, by any of the three routes, and in 19 ms as plain ones, which is a single frame. With the CPU slowed four times it is about 560 ms against 30 ms.</li>
-    <li><b>Forms: 77 ms, 36 ms, 18 ms.</b> A 100-row form takes about 77 ms as Horizon elements, 36 ms in <code>ui-react</code> and 18 ms in <code>/ui</code>. Slowed four times: about 390 ms, 179 ms and 58 ms.</li>
-    <li><b>Updates to plain components never leave the first frame.</b> Relabelling all 1,000 buttons takes 45 ms over Horizon elements and 19 ms in either family B page, slowed CPU or not (24 ms).</li>
-    <li><b>Moving from our wrappers to <code>/ui</code></b> is the last column of the table: about six times faster to create, four times for a form, and a ninth of the script (189 kB against 1,668 kB).</li>
-    <li><b>Where the time goes differs.</b> In family A "Call + layout" is a small part of "To paint": the elements draw later. In family B the two are close: the framework's work is nearly all of it.</li>
+    <li><b>The gap between the families dwarfs the gap between frameworks.</b> 1,000 buttons are on screen in about 110 ms as Seismic components, by any of the three routes, and in 18 ms as plain ones, which is a single frame. With the CPU slowed four times it is about 550 ms against 25 ms.</li>
+    <li><b>Forms: 78 ms, 36 ms, 18 ms.</b> A 100-row form takes about 78 ms as Seismic components, 36 ms in <code>ui-react</code> and 18 ms in <code>/ui</code>. Slowed four times: about 390 ms, 175 ms and 60 ms.</li>
+    <li><b>Updates to plain components never leave the first frame.</b> Relabelling all 1,000 buttons takes about 47 ms over Seismic components and 19 ms in either family B page, and still only 23 ms with the CPU slowed.</li>
+    <li><b>Moving from our wrappers to <code>/ui</code></b>: about six times faster to create, four times for a form, and a ninth of the script (189 kB against 1,668 kB).</li>
+    <li><b>Where the time goes differs.</b> In family A "Call + layout" is a small part of "To paint": the components draw later. In family B the two are close: the framework's work is nearly all of it.</li>
   </ul>
 
   <h2>2. Family B in detail: <code>/ui</code> against <code>ui-react</code></h2>
@@ -181,44 +213,44 @@ const html = `<!doctype html>
   <div data-chart="ui"></div>
   <h3>What it shows</h3>
   <ul>
-    <li><b>Forms are where Solid pulls away.</b> Building 1,000 form rows takes 137 ms in <code>/ui</code> and 527 ms in <code>ui-react</code>; disabling all 3,000 controls takes 64 ms against 283 ms. Both are about four times faster, and stay four times faster with the CPU slowed.</li>
-    <li><b>Creating buttons is about twice as fast</b> (74 ms against 133 ms), rising to three times on a slowed CPU (305 ms against 895 ms).</li>
-    <li><b>Swapping two rows is six times faster</b> (23 ms against 136 ms), and nearly thirteen times on a slowed CPU. React's cost here is almost all in the call itself: 128 ms of the 136.</li>
+    <li><b>Forms: about four times faster, because of the select.</b> Building 1,000 form rows takes 132 ms in <code>/ui</code> and 496 ms in <code>ui-react</code>; disabling all 3,000 controls takes 60 ms against 257 ms. The same ratios hold with the CPU slowed. See "What stood out" for the per-control breakdown.</li>
+    <li><b>Creating buttons is about 2.5 times faster</b> (50 ms against 126 ms).</li>
+    <li><b>Swapping two rows is about six times faster</b> (23 ms against 131 ms), and fourteen times on a slowed CPU (39 ms against 556 ms).</li>
     <li><b>Relabelling and clearing are a tie.</b> With memoised rows React re-renders only what changed, and both pages land within a frame of each other.</li>
-    <li><b>Memory goes the other way.</b> With 10,000 buttons mounted <code>/ui</code> holds 44 MB of heap and <code>ui-react</code> 11 MB: roughly 4 kB a button against 1 kB. The cause has not been traced. Our <code>Button</code> sets up several reactive pieces per instance, which is the first place to look.</li>
+    <li><b>Memory still favours React</b>, 19 MB against 11 MB, down from 44 MB before the button fix.</li>
   </ul>
 
-  <h2>3. Family A in detail: wrappers over the Horizon elements</h2>
-  <p>Our Solid wrappers and ServiceNow's <code>@servicenow/react-components</code> both drive the same Horizon (Seismic) custom elements, and here they are given the very same build of them. "Horizon elements alone" creates and updates the elements by hand, with no framework: it is the floor. Measured at 1,000 buttons and 100 form rows.</p>
+  <h2>3. Family A in detail: wrappers over the Seismic components</h2>
+  <p>Our Solid wrappers and ServiceNow's <code>@servicenow/react-components</code> both drive the same Seismic custom elements, and here they are given the very same build of them. "Seismic components alone" creates and updates the elements by hand, with no framework: it is the floor. Measured at 1,000 buttons and 100 form rows.</p>
   <div data-chart="wrappers"></div>
   <h3>What it shows</h3>
   <ul>
     <li><b>The elements are the cost.</b> Mounting 1,000 buttons takes about 110 ms whichever layer does it, and the bare elements take 111 ms on their own. Every row except one is within a frame (17 ms) across the three, which is the resolution of this timing.</li>
-    <li><b>Swap is the exception.</b> ServiceNow's React wrappers take 116 ms where ours take 27 ms, and 585 ms against 27 ms with the CPU slowed four times. The call itself is 26 ms in React against under 1 ms in the others, and the rest is the elements redrawing, which is consistent with React moving many more elements than the two that changed. That explanation fits the numbers but was not traced.</li>
-    <li><b>A wrapper buys convenience, not speed.</b> Ours adds about 50 kB of script to the elements' 1.6 MB and 2 MB of heap; React's adds about 195 kB and the same heap.</li>
+    <li><b>Swap is the exception.</b> ServiceNow's React wrappers take 116 ms where ours take 27 ms, and 585 ms against 27 ms with the CPU slowed four times. The call itself is 26 ms in React against under 1 ms in the others, and the rest is the elements redrawing, which is consistent with React moving many more elements than the two that changed. The per-library check in "What stood out" confirms it: React moves nearly every row.</li>
+    <li><b>A wrapper buys convenience, not speed.</b> Ours adds about 50 kB of script to the components' 1.6 MB and 2 MB of heap; React's adds about 195 kB and the same heap.</li>
   </ul>
 
   <h2>4. Local against demo5</h2>
-  <p>The instance run used the same builds, served from a UI page on demo5 and driven in a signed-in Chrome. Every timing is within about a frame of the local run. That is expected: these operations use no instance data, so the instance only delivers the script. An instance will start to matter when the benchmark loads records, lists and forms from it, which it does not do yet.</p>
+  <p>The instance run used the same builds, served from a UI page on demo5 and driven in a signed-in Chrome. Every timing is within about a frame of the local run. That is expected: these operations use no instance data, so the instance only delivers the script. (The demo5 wrapper run predates the button fix, which does not touch the wrappers.) An instance will start to matter when the benchmark loads records, lists and forms from it, which it does not do yet.</p>
   <div id="agreement"></div>
   <p class="note">Heap figures from demo5 are left out: a connected browser cannot be told to collect garbage first, so they are not comparable.</p>
 
   <h2>How to read these numbers</h2>
   <ul>
     <li><b>"To paint"</b> is the time from the call until the result is in the DOM and painted, the median of 10 runs after 2 warm-ups. It moves in whole frames of about 17 ms, so a difference of one frame is noise.</li>
-    <li><b>"Call + layout"</b> is the call plus style and layout. It is not tied to frames, so it separates fast pages. For Horizon elements it leaves out the drawing they do afterwards, so prefer "to paint" for family A.</li>
-    <li><b>Compare the families in section 1 only.</b> Sections 2 and 3 run at different sizes (10,000 buttons against 1,000), so their bars cannot be set side by side. And remember that a Horizon element does more than a plain one.</li>
+    <li><b>"Call + layout"</b> is the call plus style and layout. It is not tied to frames, so it separates fast pages. For Seismic components it leaves out the drawing they do afterwards, so prefer "to paint" for family A.</li>
+    <li><b>Compare the families in section 1 only.</b> Sections 2 and 3 run at different sizes (10,000 buttons against 1,000), so their bars cannot be set side by side. And remember that a Seismic component does more than a plain one.</li>
     <li><b>Each side is written the way a careful app would.</b> React rows are memoised and keyed; Solid rows hold their label in a signal.</li>
     <li><b>One machine, one browser.</b> Chrome on an Apple Mac; local runs are headless, the demo5 run is not. The slowed-CPU runs use Chrome's 4× throttle as a stand-in for a slower device.</li>
     <li><b>Not measured:</b> loading records, lists and forms from an instance, the library's 0.1.3 release on Solid 1, and anything in Firefox or Safari.</li>
   </ul>
-  <p class="note">Versions: sn-solid-components 0.3.0 (source), Solid 2.0.5, Kobalte 2.1.1, React 19.2.9, @servicenow/react-components 0.1.8, @servicenow/ui-react 1.0.0, Horizon elements 19.8.2. Result files are in <code>bench/results/</code>; <code>bench/README.md</code> says how to run it again.</p>
+  <p class="note">Versions: sn-solid-components 0.3.0 (source), Solid 2.0.5, Kobalte 2.1.1, React 19.2.9, @servicenow/react-components 0.1.8, @servicenow/ui-react 1.0.0, Seismic components 19.8.2. Result files are in <code>bench/results/</code>; <code>bench/README.md</code> says how to run it again.</p>
 </main>
 <div id="tip" role="status"></div>
 <script>
 const SETS = ${data};
 const NAMES = {
-  'seismic-elements': { label: 'Horizon elements alone', color: 'var(--seismic)' },
+  'seismic-elements': { label: 'Seismic components alone', color: 'var(--seismic)' },
   'solid-wrappers': { label: 'Our Solid wrappers', color: 'var(--solid)' },
   'react-wrappers': { label: "ServiceNow's React wrappers", color: 'var(--react)' },
   'ui-solid': { label: '/ui (Solid 2)', color: 'var(--ui-solid)' },
@@ -300,20 +332,33 @@ function chart(root, family) {
       table(set, names, scenarios, value),
     );
   }
+  // Every cell carries its multiple of one baseline column: the Horizon
+  // elements alone where they are in the run, ServiceNow's ui-react otherwise.
   function table(set, names, scenarios, value) {
-    const pair = family === 'ui' ? ['ui-react', 'ui-solid'] : family === 'all' ? ['solid-wrappers', 'ui-solid'] : ['react-wrappers', 'solid-wrappers'];
-    const pairLabel = family === 'all' ? 'Our wrappers ÷ /ui' : 'React ÷ Solid';
-    const head = el('tr', {}, el('th', { textContent: 'ms, to paint (call + layout)' }), ...names.map((name) => el('th', { textContent: NAMES[name].label })), el('th', { textContent: pairLabel }));
+    const base = names.includes('seismic-elements') ? 'seismic-elements' : 'ui-react';
+    // Signed, from the baseline's side: +5.8× is 5.8 times faster (or smaller)
+    // than the baseline, −3.9× is 3.9 times slower (or larger). Within a tenth
+    // either way reads as the same.
+    const times = (factor) => (factor >= 10 ? Math.round(factor) : factor.toFixed(1)) + '×';
+    const multiple = (ms, baseline, isBase) => {
+      if (isBase) return '<span class="x">1×</span>';
+      const faster = baseline / ms;
+      if (faster > 1 / 1.1 && faster < 1.1) return '<span class="x">≈ 1×</span>';
+      return faster > 1 ? '<span class="x ratio-good">+' + times(faster) + '</span>' : '<span class="x ratio-bad">−' + times(1 / faster) + '</span>';
+    };
+    const head = el('tr', {}, el('th', { textContent: METRICS[state.metric] + ', ms' }), ...names.map((name) => el('th', { textContent: NAMES[name].label + (name === base ? ' (1×)' : '') })));
     const rows = scenarios.map((name) => {
       const by = Object.fromEntries(set.results.map((result) => [result.implementation, value(result, name)]));
-      const ratio = by[pair[0]].median / by[pair[1]].median;
-      const cls = ratio >= 1.5 ? 'ratio-good' : ratio <= 0.67 ? 'ratio-bad' : '';
-      return el('tr', {}, el('td', { textContent: SCENARIOS[name][0] }), ...names.map((n) => el('td', { innerHTML: fmt(by[n].median) + ' <small>(' + fmt(by[n].workMedian) + ')</small>' })), el('td', { className: cls, textContent: ratio.toFixed(1) + '×' }));
+      return el('tr', {}, el('td', { textContent: SCENARIOS[name][0] }), ...names.map((n) => el('td', { innerHTML: fmt(by[n][state.metric]) + ' ' + multiple(by[n][state.metric], by[base][state.metric], n === base) })));
     });
+    const baseResult = set.results.find((result) => result.implementation === base);
     const extra = [['Heap with rows, MB', 'heapWithRowsMb'], ['Script, kB', 'scriptKb']]
       .filter(([, key]) => !(key === 'heapWithRowsMb' && set.id === 'instance'))
-      .map(([label, key]) => el('tr', {}, el('td', { textContent: label }), ...set.results.map((result) => el('td', { textContent: result[key] == null ? 'n/a' : result[key].toLocaleString() })), el('td', {})));
-    return el('details', { open: true }, el('summary', { textContent: 'The numbers' }), el('table', {}, el('thead', {}, head), el('tbody', {}, ...rows, ...extra)));
+      .map(([label, key]) => el('tr', {}, el('td', { textContent: label }), ...set.results.map((result) => el('td', { innerHTML: result[key] == null ? 'n/a' : result[key].toLocaleString() + ' ' + multiple(result[key], baseResult[key], result.implementation === base) }))));
+    return el('details', { open: true },
+      el('summary', { textContent: 'The numbers' }),
+      el('table', { className: 'numbers' }, el('thead', {}, head), el('tbody', {}, ...rows, ...extra)),
+      el('p', { className: 'note', textContent: 'Beside each figure is how it compares with ' + NAMES[base].label + ', which is 1×: +5.8× means 5.8 times faster (or smaller), −3.9× means 3.9 times slower (or larger), and ≈ 1× means within a tenth either way. For timings to paint, anything under about 17 ms apart is one frame and may be noise. The switches above change which run and which timing the table shows.' }));
   }
   draw();
 }

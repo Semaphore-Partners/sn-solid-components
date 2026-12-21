@@ -1,6 +1,6 @@
 /*
  * Builds one page per implementation into bench/dist. It starts from the docs
- * site's config, which already knows how to compile the Horizon elements'
+ * site's config, which already knows how to compile the Seismic components'
  * published source, so every page gets the same elements built the same way.
  */
 import { defineConfig, type Plugin, type PluginOption, type UserConfig } from 'vite';
@@ -13,8 +13,10 @@ import docs from '../docs-site/vite.config.ts';
 const benchDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(benchDir, '..');
 export const IMPLEMENTATIONS = ['seismic', 'solid', 'react', 'ui-solid', 'ui-react'];
+// bench/probe is built the same way, by bench/probe.mjs; it is not one of the timed pages.
+const PAGES = [...IMPLEMENTATIONS, 'probe'];
 const implementation = process.env.BENCH_IMPL ?? 'solid';
-if (!IMPLEMENTATIONS.includes(implementation)) throw new Error(`BENCH_IMPL must be one of ${IMPLEMENTATIONS.join(', ')}`);
+if (!PAGES.includes(implementation)) throw new Error(`BENCH_IMPL must be one of ${PAGES.join(', ')}`);
 const read = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const reactModules = path.join(benchDir, 'react', 'node_modules');
 

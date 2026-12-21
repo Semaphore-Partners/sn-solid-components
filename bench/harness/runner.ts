@@ -5,7 +5,7 @@
  * bundle runs from a local server and from a page on an instance.
  *
  * The operations follow js-framework-benchmark's (create, partial update,
- * swap, clear), on Horizon elements rather than table rows, plus a form of
+ * swap, clear), on Seismic components rather than table rows, plus a form of
  * inputs, selects and checkboxes.
  */
 export interface Driver {
@@ -58,7 +58,7 @@ export interface ScenarioResult {
   /**
    * The call plus style and layout of what it left in the page, in ms: not
    * tied to frames, so it separates pages that all paint within one. For
-   * Horizon elements it misses the drawing they do later.
+   * Seismic components it misses the drawing they do later.
    */
   work: number[];
   median: number;
@@ -119,7 +119,7 @@ export interface Dom {
   formDisabled(host: HTMLElement, options: Options): boolean;
 }
 
-/** Horizon elements: each draws into its own shadow root, some time after it is given its properties. */
+/** Seismic components: each draws into its own shadow root, some time after it is given its properties. */
 export const horizonDom: Dom = {
   rows: (host) => host.querySelectorAll('now-button'),
   text: drawn,

@@ -1,4 +1,4 @@
-// Our Solid 2 wrappers over the Horizon elements (this repo's src/index.tsx).
+// Our Solid 2 wrappers over the Seismic components (this repo's src/index.tsx).
 import '../harness/elements';
 import { createSignal, flush, For, type Accessor, type Setter } from 'solid-js';
 import { render } from '@solidjs/web';

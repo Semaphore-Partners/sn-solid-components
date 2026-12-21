@@ -68,7 +68,7 @@ function script(name) {
 if (action === 'install') {
   if ((await existing()).length) throw new Error(`${PAGE} is already there. Run remove first.`);
   // A bare page (direct), with none of the classic UI's own scripts: the
-  // Horizon elements hang when they start beside its Prototype.js, and they
+  // Seismic components hang when they start beside its Prototype.js, and they
   // are not used on such a page anyway. The loader is kept free of "<", "&"
   // and "${", which Jelly would read.
   const page = await call('POST', '/api/now/table/sys_ui_page?sysparm_fields=sys_id,endpoint', {

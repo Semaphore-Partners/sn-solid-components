@@ -1,4 +1,4 @@
-// The Horizon elements with nothing over them: created and given their
+// The Seismic components with nothing over them: created and given their
 // properties by hand. The floor the wrappers are measured against.
 import '../harness/elements';
 import { defineBench, formRow } from '../harness/runner';
@@ -15,7 +15,7 @@ const onClicked = () => {};
 
 defineBench({
   name: 'seismic-elements',
-  detail: `Horizon elements ${__BENCH_VERSIONS__.elements}, no framework`,
+  detail: `Seismic components ${__BENCH_VERSIONS__.elements}, no framework`,
   mount(host) {
     list = document.createElement('div');
     form = document.createElement('div');

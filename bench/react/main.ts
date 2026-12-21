@@ -1,4 +1,4 @@
-// ServiceNow's React wrappers over the same Horizon elements.
+// ServiceNow's React wrappers over the same Seismic components.
 // Written with createElement: this build's JSX belongs to Solid.
 import '../harness/elements';
 import { createElement as h, memo, useState } from 'react';
