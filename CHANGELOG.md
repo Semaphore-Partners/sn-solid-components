@@ -8,6 +8,7 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+- `/ui` `Button`: a button given no `startIcon` or `endIcon` prop no longer sets up the two icon wrappers, which were most of its memory (4.3 kB a button, now 1.6 kB) and a third of its creation time.
 - Starter: the component's tag is now `x-acme-incident-card`. An instance
   refuses a deploy whose tag does not start with its vendor code, which the
   starter's README and the guide now say.

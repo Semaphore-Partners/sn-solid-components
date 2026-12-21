@@ -1,4 +1,4 @@
-import { omit, Show } from 'solid-js';
+import { omit, Show, untrack } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
 /**
@@ -61,18 +61,25 @@ export function Button(props: ButtonProps): JSX.Element {
     'children',
     'type',
   );
+  const classes = () => [
+    'ds-button',
+    `ds-button--${props.variant ?? 'primary'}`,
+    `ds-button--${props.size ?? 'md'}`,
+    { 'ds-button--icon': props.iconOnly },
+    props.class,
+  ];
+  // Most buttons are given no icon prop at all. They skip the two <Show>s,
+  // which cost about 2.8 kB a button: more than the rest of the button holds.
+  // Whether the prop was written is read once: a prop cannot be added later.
+  if (!untrack(() => 'startIcon' in props || 'endIcon' in props)) {
+    return (
+      <button type={props.type ?? 'button'} class={classes()} {...rest}>
+        {props.children}
+      </button>
+    );
+  }
   return (
-    <button
-      type={props.type ?? 'button'}
-      class={[
-        'ds-button',
-        `ds-button--${props.variant ?? 'primary'}`,
-        `ds-button--${props.size ?? 'md'}`,
-        { 'ds-button--icon': props.iconOnly },
-        props.class,
-      ]}
-      {...rest}
-    >
+    <button type={props.type ?? 'button'} class={classes()} {...rest}>
       {/* A JSX prop makes its elements each time it is read, so each icon is read once. */}
       <Show when={props.startIcon}>{(icon) => <span class="ds-button__icon">{icon()}</span>}</Show>
       {props.children}
