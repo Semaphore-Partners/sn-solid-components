@@ -1,16 +1,27 @@
 # Benchmark
 
-Times the same operations on the same Horizon elements under each layer that
-can sit over them, so the layers can be compared:
+Times the same operations in two families of pages. Compare within a family,
+not across: the two draw different things.
+
+**Wrappers over the Horizon elements**
 
 | Page | What it is |
 |---|---|
 | `seismic` | The elements alone, created and updated by hand. The floor. |
 | `solid` | This library's wrappers (`src/index.tsx`), Solid 2. |
-| `react` | ServiceNow's `@servicenow/react-components`, React 18. |
+| `react` | ServiceNow's `@servicenow/react-components`, React 19. |
 
 All three use the Horizon elements from this repo's `node_modules`, built the
 same way, so only the layer above them differs.
+
+**Components with no Horizon elements under them**
+
+| Page | What it is |
+|---|---|
+| `ui-solid` | This library's `/ui` (`src/ui`), Solid 2 on Kobalte. |
+| `ui-react` | ServiceNow's `@servicenow/ui-react`, React 19 on Radix. |
+
+Both use the same stylesheets and class names.
 
 ## Operations
 
@@ -20,16 +31,23 @@ Modelled on [js-framework-benchmark](https://github.com/krausest/js-framework-be
 all 300 controls. Each is timed from the call until the result is in the
 elements' shadow DOM and painted; the median of the measured runs is reported.
 
-Results step in whole frames (about 16.7 ms at 60 Hz), because "painted" is
+"To paint" steps in whole frames (about 16.7 ms at 60 Hz), because painted is
 only knowable at a frame. A difference of one frame between two pages is noise.
+
+"Call + layout" is the call plus the style and layout of what it left in the
+page. It is not tied to frames, so it separates pages that all paint within
+one, which the second family does at 1,000 buttons: run that family larger.
+For the Horizon elements it leaves out the drawing they do afterwards, so
+read "to paint" for the first family.
 
 ## Run it
 
 ```sh
 (cd bench/react && pnpm install --ignore-workspace)   # once: React and the driver
 node bench/build.mjs                                   # one page per implementation
-node bench/run.mjs                                     # headless Chrome, fresh profile
-node bench/run.mjs --cpu 4                             # with the CPU slowed 4x
+node bench/run.mjs --impl seismic,solid,react --label local-wrappers
+node bench/run.mjs --impl ui-solid,ui-react --rows 10000 --formRows 1000 --label local-ui
+node bench/run.mjs --cpu 4 …                           # with the CPU slowed 4x
 node bench/report.mjs bench/results/*.json             # print saved results again
 ```
 
@@ -58,6 +76,7 @@ measure records, lists or forms loading from the instance.
 - React rows are memoised and keyed, as a careful app has them. Solid rows
   hold their label in a signal.
 - Each implementation runs in its own page, built on its own, so script size
-  is its own. The elements are about 1.6 MB of it in every page.
+  is its own. The elements are about 1.6 MB of it in every page of the first
+  family.
 - Heap is read after a forced collection locally; on an instance it is
   Chrome's coarse figure, or absent.

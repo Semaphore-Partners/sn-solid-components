@@ -55,11 +55,18 @@ export interface ScenarioResult {
   samples: number[];
   /** How long the call itself blocked, in ms, one per measured run. */
   sync: number[];
+  /**
+   * The call plus style and layout of what it left in the page, in ms: not
+   * tied to frames, so it separates pages that all paint within one. For
+   * Horizon elements it misses the drawing they do later.
+   */
+  work: number[];
   median: number;
   mean: number;
   min: number;
   max: number;
   syncMedian: number;
+  workMedian: number;
 }
 
 export interface Results {
@@ -104,6 +111,70 @@ function controlDisabled(element: Element | undefined): boolean | null {
   return null;
 }
 
+/** How a family of pages shows its work in the DOM, so the runner can tell when an operation has been drawn. */
+export interface Dom {
+  rows(host: HTMLElement): ArrayLike<Element>;
+  text(row: Element | undefined): string;
+  formDrawn(host: HTMLElement, options: Options): boolean;
+  formDisabled(host: HTMLElement, options: Options): boolean;
+}
+
+/** Horizon elements: each draws into its own shadow root, some time after it is given its properties. */
+export const horizonDom: Dom = {
+  rows: (host) => host.querySelectorAll('now-button'),
+  text: drawn,
+  formDrawn(host, options) {
+    const inputs = host.querySelectorAll('now-input');
+    const selects = host.querySelectorAll('now-select');
+    const checks = host.querySelectorAll('now-checkbox');
+    const last = options.formRows - 1;
+    return (
+      inputs.length === options.formRows &&
+      selects.length === options.formRows &&
+      checks.length === options.formRows &&
+      drawn(inputs[last]).includes(`Name ${options.formRows}`) &&
+      drawn(selects[last]).includes(`Pick ${options.formRows}`) &&
+      drawn(checks[last]).includes(`Check ${options.formRows}`)
+    );
+  },
+  formDisabled(host, options) {
+    const last = options.formRows - 1;
+    return (
+      controlDisabled(host.querySelectorAll('now-input')[last]) === true &&
+      controlDisabled(host.querySelectorAll('now-checkbox')[last]) === true
+    );
+  },
+};
+
+/**
+ * Plain elements in the page: buttons directly inside `[data-bench-list]`,
+ * and one `div` per form row directly inside `[data-bench-form]`.
+ */
+export const nativeDom: Dom = {
+  rows: (host) => host.querySelectorAll('[data-bench-list] > button'),
+  text: (row) => row?.textContent ?? '',
+  formDrawn(host, options) {
+    const rows = host.querySelectorAll('[data-bench-form] > div');
+    const last = rows[options.formRows - 1];
+    return (
+      rows.length === options.formRows &&
+      last.querySelector('input')?.value === `Value ${options.formRows}` &&
+      (last.textContent ?? '').includes(`Name ${options.formRows}`) &&
+      (last.textContent ?? '').includes(`Check ${options.formRows}`) &&
+      (last.querySelector('[role="combobox"]')?.textContent ?? '').includes('Choice B')
+    );
+  },
+  formDisabled(host, options) {
+    const last = host.querySelectorAll('[data-bench-form] > div')[options.formRows - 1];
+    const off = ':disabled, [aria-disabled="true"], [data-disabled]';
+    return (
+      last?.querySelector('input')?.disabled === true &&
+      last.querySelector('[role="checkbox"]')?.matches(off) === true &&
+      last.querySelector('[role="combobox"]')?.matches(off) === true
+    );
+  },
+};
+
 interface Scenario {
   name: string;
   what: string;
@@ -115,36 +186,6 @@ interface Scenario {
 }
 
 const label = (run: number, mark = '') => (id: number) => `Row ${id}${mark && ` ${mark}${run}`}`;
-const buttons = (host: HTMLElement) => host.querySelectorAll('now-button');
-const listReady = async (driver: Driver, host: HTMLElement, options: Options, run: number) => {
-  driver.clear();
-  await settle();
-  driver.create(options.rows, label(run));
-  await until(() => buttons(host).length === options.rows && drawn(buttons(host)[options.rows - 1]).includes(`Row ${options.rows}`));
-  await settle();
-};
-const formReady = async (driver: Driver, host: HTMLElement, options: Options, _run: number) => {
-  driver.clear();
-  await settle();
-  driver.createForm(options.formRows);
-  await until(() => formDrawn(host, options));
-  await settle();
-};
-const formDrawn = (host: HTMLElement, options: Options) => {
-  const inputs = host.querySelectorAll('now-input');
-  const selects = host.querySelectorAll('now-select');
-  const checks = host.querySelectorAll('now-checkbox');
-  const last = options.formRows - 1;
-  return (
-    inputs.length === options.formRows &&
-    selects.length === options.formRows &&
-    checks.length === options.formRows &&
-    drawn(inputs[last]).includes(`Name ${options.formRows}`) &&
-    drawn(selects[last]).includes(`Pick ${options.formRows}`) &&
-    drawn(checks[last]).includes(`Check ${options.formRows}`)
-  );
-};
-
 async function until(done: () => boolean, timeout = 60000): Promise<number> {
   const start = performance.now();
   for (;;) {
@@ -154,7 +195,22 @@ async function until(done: () => boolean, timeout = 60000): Promise<number> {
   }
 }
 
-const SCENARIOS: Scenario[] = [
+function scenarios(dom: Dom): Scenario[] {
+const listReady = async (driver: Driver, host: HTMLElement, options: Options, run: number) => {
+  driver.clear();
+  await settle();
+  driver.create(options.rows, label(run));
+  await until(() => dom.rows(host).length === options.rows && dom.text(dom.rows(host)[options.rows - 1]).includes(`Row ${options.rows}`));
+  await settle();
+};
+const formReady = async (driver: Driver, host: HTMLElement, options: Options, _run: number) => {
+  driver.clear();
+  await settle();
+  driver.createForm(options.formRows);
+  await until(() => dom.formDrawn(host, options));
+  await settle();
+};
+  return [
   {
     name: 'create',
     what: 'mount the buttons',
@@ -163,7 +219,7 @@ const SCENARIOS: Scenario[] = [
       await settle();
     },
     act: (driver, options, run) => driver.create(options.rows, label(run)),
-    done: (host, options) => buttons(host).length === options.rows && drawn(buttons(host)[options.rows - 1]).includes(`Row ${options.rows}`),
+    done: (host, options) => dom.rows(host).length === options.rows && dom.text(dom.rows(host)[options.rows - 1]).includes(`Row ${options.rows}`),
   },
   {
     name: 'update-tenth',
@@ -172,7 +228,7 @@ const SCENARIOS: Scenario[] = [
     act: (driver, _options, run) => driver.updateEvery(10, label(run, 'u')),
     done: (host, options, run) => {
       const last = Math.floor((options.rows - 1) / 10) * 10;
-      return drawn(buttons(host)[last]).includes(`Row ${last + 1} u${run}`);
+      return dom.text(dom.rows(host)[last]).includes(`Row ${last + 1} u${run}`);
     },
   },
   {
@@ -180,7 +236,7 @@ const SCENARIOS: Scenario[] = [
     what: 'relabel every button',
     before: listReady,
     act: (driver, _options, run) => driver.updateEvery(1, label(run, 'a')),
-    done: (host, options, run) => drawn(buttons(host)[options.rows - 1]).includes(`Row ${options.rows} a${run}`),
+    done: (host, options, run) => dom.text(dom.rows(host)[options.rows - 1]).includes(`Row ${options.rows} a${run}`),
   },
   {
     name: 'swap',
@@ -188,14 +244,14 @@ const SCENARIOS: Scenario[] = [
     before: listReady,
     act: (driver) => driver.swap(),
     done: (host, options) =>
-      drawn(buttons(host)[1]).includes(`Row ${options.rows - 1}`) && drawn(buttons(host)[options.rows - 2]).includes('Row 2'),
+      dom.text(dom.rows(host)[1]).includes(`Row ${options.rows - 1}`) && dom.text(dom.rows(host)[options.rows - 2]).includes('Row 2'),
   },
   {
     name: 'clear',
     what: 'remove the buttons',
     before: listReady,
     act: (driver) => driver.clear(),
-    done: (host) => buttons(host).length === 0,
+    done: (host) => dom.rows(host).length === 0,
   },
   {
     name: 'form-create',
@@ -205,22 +261,17 @@ const SCENARIOS: Scenario[] = [
       await settle();
     },
     act: (driver, options) => driver.createForm(options.formRows),
-    done: formDrawn,
+    done: (host, options) => dom.formDrawn(host, options),
   },
   {
     name: 'form-disable',
     what: 'disable every form control',
     before: formReady,
     act: (driver) => driver.setFormDisabled(true),
-    done: (host, options) => {
-      const last = options.formRows - 1;
-      return (
-        controlDisabled(host.querySelectorAll('now-input')[last]) === true &&
-        controlDisabled(host.querySelectorAll('now-checkbox')[last]) === true
-      );
-    },
+    done: (host, options) => dom.formDisabled(host, options),
   },
 ];
+}
 
 const median = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -232,12 +283,15 @@ const round = (value: number) => Math.round(value * 10) / 10;
 async function measure(scenario: Scenario, driver: Driver, host: HTMLElement, options: Options, status: (text: string) => void) {
   const samples: number[] = [];
   const sync: number[] = [];
+  const work: number[] = [];
   for (let run = 0; run < options.warmup + options.runs; run++) {
     status(`${scenario.name} ${run + 1}/${options.warmup + options.runs}`);
     await scenario.before(driver, host, options, run);
     const start = performance.now();
     scenario.act(driver, options, run);
     const returned = performance.now();
+    void document.body.offsetHeight;
+    const laidOut = performance.now();
     await until(() => scenario.done(host, options, run));
     // The frame that found it drawn has not been painted yet; a task after it has.
     await task();
@@ -245,14 +299,23 @@ async function measure(scenario: Scenario, driver: Driver, host: HTMLElement, op
     if (run >= options.warmup) {
       samples.push(round(painted - start));
       sync.push(round(returned - start));
+      work.push(round(laidOut - start));
     }
     // The form scenario leaves the form disabled; start the next run clean.
     driver.setFormDisabled(false);
   }
-  return { samples, sync };
+  return { samples, sync, work };
 }
 
-export function defineBench(driver: Driver): void {
+export function defineBench(driver: Driver, dom: Dom = horizonDom): void {
+  const all = scenarios(dom);
+  const listed = async (options: Options) => {
+    driver.clear();
+    await settle();
+    driver.create(options.rows, (id) => `Row ${id}`);
+    await until(() => dom.rows(host).length === options.rows && dom.text(dom.rows(host)[options.rows - 1]).includes(`Row ${options.rows}`));
+    await settle();
+  };
   const query = new URLSearchParams(location.search);
   const number = (name: string, fallback: number) => (query.has(name) ? Number(query.get(name)) : fallback);
   const defaults: Options = {
@@ -286,22 +349,24 @@ export function defineBench(driver: Driver): void {
     try {
       await (mounted ??= Promise.resolve(driver.mount(host)));
       const scenarios: ScenarioResult[] = [];
-      for (const scenario of SCENARIOS) {
+      for (const scenario of all) {
         if (options.only && !options.only.includes(scenario.name)) continue;
-        const { samples, sync } = await measure(scenario, driver, host, options, (text) => (status.textContent = text));
+        const { samples, sync, work } = await measure(scenario, driver, host, options, (text) => (status.textContent = text));
         scenarios.push({
           name: scenario.name,
           what: scenario.what,
           samples,
           sync,
+          work,
           median: round(median(samples)),
           mean: round(samples.reduce((a, b) => a + b, 0) / samples.length),
           min: Math.min(...samples),
           max: Math.max(...samples),
           syncMedian: round(median(sync)),
+          workMedian: round(median(work)),
         });
       }
-      await listReady(driver, host, options, 0);
+      await listed(options);
       (globalThis as { gc?: () => void }).gc?.();
       const memory = (performance as { memory?: { usedJSHeapSize: number } }).memory;
       const heapWithRowsMb = memory ? round(memory.usedJSHeapSize / 1048576) : null;
@@ -319,7 +384,7 @@ export function defineBench(driver: Driver): void {
       };
       status.textContent = 'done';
       output.textContent =
-        scenarios.map((s) => `${s.name.padEnd(14)} median ${String(s.median).padStart(8)} ms   (min ${s.min}, max ${s.max}, call ${s.syncMedian})`).join('\n') +
+        scenarios.map((s) => `${s.name.padEnd(14)} median ${String(s.median).padStart(8)} ms   (min ${s.min}, max ${s.max}; call + layout ${s.workMedian})`).join('\n') +
         `\nheap with rows  ${heapWithRowsMb ?? 'n/a'} MB`;
       (window as unknown as { __benchResults?: Results }).__benchResults = results;
       return results;

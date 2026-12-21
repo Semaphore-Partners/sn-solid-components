@@ -7,10 +7,11 @@ export function report(results) {
   const scenarios = results[0].scenarios.map((scenario) => scenario.name);
   const width = Math.max(16, ...names.map((name) => name.length + 2));
   const cell = (text) => String(text).padStart(width);
-  const lines = [`${'median ms'.padEnd(16)}${names.map(cell).join('')}`];
-  for (const name of scenarios) {
-    lines.push(`${name.padEnd(16)}${results.map((result) => cell(result.scenarios.find((s) => s.name === name)?.median ?? '-')).join('')}`);
-  }
+  const table = (title, field) => [
+    `${title.padEnd(16)}${names.map(cell).join('')}`,
+    ...scenarios.map((name) => `${name.padEnd(16)}${results.map((result) => cell(result.scenarios.find((s) => s.name === name)?.[field] ?? '-')).join('')}`),
+  ];
+  const lines = [...table('to paint, ms', 'median'), '', ...table('call+layout, ms', 'workMedian'), ''];
   lines.push(`${'heap MB'.padEnd(16)}${results.map((result) => cell(result.heapWithRowsMb ?? 'n/a')).join('')}`);
   if (results.some((result) => result.scriptKb)) {
     lines.push(`${'script kB'.padEnd(16)}${results.map((result) => cell(result.scriptKb ?? 'n/a')).join('')}`);

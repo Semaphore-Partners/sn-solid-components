@@ -9,7 +9,7 @@
  * and SN_BENCH_TOKEN can be set instead. The token is never printed.
  *
  * install creates one UI page, sn_solid_bench, with each implementation's
- * script attached; `?sysparm_impl=solid|react|seismic` picks one. It lands in
+ * script attached; `?sysparm_impl=<page name>` picks one. It lands in
  * whichever application scope the login has selected, and its address is
  * printed. remove deletes the page, its attachments and its update-set entry.
  * Build first: node bench/build.mjs
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 const benchDir = path.dirname(fileURLToPath(import.meta.url));
 const [action, ...args] = process.argv.slice(2);
 const flag = (name) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : undefined);
-const IMPLEMENTATIONS = ['solid', 'react', 'seismic'];
+const IMPLEMENTATIONS = ['seismic', 'solid', 'react', 'ui-solid', 'ui-react'];
 const PAGE = 'sn_solid_bench';
 
 async function login() {

@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { readdirSync, statSync } from 'node:fs';
 
-const all = ['solid', 'react', 'seismic'];
+const all = ['seismic', 'solid', 'react', 'ui-solid', 'ui-react'];
 const wanted = process.argv.slice(2).length ? process.argv.slice(2) : all;
 for (const name of wanted) {
   const built = spawnSync('node_modules/.bin/vite', ['build', '--config', 'bench/vite.config.ts', '--logLevel', 'warn'], {

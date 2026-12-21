@@ -12,7 +12,7 @@ import docs from '../docs-site/vite.config.ts';
 
 const benchDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(benchDir, '..');
-export const IMPLEMENTATIONS = ['solid', 'react', 'seismic'];
+export const IMPLEMENTATIONS = ['seismic', 'solid', 'react', 'ui-solid', 'ui-react'];
 const implementation = process.env.BENCH_IMPL ?? 'solid';
 if (!IMPLEMENTATIONS.includes(implementation)) throw new Error(`BENCH_IMPL must be one of ${IMPLEMENTATIONS.join(', ')}`);
 const read = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -36,6 +36,23 @@ function reactComponentsElements(): Plugin {
   };
 }
 
+/**
+ * @servicenow/ui-react is one of the library's own dev dependencies, with no
+ * React beside it. Every page gets the one React in bench/react: the import
+ * is resolved as if it were written there.
+ */
+function oneReact(): Plugin {
+  const from = path.join(benchDir, 'react', 'main.ts');
+  return {
+    name: 'bench-one-react',
+    enforce: 'pre',
+    resolveId(source, importer, options) {
+      if (!/^(react|react-dom|scheduler)(\/|$)/.test(source) || importer === from) return null;
+      return this.resolve(source, from, { ...options, skipSelf: true });
+    },
+  };
+}
+
 export default defineConfig(async (env) => {
   const base: UserConfig = await (docs as (env: unknown) => UserConfig | Promise<UserConfig>)(env);
   const kept = (base.plugins ?? [])
@@ -54,7 +71,7 @@ export default defineConfig(async (env) => {
     ...base,
     base: './',
     cacheDir: path.join(repoRoot, 'node_modules', '.vite-bench'),
-    plugins: [reactComponentsElements(), ...kept, solid({ exclude: /@servicenow[+/]/ })],
+    plugins: [oneReact(), reactComponentsElements(), ...kept, solid({ exclude: /@servicenow[+/]/ })],
     define: {
       ...base.define,
       __BENCH_VERSIONS__: JSON.stringify({
@@ -63,9 +80,14 @@ export default defineConfig(async (env) => {
         react: read(path.join(reactModules, 'react', 'package.json')).version,
         reactComponents: read(path.join(reactModules, '@servicenow', 'react-components', 'package.json')).version,
         elements: read(path.join(repoRoot, 'node_modules', '@servicenow', 'now-button', 'package.json')).version,
+        uiReact: read(path.join(repoRoot, 'node_modules', '@servicenow', 'ui-react', 'package.json')).version,
+        kobalte: read(path.join(repoRoot, 'node_modules', '@kobalte', 'core', 'package.json')).version,
       }),
     },
-    resolve: { ...base.resolve, dedupe: [...new Set([...(base.resolve?.dedupe ?? []), ...horizon])] },
+    resolve: {
+      ...base.resolve,
+      dedupe: [...new Set([...(base.resolve?.dedupe ?? []), ...horizon])],
+    },
     // One build per page (bench/build.mjs sets BENCH_IMPL), so no page shares a
     // chunk with another and each one's size is its own.
     root: path.join(benchDir, implementation),
