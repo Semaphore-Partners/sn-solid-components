@@ -62,8 +62,11 @@ node bench/run.mjs --connect http://127.0.0.1:9222 --url <the address install pr
 node bench/instance.mjs remove --auth <alias> --sdk-project <the same folder>
 ```
 
-`install` creates one UI page, `sn_solid_bench`, in whichever application scope
-the login has selected, with each page's script attached. `run.mjs --connect`
+`install` creates one bare UI page, `sn_solid_bench`, in whichever application
+scope the login has selected, with each page's script attached. It is bare
+(`direct`) because the Horizon elements hang when they start beside the classic
+UI's Prototype.js. Options go in the address as `sysparm_<name>`; an instance
+answers an unknown parameter with a blank page. `run.mjs --connect`
 drives a Chrome that is already signed in to the instance, through its
 debugging port. The pages also have a Run button, for running by hand.
 
@@ -78,5 +81,5 @@ measure records, lists or forms loading from the instance.
 - Each implementation runs in its own page, built on its own, so script size
   is its own. The elements are about 1.6 MB of it in every page of the first
   family.
-- Heap is read after a forced collection locally; on an instance it is
-  Chrome's coarse figure, or absent.
+- Heap is read after a forced collection locally. In a connected browser
+  nothing can force one, so the figure includes garbage: do not compare it.

@@ -59,21 +59,24 @@ function script(name) {
   if (js.length !== 1) throw new Error(`${name}: expected one script, found ${js.length}. Run node bench/build.mjs.`);
   const code = readFileSync(path.join(assets, js[0]), 'utf8');
   if (/\bimport\.meta\b|^\s*(import|export)\s/m.test(code)) throw new Error(`${name}: the built script is a module and cannot be run as a plain script.`);
-  return `(function(){var s=document.createElement('style');s.textContent=${JSON.stringify(css)};document.head.appendChild(s);})();\n${code}`;
+  // The code was built as a module. Run as a plain script its top-level names
+  // would become globals and collide with the page's (and each other's), so
+  // it gets a function of its own, in strict mode as a module is.
+  return `(function(){var s=document.createElement('style');s.textContent=${JSON.stringify(css)};document.head.appendChild(s);})();\n(function(){'use strict';\n${code}\n})();`;
 }
 
 if (action === 'install') {
   if ((await existing()).length) throw new Error(`${PAGE} is already there. Run remove first.`);
-  const html = `<?xml version="1.0" encoding="utf-8" ?>
-<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null">
-<div id="sn-solid-bench-note">sn-solid-components benchmark (throwaway)</div>
-</j:jelly>`;
+  // A bare page (direct), with none of the classic UI's own scripts: the
+  // Horizon elements hang when they start beside its Prototype.js, and they
+  // are not used on such a page anyway. The loader is kept free of "<", "&"
+  // and "${", which Jelly would read.
   const page = await call('POST', '/api/now/table/sys_ui_page?sysparm_fields=sys_id,endpoint', {
     name: PAGE,
     description: 'Throwaway: sn-solid-components benchmark pages. Safe to delete.',
     category: 'general',
-    direct: 'false',
-    html,
+    direct: 'true',
+    html: '<div>installing</div>',
   });
   const attachments = {};
   for (const name of IMPLEMENTATIONS) {
@@ -81,14 +84,21 @@ if (action === 'install') {
     attachments[name] = sent.sys_id;
     console.log(`attached ${name}.js (${Math.round(sent.size_bytes / 1024)} kB)`);
   }
-  // Kept free of "<", "&" and "${": the instance runs this field through Jelly.
-  const client_script = `var benchScripts = ${JSON.stringify(attachments)};
+  const html = `<?xml version="1.0" encoding="utf-8" ?>
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null">
+<html lang="en"><head><meta charset="utf-8" /><title>sn-solid-components benchmark</title></head>
+<body>
+<script>
+var benchScripts = ${JSON.stringify(attachments)};
 var benchImpl = new URLSearchParams(location.search).get('sysparm_impl') || 'solid';
-fetch('/api/now/attachment/' + benchScripts[benchImpl] + '/file', { headers: { 'X-UserToken': window.g_ck } })
+fetch('/api/now/attachment/' + benchScripts[benchImpl] + '/file')
   .then(function (r) { if (!r.ok) throw new Error('script ' + r.status); return r.text(); })
   .then(function (t) { (0, eval)(t); })
-  .catch(function (e) { window.__benchError = String(e); document.body.append('benchmark failed to load: ' + e); });`;
-  await call('PATCH', `/api/now/table/sys_ui_page/${page.sys_id}?sysparm_fields=sys_id`, { client_script });
+  .catch(function (e) { window.__benchError = String(e); document.body.append('benchmark failed to load: ' + e); });
+</script>
+</body></html>
+</j:jelly>`;
+  await call('PATCH', `/api/now/table/sys_ui_page/${page.sys_id}?sysparm_fields=sys_id`, { html });
   const endpoint = (await existing())[0].endpoint;
   console.log(`\n${url}/${endpoint}?sysparm_impl=solid`);
   console.log(`Run it there with the Run button, or: node bench/run.mjs --connect http://127.0.0.1:9222 --url ${url}/${endpoint} --label <name>`);

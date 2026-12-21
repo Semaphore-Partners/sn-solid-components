@@ -316,7 +316,10 @@ export function defineBench(driver: Driver, dom: Dom = horizonDom): void {
     await until(() => dom.rows(host).length === options.rows && dom.text(dom.rows(host)[options.rows - 1]).includes(`Row ${options.rows}`));
     await settle();
   };
-  const query = new URLSearchParams(location.search);
+  // An instance serves a blank page for a parameter it does not know, so
+  // there each option is spelled sysparm_<name>.
+  const search = new URLSearchParams(location.search);
+  const query = { get: (name: string) => search.get(name) ?? search.get(`sysparm_${name}`), has: (name: string) => search.has(name) || search.has(`sysparm_${name}`) };
   const number = (name: string, fallback: number) => (query.has(name) ? Number(query.get(name)) : fallback);
   const defaults: Options = {
     runs: number('runs', 10),
@@ -367,7 +370,8 @@ export function defineBench(driver: Driver, dom: Dom = horizonDom): void {
         });
       }
       await listed(options);
-      (globalThis as { gc?: () => void }).gc?.();
+      const collect = (globalThis as { gc?: unknown }).gc;
+      if (typeof collect === 'function') collect();
       const memory = (performance as { memory?: { usedJSHeapSize: number } }).memory;
       const heapWithRowsMb = memory ? round(memory.usedJSHeapSize / 1048576) : null;
       driver.clear();

@@ -71,7 +71,7 @@ const address = (name) => {
   if (!instancePage) return `${origin}/${name}/?${query}`;
   const target = new URL(instancePage);
   target.searchParams.set('sysparm_impl', name);
-  for (const [key, value] of query) target.searchParams.set(key, value);
+  for (const [key, value] of query) target.searchParams.set(`sysparm_${key}`, value);
   return target.href;
 };
 const all = [];
@@ -79,26 +79,30 @@ try {
   for (const name of implementations) {
     // A fresh page, and so a fresh JS heap, for each implementation.
     const page = await browser.newPage();
-    if (!connect) await page.setViewport({ width: 1280, height: 900 });
-    else await page.bringToFront();
-    const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    page.on('console', (message) => message.type() === 'error' && !/favicon|status of 404/.test(message.text()) && errors.push(message.text()));
-    await page.goto(address(name), { waitUntil: 'load', timeout: 120000 });
-    if (new URL(page.url()).pathname.match(/login|session_timeout/)) throw new Error(`Not signed in: ${new URL(page.url()).host} sent the browser to ${new URL(page.url()).pathname}.`);
-    await page.waitForFunction('window.__bench || window.__benchError', { timeout: 120000 });
-    const failed = await page.evaluate(() => window.__benchError);
-    if (failed) throw new Error(`${name}: ${failed}`);
-    if (cpu > 1) await (await page.createCDPSession()).send('Emulation.setCPUThrottlingRate', { rate: cpu });
-    process.stderr.write(`${name}… `);
-    const result = await page.evaluate(() => window.__bench.run(), { timeout: 0 });
-    const assets = path.join(benchDir, 'dist', name, 'assets');
-    result.scriptKb = Math.round(readdirSync(assets).filter((file) => file.endsWith('.js')).reduce((sum, file) => sum + statSync(path.join(assets, file)).size, 0) / 1024);
-    result.cpuSlowdown = cpu;
-    result.pageErrors = errors;
-    all.push(result);
-    process.stderr.write(`done${errors.length ? ` (${errors.length} page errors)` : ''}\n`);
-    await page.close();
+    // Close the tab whatever happens: in a connected browser it would be left open.
+    try {
+      if (!connect) await page.setViewport({ width: 1280, height: 900 });
+      else await page.bringToFront();
+      const errors = [];
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => message.type() === 'error' && !/favicon|status of 404/.test(message.text()) && errors.push(message.text()));
+      await page.goto(address(name), { waitUntil: 'load', timeout: 120000 });
+      if (new URL(page.url()).pathname.match(/login|session_timeout/)) throw new Error(`Not signed in: ${new URL(page.url()).host} sent the browser to ${new URL(page.url()).pathname}.`);
+      await page.waitForFunction('window.__bench || window.__benchError', { timeout: 120000 });
+      const failed = await page.evaluate(() => window.__benchError);
+      if (failed) throw new Error(`${name}: ${failed}`);
+      if (cpu > 1) await (await page.createCDPSession()).send('Emulation.setCPUThrottlingRate', { rate: cpu });
+      process.stderr.write(`${name}… `);
+      const result = await page.evaluate(() => window.__bench.run(), { timeout: 0 });
+      const assets = path.join(benchDir, 'dist', name, 'assets');
+      result.scriptKb = Math.round(readdirSync(assets).filter((file) => file.endsWith('.js')).reduce((sum, file) => sum + statSync(path.join(assets, file)).size, 0) / 1024);
+      result.cpuSlowdown = cpu;
+      result.pageErrors = errors;
+      all.push(result);
+      process.stderr.write(`done${errors.length ? ` (${errors.length} page errors)` : ''}\n`);
+    } finally {
+      await page.close();
+    }
   }
 } finally {
   // A browser this script connected to is someone's own: leave it running.
