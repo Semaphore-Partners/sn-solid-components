@@ -21,6 +21,21 @@ from.
   is marked `it.fails` with a comment saying what differs, so the difference
   stays on record until it is settled.
 
+## What is here
+
+Every upstream test file under `packages/react/src` is ported except
+`lib/cx.test.ts` and `icons/SpinnerIcon.test.tsx` (we have neither), and the
+three that test upstream's own build and stories (`dist-css`, `dist-nowform`,
+`stories/connect`). Upstream's hooks are tested through the Solid primitive
+that does the same job (`hooks.<name>.test.*`); each of those files says which.
+About 30 hook tests have nothing to call, because saving, deleting and loading
+UI actions are inside `NowForm` here and are not exported on their own.
+
+Run them with `pnpm exec vitest run test/ui/upstream`. A test marked
+`it.fails` is a difference from ServiceNow's behaviour that is not settled
+yet: when the library changes to match, the test starts passing, Vitest
+reports that as a failure, and the marker comes off.
+
 ## Licence
 
 The upstream tests are MIT licensed:
