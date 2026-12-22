@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'solid-js';
+import { createContext, createMemo, useContext } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { InstanceOptions } from '@servicenow/ui-sdk';
 
@@ -21,7 +21,33 @@ export interface NowInstanceProviderProps {
  * It adds no element.
  */
 export function NowInstanceProvider(props: NowInstanceProviderProps): JSX.Element {
-  return <InstanceContext value={() => props.instance}>{props.children}</InstanceContext>;
+  // Options written inline are a new object whenever anything they read
+  // changes (a token, say), and every request below would run again for it.
+  // So what goes down is one object for as long as it names the same
+  // instance, whose hooks call the newest ones given.
+  const options = createMemo<InstanceOptions | undefined>((before) => {
+    const given = props.instance;
+    if (!given) return undefined;
+    const next: InstanceOptions = {
+      ...(given.baseUrl === undefined ? {} : { baseUrl: given.baseUrl }),
+      ...(given.withCredentials === undefined ? {} : { withCredentials: given.withCredentials }),
+      ...(given.httpClient ? { httpClient: given.httpClient } : {}),
+      ...(given.getAuthHeaders ? { getAuthHeaders: (request) => props.instance?.getAuthHeaders?.(request) } : {}),
+      ...(given.getUserToken ? { getUserToken: () => props.instance?.getUserToken?.() } : {}),
+    };
+    return before && sameInstance(before, next) ? before : next;
+  });
+  return <InstanceContext value={options}>{props.children}</InstanceContext>;
+}
+
+function sameInstance(a: InstanceOptions, b: InstanceOptions): boolean {
+  return (
+    a.baseUrl === b.baseUrl &&
+    a.withCredentials === b.withCredentials &&
+    a.httpClient === b.httpClient &&
+    !a.getAuthHeaders === !b.getAuthHeaders &&
+    !a.getUserToken === !b.getUserToken
+  );
 }
 
 /**

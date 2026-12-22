@@ -8,6 +8,7 @@ import {
   isInvalid,
   isReadOnly,
   labelOf,
+  losesIntegerPrecision,
   optionsOf,
   placeholderOf,
   widgetKindOf,
@@ -64,6 +65,8 @@ const typedText =
         type={type}
         value={(ctx.value as string | undefined) ?? ''}
         onInput={(event) => ctx.setValue(event.currentTarget.value)}
+        maxlength={numberOr(ctx.schema.maxLength)}
+        pattern={typeof ctx.schema.pattern === 'string' ? ctx.schema.pattern : undefined}
       />
     </FieldWrapper>
   );
@@ -145,6 +148,8 @@ const numberWidget: Widget = (ctx) => {
   const text = () => {
     const value = ctx.value;
     if (lastEdit && Object.is(lastEdit.value, value)) return lastEdit.text;
+    // A value set from outside the field replaces the typed text for good.
+    lastEdit = null;
     return value == null || value === '' || Number.isNaN(value) ? '' : String(value);
   };
   // Written by hand, not through `value=`: text the browser can't parse reads
@@ -156,10 +161,13 @@ const numberWidget: Widget = (ctx) => {
   });
   const onEdit = (event: InputEvent & { currentTarget: HTMLInputElement }) => {
     const raw = event.currentTarget.value;
-    let next: number | undefined;
+    let next: number | string | undefined;
     if (raw === '') {
       // NaN marks "something is typed, but it isn't a number" for validation.
       next = event.currentTarget.validity?.badInput ? Number.NaN : undefined;
+    } else if (ctx.schema.type === 'integer' && losesIntegerPrecision(raw)) {
+      // Too long for a JS number to hold exactly: it stays as the text typed.
+      next = raw;
     } else {
       const parsed = Number(raw);
       next = Number.isFinite(parsed) ? parsed : undefined;
@@ -297,7 +305,9 @@ const selectWidget: Widget = (ctx) => {
           value={matched() ? toKey(current()) : current() || null}
           onChange={(key) => {
             if (swap.busy()) return;
-            if (key != null && fromKey(key) !== current()) ctx.setValue(schemaValueOf(ctx.schema, fromKey(key)));
+            // An empty key is the listbox letting go of its choice, not a choice:
+            // the empty choice itself travels as a space.
+            if (key != null && key !== '') ctx.setValue(schemaValueOf(ctx.schema, fromKey(key)));
           }}
           placeholder={placeholderOf(ctx)}
           required={ctx.required || undefined}

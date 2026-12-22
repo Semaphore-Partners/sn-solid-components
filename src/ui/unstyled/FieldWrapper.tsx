@@ -95,6 +95,7 @@ export function FieldWrapper(props: FieldWrapperProps): JSX.Element {
         <Dynamic
           component={labelTag()}
           class={['ds-form__label', { 'ds-form__label--required': showRequired() }]}
+          id={a11y()?.labelId}
           for={labelTag() === 'label' ? a11y()?.id : undefined}
         >
           {labelOf(props.ctx)}

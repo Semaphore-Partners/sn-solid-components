@@ -8,6 +8,29 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+- `/ui`, found by running ServiceNow's own tests against it (`test/ui/upstream`):
+  - `@servicenow/ui-sdk` is now 1.0.1, which sends a number field as the text
+    typed, not as a JS number. An integer too long for a JS number to hold
+    (`9007199254740995`) is kept as text from the moment it is typed.
+  - A reference field no longer empties itself, stuck on "loading", when the
+    answer to an earlier search arrives after a later one's.
+  - The buttons of `Dialog`, `AlertDialog`, `Popover` and a form's confirm
+    dialog are named by their text. Each was announced as "Dismiss".
+  - A choice field is named by its label, then its value. It was named by its
+    value alone.
+  - `Typeahead` and a form's dependent choices no longer log Solid's
+    `STRICT_READ_UNTRACKED`; dependent choices no longer clear a field after
+    their form is gone.
+  - Email and URL fields take `maxLength` and `pattern` from the schema. A
+    number field forgets the text typed once its value is set from outside.
+  - A UI action's messages show when its run did not fail (`result.messages`).
+  - `NowInstanceProvider` hands down one object for as long as its options
+    name the same instance, so options written inline no longer reload
+    everything below when a token in them changes.
+  - `Skeleton` takes a number of pixels. A `Badge` that is only a dot has no
+    empty wrapper. `Slider`'s root carries its name. A `NotificationMessage`'s
+    timer bar starts over when `autoDismiss` changes.
+  - `useFormContext` outside a form throws ServiceNow's message.
 - `/ui` `Button`: a button given no `startIcon` or `endIcon` prop no longer sets up the two icon wrappers, which were most of its memory (4.3 kB a button, now 1.6 kB) and a third of its creation time.
 - Starter: the component's tag is now `x-acme-incident-card`. An instance
   refuses a deploy whose tag does not start with its vendor code, which the

@@ -164,9 +164,7 @@ describe('numberWidget', () => {
       expect(screen.getByTestId('stored')).toHaveTextContent('0.007');
     });
 
-    // Upstream forgets the typed text once another value has been set from outside, so 1 shows as "1"; ours
-    // still holds "1.0" for the value 1 and shows it again when 1 comes back.
-    it.fails('lets a value set from outside replace the typed text for good', () => {
+    it('lets a value set from outside replace the typed text for good', () => {
       function Outside() {
         const live = liveCtx(makeCtx({ value: undefined, setValue: (value) => live.patch({ value }) }));
         return (

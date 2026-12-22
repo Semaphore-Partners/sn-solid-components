@@ -36,7 +36,14 @@ export function Slider(props: SliderProps): JSX.Element {
   };
 
   const slider = () => (
-    <KSlider.Root defaultValue={[50]} {...rest} class={['ds-slider', props.class]}>
+    <KSlider.Root
+      defaultValue={[50]}
+      {...rest}
+      // The root is a group, so it takes the slider's name as its thumbs do.
+      aria-label={props['aria-label']}
+      aria-labelledby={labelledBy()}
+      class={['ds-slider', props.class]}
+    >
       <KSlider.Track class="ds-slider__track">
         <KSlider.Fill class="ds-slider__range" />
       </KSlider.Track>

@@ -109,7 +109,7 @@ export type SelectTriggerProps = PolymorphicProps<
 export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
   const field = useFieldA11y();
   const select = KSelect.useSelectContext();
-  const rest = omit(props, 'class', 'size', 'children', 'id', 'aria-describedby', 'aria-invalid');
+  const rest = omit(props, 'class', 'size', 'children', 'id', 'aria-describedby', 'aria-invalid', 'aria-labelledby');
   const invalid = () => props['aria-invalid'] ?? (field()?.invalid ? 'true' : undefined);
   return (
     <KSelect.Trigger
@@ -117,6 +117,9 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
       role="combobox"
       {...rest}
       id={props.id ?? field()?.id}
+      // Kobalte names the trigger by its value, which shuts out a `<label for>`.
+      // Given the label's id it names it "label value", as a native select reads.
+      aria-labelledby={props['aria-labelledby'] ?? field()?.labelId}
       aria-describedby={props['aria-describedby'] ?? field()?.describedBy}
       aria-invalid={invalid()}
       class={['ds-select-trigger', `ds-select-trigger--${props.size ?? 'md'}`, props.class]}

@@ -118,8 +118,7 @@ describe('Typeahead', () => {
   });
 
   describe('onSelect', () => {
-    // Upstream's assertions hold, but ours logs Solid's STRICT_READ_UNTRACKED warning once an option is highlighted (`panel()` is read in an effect's callback in Typeahead.tsx), and the harness fails a test that logs.
-    it.fails('calls onSelect when an option is clicked', async () => {
+    it('calls onSelect when an option is clicked', async () => {
       const { onSelect, input } = setup();
       await userEvent.click(input);
       const options = screen.getAllByRole('option');
@@ -127,8 +126,7 @@ describe('Typeahead', () => {
       expect(onSelect).toHaveBeenCalledWith(OPTIONS[0]);
     });
 
-    // Upstream's assertions hold, but ours logs Solid's STRICT_READ_UNTRACKED warning once an option is highlighted (`panel()` is read in an effect's callback in Typeahead.tsx), and the harness fails a test that logs.
-    it.fails('closes the panel after selection', async () => {
+    it('closes the panel after selection', async () => {
       const { input } = setup();
       await userEvent.click(input);
       await userEvent.click(screen.getAllByRole('option')[0]);
@@ -137,24 +135,21 @@ describe('Typeahead', () => {
   });
 
   describe('keyboard navigation', () => {
-    // Upstream's assertions hold, but ours logs Solid's STRICT_READ_UNTRACKED warning once an option is highlighted (`panel()` is read in an effect's callback in Typeahead.tsx), and the harness fails a test that logs.
-    it.fails('ArrowDown highlights the first option', async () => {
+    it('ArrowDown highlights the first option', async () => {
       const { input } = setup();
       await userEvent.click(input);
       await userEvent.keyboard('{ArrowDown}');
       expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-selected', 'true');
     });
 
-    // Upstream's assertions hold, but ours logs Solid's STRICT_READ_UNTRACKED warning once an option is highlighted (`panel()` is read in an effect's callback in Typeahead.tsx), and the harness fails a test that logs.
-    it.fails('ArrowDown then ArrowDown highlights the second option', async () => {
+    it('ArrowDown then ArrowDown highlights the second option', async () => {
       const { input } = setup();
       await userEvent.click(input);
       await userEvent.keyboard('{ArrowDown}{ArrowDown}');
       expect(screen.getAllByRole('option')[1]).toHaveAttribute('aria-selected', 'true');
     });
 
-    // Upstream's assertions hold, but ours logs Solid's STRICT_READ_UNTRACKED warning once an option is highlighted (`panel()` is read in an effect's callback in Typeahead.tsx), and the harness fails a test that logs.
-    it.fails('ArrowUp clamps at the first option', async () => {
+    it('ArrowUp clamps at the first option', async () => {
       const { input } = setup();
       await userEvent.click(input);
       await userEvent.keyboard('{ArrowDown}{ArrowUp}');
@@ -162,8 +157,7 @@ describe('Typeahead', () => {
       expect(screen.getAllByRole('option')[0]).toHaveAttribute('aria-selected', 'true');
     });
 
-    // Upstream's assertions hold, but ours logs Solid's STRICT_READ_UNTRACKED warning once an option is highlighted (`panel()` is read in an effect's callback in Typeahead.tsx), and the harness fails a test that logs.
-    it.fails('Enter selects the highlighted option', async () => {
+    it('Enter selects the highlighted option', async () => {
       const { onSelect, input } = setup();
       await userEvent.click(input);
       await userEvent.keyboard('{ArrowDown}{Enter}');
@@ -177,8 +171,7 @@ describe('Typeahead', () => {
       expect(onSelect).not.toHaveBeenCalled();
     });
 
-    // Upstream's assertions hold, but ours logs Solid's STRICT_READ_UNTRACKED warning once an option is highlighted (`panel()` is read in an effect's callback in Typeahead.tsx), and the harness fails a test that logs.
-    it.fails('ArrowDown opens the panel when closed', async () => {
+    it('ArrowDown opens the panel when closed', async () => {
       const { input } = setup();
       await userEvent.click(input);
       await userEvent.keyboard('{Escape}');
@@ -335,8 +328,7 @@ describe('Typeahead', () => {
   });
 
   describe('when options change', () => {
-    // Upstream's assertions hold, but ours logs Solid's STRICT_READ_UNTRACKED warning once an option is highlighted (`panel()` is read in an effect's callback in Typeahead.tsx), and the harness fails a test that logs.
-    it.fails('keeps the highlight on the same option when it moves', async () => {
+    it('keeps the highlight on the same option when it moves', async () => {
       const props = { onSearch: vi.fn(), onSelect: vi.fn() };
       const [options, setOptions] = createSignal(OPTIONS);
       render(() => <Typeahead options={options()} {...props} />);
@@ -349,8 +341,7 @@ describe('Typeahead', () => {
       expect(props.onSelect).toHaveBeenCalledWith(OPTIONS[2]);
     });
 
-    // Upstream's assertions hold, but ours logs Solid's STRICT_READ_UNTRACKED warning once an option is highlighted (`panel()` is read in an effect's callback in Typeahead.tsx), and the harness fails a test that logs.
-    it.fails('clears the highlight when its option is gone', async () => {
+    it('clears the highlight when its option is gone', async () => {
       const props = { onSearch: vi.fn(), onSelect: vi.fn() };
       const [options, setOptions] = createSignal(OPTIONS);
       render(() => <Typeahead options={options()} {...props} />);
@@ -419,8 +410,7 @@ describe('Typeahead', () => {
       return { onOpenChange, onSelect, input: screen.getByRole('combobox') };
     }
 
-    // Upstream's assertions hold, but ours logs Solid's STRICT_READ_UNTRACKED warning once an option is highlighted (`panel()` is read in an effect's callback in Typeahead.tsx), and the harness fails a test that logs.
-    it.fails("selects an option by mouse (the panel isn't pointer-events: none)", async () => {
+    it("selects an option by mouse (the panel isn't pointer-events: none)", async () => {
       const { onSelect, onOpenChange, input } = setupInDialog();
       await userEvent.click(input);
       await userEvent.click(screen.getByRole('option', { name: 'Banana' }));

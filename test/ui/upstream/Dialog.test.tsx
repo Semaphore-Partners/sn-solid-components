@@ -235,8 +235,7 @@ describe('DialogFooter', () => {
 });
 
 describe('DialogClose', () => {
-  // Upstream names the button by its text; ours (Kobalte's CloseButton) carries aria-label="Dismiss", which replaces that name.
-  it.fails('closes the dialog when clicked', async () => {
+  it('closes the dialog when clicked', async () => {
     render(() => (
       <Dialog>
         <DialogTrigger>Open</DialogTrigger>

@@ -487,6 +487,8 @@ describe('NowList — table mode filtering (reference columns)', () => {
     // Let the cell's menu finish closing: it hands focus back as it goes, and in
     // a busy run that landed on the operator list just opened and shut it
     // with nothing chosen. Nobody opens the one within a frame of the other.
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 50));
     await settle();
     await userEvent.click(screen.getByRole('combobox', { name: /filter operator for assignment group/i }));
     await userEvent.click(screen.getByRole('option', { name: 'contains' }));

@@ -136,7 +136,7 @@
     "@servicenow/ui-effect-update-state": "^19.4.2",
     "@servicenow/ui-internal": "^19.4.2",
     "@servicenow/ui-metrics": "^19.4.2",
-    "@servicenow/ui-react": "1.0.0",
+    "@servicenow/ui-react": "1.0.1",
     "@servicenow/ui-renderer-default": "^19.4.2",
     "@servicenow/ui-renderer-snabbdom": "^19.4.2",
     "@servicenow/ui-types": "^19.4.2",
@@ -173,7 +173,7 @@
   },
   "dependencies": {
     "@kobalte/core": "^2.1.1",
-    "@servicenow/ui-sdk": "^1.0.0"
+    "@servicenow/ui-sdk": "^1.0.1"
   },
   "sideEffects": [
     "*.css",

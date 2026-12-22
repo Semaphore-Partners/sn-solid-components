@@ -329,7 +329,7 @@ type FormModel = {
   serverMessages?: Accessor<ValidationFormMessage[]>;
   pendingChoices?: Accessor<PendingChoices[]>;
   /** Filled in by the form, for a value the model changes itself. */
-  hooks: { resetFieldError: (field: string) => void };
+  hooks: { resetFieldError: (field: string) => void; addSessionMessages: (said?: ValidationFormMessage[]) => void };
 };
 
 const NO_PENDING: PendingChoices[] = [];
@@ -424,7 +424,7 @@ function SchemaForm(props: NowFormSchemaProps): JSX.Element {
     dirtyFields,
     mode: () => props.mode ?? 'edit',
     afterSave: (savedData) => setSaved(savedData),
-    hooks: { resetFieldError: () => {} },
+    hooks: { resetFieldError: () => {}, addSessionMessages: () => {} },
   });
 }
 
@@ -502,7 +502,10 @@ function LoadedForm(props: TableFormProps & { form: GlideForm; unread: GlideWrit
     equals: sameList,
   });
 
-  const hooks = { resetFieldError: (_field: string) => {} };
+  const hooks = {
+    resetFieldError: (_field: string) => {},
+    addSessionMessages: (_said?: ValidationFormMessage[]) => {},
+  };
   const recompute = createDataLookup({
     table,
     sysId,
@@ -656,6 +659,8 @@ function LoadedForm(props: TableFormProps & { form: GlideForm; unread: GlideWrit
             encodedRecord: form().meta.encodedRecord,
             instance: instance(),
           });
+          // What the action's script said, whether or not it went on to write.
+          hooks.addSessionMessages(result.messages);
           const insertedId = result.operation === 'insert' ? result.record?.sys_id : undefined;
           if (isCreate() && insertedId) {
             props.onCreated?.(insertedId);
@@ -852,6 +857,7 @@ function createForm(props: NowFormCommonProps, model: FormModel): JSX.Element {
     }
   };
   model.hooks.resetFieldError = resetFieldError;
+  model.hooks.addSessionMessages = addSessionMessages;
 
   const setValue = (name: string, value: unknown, displayValue?: string) => {
     // A control that re-announces the value it already has is not an edit.
@@ -1317,6 +1323,7 @@ function createForm(props: NowFormCommonProps, model: FormModel): JSX.Element {
       const errorId = errors() ? `${id}-error` : undefined;
       return {
         id,
+        labelId: `${id}-label`,
         hintId,
         describedBy: [hintId, errorId].filter(Boolean).join(' ') || undefined,
         invalid: !!errors(),

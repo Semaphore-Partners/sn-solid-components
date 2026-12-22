@@ -3,13 +3,14 @@ import type { JSX } from '@solidjs/web';
 import { usePortalMount } from './PortalMountProvider';
 import * as KPopover from '@kobalte/core/popover';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
+import { UNNAMED_CLOSE } from './Dialog';
 import { radixOrigin, sideOf } from './popper';
 
 export type PopoverProps = KPopover.PopoverRootProps;
 
 /** A panel anchored to its trigger. `placement` and `gutter` (default 6px) say where. */
 export function Popover(props: PopoverProps): JSX.Element {
-  return <KPopover.Root gutter={6} {...props} />;
+  return <KPopover.Root gutter={6} translations={UNNAMED_CLOSE} {...props} />;
 }
 
 export const PopoverTrigger = KPopover.Trigger;

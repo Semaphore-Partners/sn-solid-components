@@ -15,7 +15,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReferenceOption, WidgetContext } from '@servicenow/ui-sdk';
 import type { JSX } from '@solidjs/web';
-import { expectConsole, render, screen, userEvent } from './harness';
+import { render, screen, userEvent } from './harness';
 
 const lookups = vi.hoisted(() => ({ createReferenceLookup: vi.fn() }));
 vi.mock('../../../src/ui/unstyled/form/lookups', async (original) => ({
@@ -179,9 +179,6 @@ describe('referenceWidget', () => {
     // Upstream reports a choice with ctx.setValue(value); ours writes it to the form instead, as
     // form.setValue(name, value, label), and never calls ctx.setValue.
     it.fails('calls ctx.setValue when an option is selected', async () => {
-      // Pointing at an option makes our Typeahead trip Solid's STRICT_READ_UNTRACKED (it reads `panel` in an
-      // effect's callback). That warning is the Typeahead's own, and not what this test is about.
-      expectConsole();
       const setValue = vi.fn();
       lookups.createReferenceLookup.mockReturnValue(
         makeRefLookup({ options: [{ value: 'user123', label: 'Alice', fields: {} }] }),

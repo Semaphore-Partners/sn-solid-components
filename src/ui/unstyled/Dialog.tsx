@@ -13,8 +13,17 @@ import * as paths from './iconPaths';
  */
 const stateOf = () => (KDialog.useDialogContext().isOpen() ? 'open' : 'closed');
 
+/**
+ * Kobalte names every close button "Dismiss" unless it is given a name, and
+ * that name replaces the button's own text ("Cancel", "Reassign") for a
+ * screen reader. With none to fall back on, the text is the name.
+ */
+export const UNNAMED_CLOSE = { dismiss: undefined as unknown as string };
+
 /** The dialog's root: holds the open state. Renders no element of its own. */
-export const Dialog = KDialog.Root;
+export function Dialog(props: DialogProps): JSX.Element {
+  return <KDialog.Root translations={UNNAMED_CLOSE} {...props} />;
+}
 export type DialogProps = KDialog.DialogRootProps;
 
 /** The button that opens the dialog. */

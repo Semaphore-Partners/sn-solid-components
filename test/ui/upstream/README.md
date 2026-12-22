@@ -23,6 +23,8 @@ from.
 
 ## What is here
 
+The library is tested against `@servicenow/ui-sdk` 1.0.1, the version these tests were written for.
+
 Every upstream test file under `packages/react/src` is ported except
 `lib/cx.test.ts` and `icons/SpinnerIcon.test.tsx` (we have neither), and the
 three that test upstream's own build and stories (`dist-css`, `dist-nowform`,

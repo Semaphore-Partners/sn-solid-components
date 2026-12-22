@@ -132,9 +132,7 @@ describe('selectWidget', () => {
       expect(setValue).not.toHaveBeenCalled();
     });
 
-    // Upstream calls ctx.setValue for every choice, the one already held included; ours skips a choice equal to
-    // the current value, so choosing the empty choice on a field that is already empty sets nothing.
-    it.fails("calls ctx.setValue('') when sentinel ' ' is selected (fromRadix)", async () => {
+    it("calls ctx.setValue('') when sentinel ' ' is selected (fromRadix)", async () => {
       const setValue = vi.fn();
       render(() => selectWidget(makeCtx({ setValue })));
       await userEvent.click(screen.getByTestId('fire-sentinel'));

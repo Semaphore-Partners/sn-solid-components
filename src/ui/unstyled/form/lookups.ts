@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, snapshot, untrack } from 'solid-js';
+import { createEffect, createMemo, createSignal, onCleanup, snapshot, untrack } from 'solid-js';
 import {
   fetchAttachment,
   fetchChoiceData,
@@ -79,13 +79,19 @@ export function createReferenceLookup(options: ReferenceLookupOptions) {
   createEffect(key, (asked) => {
     const current = untrack(request);
     if (!asked || !current) return;
+    // An answer to a search that has been replaced is dropped: stored, it
+    // would take the place of the current search's answer.
+    let replaced = false;
     const timer = setTimeout(() => {
       lookupReferences({ ...current, instance: instance() }).then(
-        (found) => setAnswer({ key: asked, options: found, error: null }),
-        (error: unknown) => setAnswer({ key: asked, options: [], error: messageOf(error) }),
+        (found) => replaced || setAnswer({ key: asked, options: found, error: null }),
+        (error: unknown) => replaced || setAnswer({ key: asked, options: [], error: messageOf(error) }),
       );
     }, options.debounceMs ?? 250);
-    return () => clearTimeout(timer);
+    return () => {
+      replaced = true;
+      clearTimeout(timer);
+    };
   });
 
   const answered = () => key() !== '' && answer().key === key();
@@ -216,10 +222,15 @@ export function createDependentChoices(options: {
   const [refreshed, setRefreshed] = createSignal<Record<string, Refreshed>>({});
   const requests = new Map<string, Omit<Refreshed, 'options'>>();
 
+  // Called from the effect's callback and from answers that arrive later:
+  // neither follows the values it reads.
+  const valueNow = (field: string) => untrack(() => choiceValue(options.data(), field));
   const clearIfNotIn = (field: string, choices: Option[]) => {
-    const value = choiceValue(options.data(), field);
-    if (value && !choices.some((choice) => choice.value === value)) options.onClear(field);
+    const value = valueNow(field);
+    if (value && !choices.some((choice) => choice.value === value)) untrack(() => options.onClear(field));
   };
+  // An answer that arrives after the form is gone finds no request to match.
+  onCleanup(() => requests.clear());
 
   createEffect(
     () => ({ form: options.form(), changed: changed() }),
@@ -230,7 +241,7 @@ export function createDependentChoices(options: {
         requests.delete(field);
         if (request.form !== form) continue;
         // The controlling field went back to what was loaded: so do the choices.
-        if (choiceValue(options.data(), field) !== choiceValue(form.data, field)) {
+        if (valueNow(field) !== choiceValue(form.data, field)) {
           clearIfNotIn(field, optionsOf(form.schema.properties?.[field] as JSONSchema));
         }
         setRefreshed(({ [field]: _dropped, ...rest }) => rest);
@@ -241,13 +252,15 @@ export function createDependentChoices(options: {
         const request = { form, controllingValue };
         requests.set(field, request);
         const isLatest = () => requests.get(field) === request;
-        fetchChoiceData({
-          table: options.table(),
-          field,
-          sysId: options.sysId(),
-          serializedChanges: JSON.stringify({ [controllingField]: controllingValue }),
-          instance: instance(),
-        }).then(
+        fetchChoiceData(
+          untrack(() => ({
+            table: options.table(),
+            field,
+            sysId: options.sysId(),
+            serializedChanges: JSON.stringify({ [controllingField]: controllingValue }),
+            instance: instance(),
+          })),
+        ).then(
           (choices) => {
             if (!isLatest()) return;
             setRefreshed((prev) => ({ ...prev, [field]: { ...request, options: choices } }));

@@ -107,8 +107,11 @@ export function NotificationMessage(props: NotificationMessageProps): JSX.Elemen
           <Icon path={paths.cross} />
         </button>
       </Show>
-      <Show when={timed()}>
-        <span class="ds-notification__timer" style={{ '--_duration': `${props.autoDismiss}ms` }} aria-hidden="true" />
+      {/* Keyed on the time: a new element is how its CSS animation starts over. */}
+      <Show when={timed() && props.autoDismiss} keyed>
+        {(duration) => (
+          <span class="ds-notification__timer" style={{ '--_duration': `${duration}ms` }} aria-hidden="true" />
+        )}
       </Show>
     </div>
   );

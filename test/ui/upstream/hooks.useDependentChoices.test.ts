@@ -167,8 +167,7 @@ describe('useDependentChoices: responses for a previous form', () => {
     expect(result.pending()).toEqual([]);
   });
 
-  // Upstream forgets its requests when it unmounts, so a late answer does nothing; ours still calls `onClear` after its root is disposed, for a value the late choices do not hold.
-  it.fails('ignores a response that arrives after the hook unmounts', async () => {
+  it('ignores a response that arrives after the hook unmounts', async () => {
     const { unmount, onClear } = renderWithSoftware();
 
     unmount();
@@ -186,8 +185,7 @@ describe('useDependentChoices: a controlling value that loaded choices before', 
       .mockImplementation(() => new Promise(() => {}));
   });
 
-  // Upstream's assertions hold here, and it warns of nothing; ours trips Solid's STRICT_READ_UNTRACKED when the controlling field goes back to its loaded value, because the effect's callback reads `options.data()`.
-  it.fails('blocks a save while the choices reload', async () => {
+  it('blocks a save while the choices reload', async () => {
     const said = expectConsole();
     const form = hardwareMonitorForm();
     const { rerender, result } = dependentChoices({ form, data: form.data }, vi.fn());

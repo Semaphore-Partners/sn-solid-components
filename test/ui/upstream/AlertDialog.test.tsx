@@ -70,8 +70,7 @@ describe('AlertDialogContent', () => {
       expect(screen.getByRole('alertdialog')).toBeInTheDocument();
     });
 
-    // Upstream names the button by its text; ours (Kobalte's CloseButton) carries aria-label="Dismiss", which replaces that name.
-    it.fails('closes when Cancel is clicked', async () => {
+    it('closes when Cancel is clicked', async () => {
       render(() => (
         <AlertDialog>
           <AlertDialogTrigger>Open</AlertDialogTrigger>
@@ -188,8 +187,7 @@ describe('AlertDialogFooter', () => {
 });
 
 describe('AlertDialogAction', () => {
-  // Upstream names the button by its text; ours (Kobalte's CloseButton) carries aria-label="Dismiss", which replaces that name.
-  it.fails('renders as a button', () => {
+  it('renders as a button', () => {
     render(() => (
       <OpenAlertDialog>
         <AlertDialogAction>Confirm</AlertDialogAction>

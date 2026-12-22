@@ -103,8 +103,7 @@ describe('Badge', () => {
       expect(document.querySelector('.ds-badge__sr-label')).toBeNull();
     });
 
-    // Upstream renders only the dot's aria-hidden span when there are no children; ours also renders an empty aria-hidden wrapper for the absent children.
-    it.fails('adds no empty wrapper to a dot-only badge', () => {
+    it('adds no empty wrapper to a dot-only badge', () => {
       render(() => <Badge data-testid="badge" aria-label="Online" dot />);
       expect(screen.getByTestId('badge').querySelectorAll('[aria-hidden]')).toHaveLength(1);
     });

@@ -24,8 +24,7 @@ describe('Skeleton', () => {
     expect(bar).toHaveAttribute('aria-hidden', 'true');
   });
 
-  // Upstream takes a number for a size and writes it as pixels (40 is `40px`); ours is typed for strings only and drops a number, leaving no height.
-  it.fails('applies width, height and radius as inline styles', () => {
+  it('applies width, height and radius as inline styles', () => {
     const { container } = render(() => <Skeleton width="8rem" height={40 as unknown as string} radius="50%" />);
     const style = (container.firstElementChild as HTMLElement).style;
     expect([style.width, style.height, style.borderRadius]).toEqual(['8rem', '40px', '50%']);

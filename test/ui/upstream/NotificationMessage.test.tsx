@@ -245,8 +245,7 @@ describe('NotificationMessage autoDismiss', () => {
     expect(card).toHaveAttribute('data-paused');
   });
 
-  // Upstream replaces the timer bar's element when `autoDismiss` changes, so its CSS animation starts over; ours keeps the element and only updates `--_duration`.
-  it.fails('restarts the timer bar when the time changes', () => {
+  it('restarts the timer bar when the time changes', () => {
     const [time, setTime] = createSignal(3000);
     const { container } = render(() => (
       <NotificationMessage autoDismiss={time()} onDismiss={vi.fn()}>

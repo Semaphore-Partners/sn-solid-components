@@ -72,8 +72,7 @@ describe('PopoverContent', () => {
       expect(screen.getByRole('dialog')).toBeInTheDocument();
     });
 
-    // Upstream names the button by its text; ours (Kobalte's CloseButton) carries aria-label="Dismiss", which replaces that name.
-    it.fails('closes when PopoverClose is clicked', async () => {
+    it('closes when PopoverClose is clicked', async () => {
       render(() => (
         <Popover>
           <PopoverTrigger>Open</PopoverTrigger>

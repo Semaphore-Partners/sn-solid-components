@@ -4,6 +4,8 @@ import { createContext, useContext } from 'solid-js';
 export interface FieldA11y {
   /** The control's id, which the field's label points at. */
   id: string;
+  /** The id of the field's label, for a control a `<label for>` cannot name. */
+  labelId?: string;
   /** The id of the field's hint, when it has one. */
   hintId?: string;
   /** Ids of everything that describes the control: hint and error. */

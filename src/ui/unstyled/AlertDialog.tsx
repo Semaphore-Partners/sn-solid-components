@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { usePortalMount } from './PortalMountProvider';
 import * as KAlertDialog from '@kobalte/core/alert-dialog';
 import { useDialogContext } from '@kobalte/core/dialog';
+import { UNNAMED_CLOSE } from './Dialog';
 import type { PolymorphicProps } from '@kobalte/core/polymorphic';
 
 const stateOf = () => (useDialogContext().isOpen() ? 'open' : 'closed');
@@ -11,7 +12,9 @@ const stateOf = () => (useDialogContext().isOpen() ? 'open' : 'closed');
  * A dialog that interrupts for an answer: it has no close button in the
  * corner and a click outside does not dismiss it. Holds the open state.
  */
-export const AlertDialog = KAlertDialog.Root;
+export function AlertDialog(props: AlertDialogProps): JSX.Element {
+  return <KAlertDialog.Root translations={UNNAMED_CLOSE} {...props} />;
+}
 export type AlertDialogProps = KAlertDialog.AlertDialogRootProps;
 
 export const AlertDialogTrigger = KAlertDialog.Trigger;

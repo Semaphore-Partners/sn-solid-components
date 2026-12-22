@@ -50,8 +50,7 @@ describe('urlWidget', () => {
     expect(setValue).toHaveBeenCalledWith('https://new.com');
   });
 
-  // Upstream puts the schema's maxLength on the input as `maxlength`; ours sets no maxlength on a url input.
-  it.fails('forwards maxLength from schema', () => {
+  it('forwards maxLength from schema', () => {
     const { container } = render(() =>
       urlWidget(makeCtx({ schema: { type: 'string', format: 'uri', maxLength: 200 } })),
     );

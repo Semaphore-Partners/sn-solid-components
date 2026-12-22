@@ -34,9 +34,7 @@ function Consumer() {
 }
 
 describe('useFormContext', () => {
-  // Upstream's message is "[ui] useFormContext must be used inside <NowForm>."; ours throws too, but says
-  // "useFormContext must be used inside a NowForm".
-  it.fails('throws when used outside a FormContext.Provider', () => {
+  it('throws when used outside a FormContext.Provider', () => {
     render(() => (
       <Errored fallback={(error) => <div data-testid="thrown">{(error() as Error).message}</div>}>
         <Consumer />

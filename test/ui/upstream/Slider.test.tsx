@@ -123,8 +123,7 @@ describe('Slider', () => {
       expect(t2).toHaveAccessibleName('Value 2');
     });
 
-    // Upstream keeps aria-label on the root as well as the thumb; ours moves it to the thumb and leaves the root without one.
-    it.fails('still applies aria-label to the root', () => {
+    it('still applies aria-label to the root', () => {
       const { container } = render(() => <Slider aria-label="Age in days" />);
       expect(container.firstChild).toHaveAttribute('aria-label', 'Age in days');
     });
@@ -143,8 +142,7 @@ describe('Slider', () => {
       expect(sliderThumb()).toHaveAccessibleName('Age in days');
     });
 
-    // Upstream points the root's aria-labelledby at the visible label; ours labels only the thumb, and the root has no aria-labelledby.
-    it.fails('labels the root from the visible label', () => {
+    it('labels the root from the visible label', () => {
       const { container } = render(() => <Slider label="Age in days" />);
       const root = container.querySelector('.ds-slider');
       const labelId = screen.getByText('Age in days').id;

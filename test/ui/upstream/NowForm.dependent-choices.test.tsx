@@ -5,10 +5,9 @@
  * Changed for Solid: the toggle's state is a signal and the conditional
  * `NowField` a `<Show>`; `act` around resolving a promise is the resolve,
  * then a turn of the event loop.
- * A choice field is found by its label, not by `role="combobox"` and
- * accessible name: ours takes its accessible name from its value
- * (`aria-labelledby` the value's span), where upstream's is named by the label.
- * That difference is real and is not otherwise tested here.
+ * A choice field's accessible name is its label and then its value
+ * ("Subcategory Monitor"), as Kobalte names a select; upstream's is the label
+ * alone. So a field is found by a name that starts with its label.
  * Left out: nothing.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -57,14 +56,9 @@ async function settle() {
   flush();
 }
 
-// Upstream finds a choice field as `getByRole('combobox', { name })`. Ours has
-// the role but is named by its value ("Monitor"), not its label, so these find
-// it by its label instead. See the header.
+// Upstream's `getByRole('combobox', { name })`, for a name that goes on to the value. See the header.
 function combobox(name: string): HTMLElement {
-  const label = screen.getByText(name, { selector: 'label' }) as HTMLLabelElement;
-  const control = document.getElementById(label.htmlFor);
-  if (control?.getAttribute('role') !== 'combobox') throw new Error(`expected "${name}" to label a combobox`);
-  return control;
+  return screen.getByRole('combobox', { name: (accessible) => accessible === name || accessible.startsWith(`${name} `) });
 }
 const findCombobox = (name: string) => waitFor(() => combobox(name));
 
@@ -277,9 +271,7 @@ describe('NowForm: dependent choice fields', () => {
     });
   });
 
-  // Upstream's assertions hold, but on the way ours trips Solid's STRICT_READ_UNTRACKED
-  // development warning ("subcategory" and "form" read in an effect's callback), which no test here may do.
-  it.fails('clears a refreshed choice when the controlling value returns to the loaded value', async () => {
+  it('clears a refreshed choice when the controlling value returns to the loaded value', async () => {
     const said = expectConsole();
     const { container } = render(() => <FormWithToggle />);
     await findCombobox('Subcategory');

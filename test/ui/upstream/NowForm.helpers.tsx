@@ -95,15 +95,9 @@ export function submitForm(container: HTMLElement) {
   fireEvent.submit(form);
 }
 
-/**
- * A button of the confirm dialog, by its text. Upstream finds it by role and
- * name; ours carries `aria-label="Dismiss"` on both buttons, so its name is
- * not its text. The tests of the dialog itself (NowForm.test.tsx, "actions
- * footer") keep upstream's query and record that difference; a test of what
- * the confirmed action then does uses this.
- */
+/** A button of the confirm dialog: upstream's `within(dialog).getByRole('button', { name })`. */
 export function dialogButton(dialog: HTMLElement, text: string): HTMLElement {
-  return within(dialog).getByText(text, { selector: 'button' });
+  return within(dialog).getByRole('button', { name: text });
 }
 
 /** A query whose miss should read as a failed expectation, not a null deref. */

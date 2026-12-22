@@ -289,8 +289,7 @@ describe('useReferenceLookup', () => {
   });
 
   describe('stale request handling', () => {
-    // Upstream drops an answer to a search that has been replaced; ours stores it over the current search's answer, so the options go back to empty and `loading` to true, and stay so.
-    it.fails('ignores a success response from a superseded request', async () => {
+    it('ignores a success response from a superseded request', async () => {
       vi.useFakeTimers();
 
       let resolveFirst!: (v: typeof mockOptions) => void;
@@ -337,8 +336,7 @@ describe('useReferenceLookup', () => {
       vi.useRealTimers();
     });
 
-    // Upstream drops a failure of a search that has been replaced; ours stores it over the current search's answer, so the options go back to empty and `loading` to true (its error is not shown).
-    it.fails('ignores an error from a superseded request', async () => {
+    it('ignores an error from a superseded request', async () => {
       vi.useFakeTimers();
 
       let rejectFirst!: (e: unknown) => void;

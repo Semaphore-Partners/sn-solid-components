@@ -1,4 +1,4 @@
-import { omit, Show } from 'solid-js';
+import { children, omit, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
 export type BadgeTone = 'neutral' | 'accent' | 'positive' | 'negative' | 'caution' | 'outline';
@@ -33,6 +33,7 @@ const visuallyHidden: JSX.CSSProperties = {
 export function Badge(props: BadgeProps): JSX.Element {
   const rest = omit(props, 'tone', 'size', 'dot', 'class', 'children', 'aria-label');
   const hiddenLabel = () => (props['aria-label'] && !props.role ? props['aria-label'] : undefined);
+  const content = children(() => props.children);
   return (
     <span
       class={['ds-badge', `ds-badge--${props.tone ?? 'neutral'}`, `ds-badge--${props.size ?? 'sm'}`, props.class]}
@@ -42,10 +43,13 @@ export function Badge(props: BadgeProps): JSX.Element {
       <Show when={props.dot}>
         <span class="ds-badge__dot" aria-hidden="true" />
       </Show>
-      <Show when={hiddenLabel()} fallback={props.children}>
+      <Show when={hiddenLabel()} fallback={content()}>
         {(label) => (
           <>
-            <span aria-hidden="true">{props.children}</span>
+            {/* A badge that is only a dot has nothing to hide. */}
+            <Show when={content.toArray().length > 0}>
+              <span aria-hidden="true">{content()}</span>
+            </Show>
             <span class="ds-badge__sr-label" style={visuallyHidden}>
               {label()}
             </span>

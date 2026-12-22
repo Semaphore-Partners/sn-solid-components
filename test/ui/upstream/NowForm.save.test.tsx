@@ -147,8 +147,7 @@ describe('NowForm: what Save sends', () => {
     expect(savedPayload()).toEqual({ description: 'Edited' });
   });
 
-  // Upstream sends a number field's text as typed; ours parses it to a JS number first (so 9007199254740995 goes out as 9007199254740996).
-  it.fails.each([
+  it.each([
     ['Decimal', 'decimal', '9999999.99'],
     ['Decimal', 'decimal', '10000000.5'],
     ['Decimal', 'decimal', '0.001'],
@@ -165,8 +164,7 @@ describe('NowForm: what Save sends', () => {
     expect(savedPayload()).toEqual({ [field]: typed });
   });
 
-  // Upstream sends an untouched integer of a new record as text ("43"); ours sends the number 43.
-  it.fails('sends every field when it creates a record', async () => {
+  it('sends every field when it creates a record', async () => {
     vi.mocked(saveRecord).mockResolvedValue({ ...saved, sysId: 'new1' });
     const { container } = await renderLoadedRecord();
     edit(screen.getByLabelText('Description'), 'New description');

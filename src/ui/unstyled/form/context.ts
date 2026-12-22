@@ -29,7 +29,7 @@ export const FormContext = createContext<FormContextValue | null>(null);
 /** The surrounding `NowForm`, for a widget that needs more than its own field. */
 export function useFormContext(): FormContextValue {
   const context = useContext(FormContext);
-  if (!context) throw new Error('useFormContext must be used inside a NowForm');
+  if (!context) throw new Error('[ui] useFormContext must be used inside <NowForm>.');
   return context;
 }
 

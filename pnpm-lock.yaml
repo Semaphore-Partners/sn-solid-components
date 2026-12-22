@@ -12,8 +12,8 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)
       '@servicenow/ui-sdk':
-        specifier: ^1.0.0
-        version: 1.0.0
+        specifier: ^1.0.1
+        version: 1.0.1
     devDependencies:
       '@babel/core':
         specifier: ^7.29.17
@@ -187,8 +187,8 @@ importers:
         specifier: ^19.4.2
         version: 19.4.2
       '@servicenow/ui-react':
-        specifier: 1.0.0
-        version: 1.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 1.0.1
+        version: 1.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@servicenow/ui-renderer-default':
         specifier: ^19.4.2
         version: 19.4.2
@@ -1782,8 +1782,8 @@ packages:
   '@servicenow/ui-metrics@24.1.1':
     resolution: {integrity: sha512-83531Q9nHFID30xyWYhM1eKaKdJYor8qGjAEpNgkjl9ElnygnYcPcFePcqXhXvZ8X4BpIpjxxGL5xMv8goBJlg==}
 
-  '@servicenow/ui-react@1.0.0':
-    resolution: {integrity: sha512-+F8ay4qndv4w0HFlxL8YC8DJEBkuCu4Rfn5HZDMdx7L4NtdBPV8Ji1mYhpHnv3mB5dKC9BRwB1O3a9LA1e5edw==}
+  '@servicenow/ui-react@1.0.1':
+    resolution: {integrity: sha512-egroa7CuHJ9UpJZ/qjKHca4hAldKtZCZdtD6+YGyZPYwODUmT7oI5noVDMKPhicbfSHCmjbQ8mR8AaBDyBzguw==}
     peerDependencies:
       '@types/react': ^19.2.0
       react: ^19.2.0
@@ -1800,8 +1800,8 @@ packages:
     resolution: {integrity: sha512-URjDbAa+fNmVLvW9ldGGeqM7dWxyP93ZbtiAuZW2ec8L2PODW61O2MV8VHecHf24I822z8t6R/iFzdfmXnZ6bQ==}
     engines: {node: '>=8.4.0', npm: '>=5.3.0'}
 
-  '@servicenow/ui-sdk@1.0.0':
-    resolution: {integrity: sha512-Lx5S6+eN9MSJA88A0ng1fdY0eXJqJXI9QYRUPjTEIaBRCfboLO6LJVlForVvUrpaxzVS3enwGZCvasH4C/F+PA==}
+  '@servicenow/ui-sdk@1.0.1':
+    resolution: {integrity: sha512-hbLLLUXe48x+wbz9oPo1M4upEyXp47//WoavmpXFdJYsW+jc9nagSI2eIYC44lb65bAtqlZqohoEJ6wjlNzprA==}
 
   '@servicenow/ui-testing-helpers@19.0.0':
     resolution: {integrity: sha512-pvk/5MU0pKj4Qn/ZfJMZqN9hridW7zdKNc4h92+y1Z5EpB7LsUmXh6HOq7K5EC3Hwekut8kB12QxbtwNqfUGtg==}
@@ -4914,7 +4914,7 @@ snapshots:
       '@servicenow/ui-config': 24.1.1
       '@servicenow/ui-utils': 24.1.1
 
-  '@servicenow/ui-react@1.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@servicenow/ui-react@1.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@radix-ui/react-accordion': 1.2.13(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-alert-dialog': 1.1.16(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -4939,7 +4939,7 @@ snapshots:
       '@radix-ui/react-toggle': 1.1.11(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-toggle-group': 1.1.12(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-tooltip': 1.2.9(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@servicenow/ui-sdk': 1.0.0
+      '@servicenow/ui-sdk': 1.0.1
       '@types/json-schema': 7.0.15
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -4957,7 +4957,7 @@ snapshots:
       snabbdom: 0.7.1
       snabbdom-signature: 0.0.3
 
-  '@servicenow/ui-sdk@1.0.0':
+  '@servicenow/ui-sdk@1.0.1':
     dependencies:
       '@types/json-schema': 7.0.15
       sn-http-request: 24.0.3

@@ -2226,9 +2226,7 @@ describe('NowForm — table mode', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Assign to me' }));
     }
 
-    // Upstream shows the messages a UI action's run returns (`result.messages`, new in @servicenow/ui-sdk 1.0.1);
-    // ours, on SDK 1.0.0 whose result has no such field, shows nothing for a run that did not throw.
-    it.fails("shows the message an action's script pushed while refusing", async () => {
+    it("shows the message an action's script pushed while refusing", async () => {
       vi.mocked(executeFormAction).mockResolvedValueOnce({
         record: { sys_id: 'abc123', table: 'incident' },
         messages: [

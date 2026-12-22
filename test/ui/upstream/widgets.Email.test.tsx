@@ -48,8 +48,7 @@ describe('emailWidget', () => {
     expect(setValue).toHaveBeenCalledWith('new@example.com');
   });
 
-  // Upstream puts the schema's maxLength on the input as `maxlength`; ours sets no maxlength on an email input.
-  it.fails('forwards maxLength from schema', () => {
+  it('forwards maxLength from schema', () => {
     render(() => emailWidget(makeCtx({ schema: { type: 'string', format: 'email', maxLength: 128 } })));
     expect(screen.getByRole('textbox')).toHaveAttribute('maxlength', '128');
   });
@@ -59,8 +58,7 @@ describe('emailWidget', () => {
     expect(screen.getByRole('textbox')).not.toHaveAttribute('maxlength');
   });
 
-  // Upstream puts the schema's pattern on the input as `pattern`; ours sets no pattern on an email input.
-  it.fails('forwards pattern from schema', () => {
+  it('forwards pattern from schema', () => {
     render(() => emailWidget(makeCtx({ schema: { type: 'string', format: 'email', pattern: '.+@.+' } })));
     expect(screen.getByRole('textbox')).toHaveAttribute('pattern', '.+@.+');
   });

@@ -141,8 +141,7 @@ describe('options replace rather than merge', () => {
 });
 
 describe('stability', () => {
-  // Upstream's provider treats a new options object with the same `baseUrl` as the same instance and loads once; ours hands the object through as given, so each new object loads the list again (3 loads).
-  it.fails('survives a re-render with a fresh object and fresh closures', async () => {
+  it('survives a re-render with a fresh object and fresh closures', async () => {
     // A new options object for each token; only the token inside it differs.
     const optionsFor = (token: string): InstanceOptions => ({
       baseUrl: INSTANCE_A,

@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, createUniqueId, For, Match, Show, Switch } from 'solid-js';
+import { createEffect, createMemo, createSignal, createUniqueId, For, Match, Show, Switch, untrack } from 'solid-js';
 import { Portal } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
 import { usePortalMount } from './PortalMountProvider';
@@ -127,7 +127,7 @@ export function Typeahead<T extends TypeaheadOption = TypeaheadOption>(props: Ty
     return () => document.removeEventListener('pointerdown', onPointerDown, true);
   });
   createEffect(active, (index) => {
-    if (index >= 0) elementById(panel(), optionId(index))?.scrollIntoView?.({ block: 'nearest' });
+    if (index >= 0) elementById(untrack(panel), untrack(() => optionId(index)))?.scrollIntoView?.({ block: 'nearest' });
   });
 
   return (

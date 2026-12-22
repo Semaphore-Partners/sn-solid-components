@@ -295,8 +295,7 @@ describe('NowForm — schema mode', () => {
       ).not.toBeInTheDocument();
     });
 
-    // Upstream's confirm dialog buttons are named by their text; ours both carry aria-label="Dismiss", so neither is found by name.
-    it.fails('renders Delete in schema mode when onDelete is provided and runs it after AlertDialog confirm', async () => {
+    it('renders Delete in schema mode when onDelete is provided and runs it after AlertDialog confirm', async () => {
       const onDelete = vi.fn();
       render(() => (
         <NowForm
@@ -324,8 +323,7 @@ describe('NowForm — schema mode', () => {
       );
     });
 
-    // Upstream's confirm dialog buttons are named by their text; ours both carry aria-label="Dismiss", so neither is found by name.
-    it.fails('does not run a confirmed action when the user cancels the dialog', async () => {
+    it('does not run a confirmed action when the user cancels the dialog', async () => {
       const onDelete = vi.fn();
       render(() => (
         <NowForm schema={simpleSchema} actions={{ delete: { onDelete } }} />
@@ -359,8 +357,7 @@ describe('NowForm — schema mode', () => {
       );
     });
 
-    // Upstream's confirm dialog buttons are named by their text; ours both carry aria-label="Dismiss", so neither is found by name.
-    it.fails('confirms Delete with a primary button', async () => {
+    it('confirms Delete with a primary button', async () => {
       render(() => (
         <NowForm
           schema={simpleSchema}
@@ -377,8 +374,7 @@ describe('NowForm — schema mode', () => {
       ).toHaveClass('ds-button--primary');
     });
 
-    // Upstream's confirm dialog buttons are named by their text; ours both carry aria-label="Dismiss", so neither is found by name.
-    it.fails("uses a custom action's confirmVariant when set", async () => {
+    it("uses a custom action's confirmVariant when set", async () => {
       render(() => (
         <NowForm
           schema={simpleSchema}
