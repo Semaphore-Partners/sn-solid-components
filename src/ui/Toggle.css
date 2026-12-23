@@ -1,0 +1,59 @@
+@layer ui {/* Horizon selection pill. */.ds-toggle {
+	all: unset;
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--ds-space-1);
+	height: 32px;
+	padding: 0 var(--ds-space-3);
+	background: var(--ds-bg-surface);
+	color: var(--ds-text-primary);
+	border: var(--ds-border-width) solid var(--ds-border-subtle);
+	border-radius: var(--ds-radius-full);
+	font-family: inherit;
+	font-size: var(--ds-font-size-md);
+	font-weight: var(--ds-font-weight-regular);
+	cursor: pointer;
+	transition:
+		background-color var(--ds-duration-fast) var(--ds-easing-standard),
+		color var(--ds-duration-fast) var(--ds-easing-standard),
+		border-color var(--ds-duration-fast) var(--ds-easing-standard);
+}.ds-toggle:hover:not([data-disabled]) {
+	background: var(--ds-color-neutral-4);
+}.ds-toggle:active:not([data-disabled]) {
+	background: var(--ds-color-neutral-5);
+}.ds-toggle:focus-visible {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+}/* Accent fill, like a primary button, so "on" can't be mistaken for hover. */.ds-toggle[data-state="on"] {
+	background: var(--ds-color-accent-7);
+	color: var(--ds-text-inverse);
+	border-color: transparent;
+}.ds-toggle[data-state="on"]:hover:not([data-disabled]) {
+	background: var(--ds-color-accent-8);
+}.ds-toggle[data-state="on"]:active:not([data-disabled]) {
+	background: var(--ds-color-accent-9);
+}.ds-toggle[data-disabled] {
+	opacity: var(--ds-opacity-disabled);
+	cursor: not-allowed;
+}/* ----- Toggle group: segmented pill -----
+   Items keep the standalone toggle's look (white when off, accent fill when
+   on, same hover/pressed), joined into one pill: only the outer ends are
+   rounded, and neighbouring borders overlap so each divider is one border wide. */.ds-toggle-group {
+	display: inline-flex;
+}.ds-toggle-group .ds-toggle {
+	border-radius: 0;
+}.ds-toggle-group .ds-toggle + .ds-toggle {
+	margin-inline-start: calc(-1 * var(--ds-border-width));
+}.ds-toggle-group .ds-toggle:first-child {
+	border-start-start-radius: var(--ds-radius-full);
+	border-end-start-radius: var(--ds-radius-full);
+}.ds-toggle-group .ds-toggle:last-child {
+	border-start-end-radius: var(--ds-radius-full);
+	border-end-end-radius: var(--ds-radius-full);
+}/* Lift the focused item so its ring isn't covered by its neighbour. */.ds-toggle-group .ds-toggle:focus-visible {
+	position: relative;
+	z-index: 1;
+}
+}

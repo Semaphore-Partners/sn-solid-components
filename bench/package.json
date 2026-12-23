@@ -1,0 +1,7 @@
+{
+  "name": "sn-solid-components-bench",
+  "private": true,
+  "type": "module",
+  "description": "Marks the benchmark pages as having side effects: the library's own package.json says its modules have none, which would drop the element imports.",
+  "sideEffects": true
+}

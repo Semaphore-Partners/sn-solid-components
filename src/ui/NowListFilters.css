@@ -1,0 +1,348 @@
+@layer ui {/* ─── column filters ─── *//* Caption toolbar's icon-only buttons: Refresh, Edit columns, Show/Hide
+   filters — Horizon ghost buttons at sm (32px). `position: relative` anchors
+   the Show/Hide filters button's applied-filter-count badge (an absolutely
+   positioned overlay, see below). */.ds-list__toolbar-btn {
+	appearance: none;
+	background: none;
+	border: var(--ds-border-width) solid transparent;
+	border-radius: var(--ds-radius-sm);
+	box-sizing: border-box;
+	min-width: 32px;
+	height: 32px;
+	padding: 0 var(--ds-space-2);
+	font: inherit;
+	font-size: var(--ds-font-size-md);
+	color: var(--ds-text-primary);
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--ds-space-2);
+	position: relative;
+	transition: background-color 100ms linear;
+}.ds-list__toolbar-btn:hover {
+	background: var(--ds-bg-hover);
+}.ds-list__toolbar-btn:focus-visible {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+}/* Show/Hide filters is the only toolbar button that's a toggle (Refresh and
+   Edit columns are one-shot actions, so they never carry `aria-pressed`):
+   filled neutral chip while the filter row is showing. */.ds-list__toolbar-btn[aria-pressed="true"] {
+	background: var(--ds-bg-active);
+}/* Applied-filter count `Badge` on the Show/Hide filters toolbar button.
+   `.ds-badge.ds-list__filter-badge` overrides `.ds-badge`. */.ds-badge.ds-list__filter-badge {
+	position: absolute;
+	top: -0.375rem;
+	right: -0.375rem;
+	min-width: 1rem;
+	height: 1rem;
+	padding: 0 var(--ds-space-1);
+	background: var(--ds-color-accent-7);
+	color: var(--ds-text-inverse);
+	/* Horizon badge xs: 10px */
+	font-size: 0.625rem;
+	line-height: 1rem;
+	justify-content: center;
+}/* Filter row: a second header row of per-column operator/value controls,
+   quietly tinted to read as a band below the labels. Bottom-aligned so a
+   choice column, which drops the operator row (see `useChoiceFilterOptions`),
+   lines its value control up with its siblings' value controls rather than
+   their operator pickers. */.ds-list__filter-row .ds-list__filter-cell {
+	padding: var(--ds-space-2) var(--ds-space-3);
+	vertical-align: bottom;
+	background: var(--ds-bg-subtle);
+	border-bottom: var(--ds-border-width) solid var(--ds-border-subtle);
+}.ds-list__filter-gutter {
+	background: var(--ds-bg-subtle);
+	border-bottom: var(--ds-border-width) solid var(--ds-border-subtle);
+}/* Show/hide animation. The row stays mounted (inert while closed); each cell
+   collapses its vertical padding and border, and its content collapses via a
+   0fr/1fr grid track so the height animates without measuring. */.ds-list__filter-row > th {
+	transition:
+		padding-top var(--ds-duration-normal) var(--ds-easing-standard),
+		padding-bottom var(--ds-duration-normal) var(--ds-easing-standard),
+		border-bottom-width var(--ds-duration-normal) var(--ds-easing-standard);
+}.ds-list__filter-row[data-state="closed"] > th {
+	padding-top: 0;
+	padding-bottom: 0;
+	border-bottom-width: 0;
+}.ds-list__filter-collapse {
+	display: grid;
+	grid-template-rows: 1fr;
+	transition:
+		grid-template-rows var(--ds-duration-normal) var(--ds-easing-standard),
+		opacity var(--ds-duration-normal) var(--ds-easing-standard);
+}.ds-list__filter-row[data-state="closed"] .ds-list__filter-collapse {
+	grid-template-rows: 0fr;
+	opacity: 0;
+}/* Clips the content vertically while collapsing. `clip` (not `hidden`) on the
+   y axis only: it doesn't create a scroll container, so the controls keep
+   their min-content width and wide tables still scroll horizontally. The
+   padding/negative-margin pair leaves room so focus rings aren't clipped. */.ds-list__filter-collapse-inner {
+	min-height: 0;
+	overflow-x: visible;
+	overflow-y: clip;
+	padding-block: var(--ds-space-1);
+	margin-block: calc(-1 * var(--ds-space-1));
+}/* The leading gutter stays mounted while filters are enabled. When it only
+   exists for the filter row's "Clear all filters" button and the row is hidden,
+   the table gets `data-gutter-collapsed`: the gutter cells drop their inline
+   padding and their `width: 1%` (from NowList.css, which would otherwise leave
+   a blank percentage-width column), and the (fixed-width) button narrows to
+   zero, so the column narrows smoothly instead of the other columns jumping
+   sideways. A 0fr/1fr column track doesn't work here: inside an auto-sized
+   table cell it resolves to the item's minimum width and clips the button
+   even while open. */.ds-list__table .ds-list__gutter-th,
+.ds-list__table .ds-list__gutter-cell {
+	transition:
+		padding-left var(--ds-duration-normal) var(--ds-easing-standard),
+		padding-right var(--ds-duration-normal) var(--ds-easing-standard),
+		padding-top var(--ds-duration-normal) var(--ds-easing-standard),
+		padding-bottom var(--ds-duration-normal) var(--ds-easing-standard),
+		border-bottom-width var(--ds-duration-normal) var(--ds-easing-standard),
+		width var(--ds-duration-normal) var(--ds-easing-standard);
+}.ds-list__table[data-gutter-collapsed] .ds-list__gutter-th,
+.ds-list__table[data-gutter-collapsed] .ds-list__gutter-cell {
+	width: 0;
+	padding-left: 0;
+	padding-right: 0;
+}.ds-list__filter-gutter .ds-list__filter-remove,
+.ds-list__filter-gutter .ds-list__filter-remove-slot {
+	transition: width var(--ds-duration-normal) var(--ds-easing-standard);
+}.ds-list__table[data-gutter-collapsed]
+	.ds-list__filter-gutter
+	:is(.ds-list__filter-remove, .ds-list__filter-remove-slot) {
+	width: 0;
+}/* Clip both axes here so the narrowing button's icon doesn't spill out; the
+   inline padding/margin pair keeps its focus ring visible while open. */.ds-list__filter-gutter .ds-list__filter-collapse-inner {
+	overflow: clip;
+	padding-inline: var(--ds-space-1);
+	margin-inline: calc(-1 * var(--ds-space-1));
+}/* One column's filter control: operator picker stacked over the value row.
+   Choice columns drop the operator row; the cell's `vertical-align: bottom`
+   (above) keeps their value control aligned with sibling columns'. */.ds-list__filter {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ds-space-2);
+	min-width: 8rem;
+}.ds-list__filter-op {
+	display: flex;
+	align-items: center;
+	gap: var(--ds-space-2);
+	font-size: var(--ds-font-size-xs);
+	color: var(--ds-text-tertiary);
+}.ds-list__filter-op-label {
+	font-weight: var(--ds-font-weight-regular);
+}/* Operator picker: the shared Select trigger as a Horizon ghost xs (24px)
+   button (mirrors the pager's pagesize-trigger override). Both classes →
+   wins regardless of stylesheet concatenation order. */.ds-select-trigger.ds-list__filter-op-trigger {
+	min-width: 0;
+	height: 24px;
+	padding: 0 var(--ds-space-2);
+	border-color: transparent;
+	border-radius: var(--ds-radius-sm);
+	background: transparent;
+	font-size: var(--ds-font-size-sm);
+	font-weight: var(--ds-font-weight-regular);
+	color: var(--ds-text-primary);
+}.ds-select-trigger.ds-list__filter-op-trigger:hover:not([data-disabled]) {
+	border-color: transparent;
+	background: var(--ds-bg-hover);
+}/* Compact dropdowns (operator picker + pager page-size): their triggers are
+   narrow, and the base `.ds-select-content` ties the menu width to the trigger
+   — squeezing the options so they wrap onto the fixed-height rows and overlap
+   (or leaving the menu awkwardly mis-sized). Size these menus to their content
+   instead, but never narrower than the trigger. Both classes → wins over
+   `.ds-select-content` regardless of stylesheet order. */.ds-select-content.ds-list__filter-op-content,
+.ds-select-content.ds-list__pagesize-content {
+	width: max-content;
+	min-width: var(--radix-select-trigger-width);
+}/* Operator labels are long ("does not contain"): keep each on one line and cap
+   the overall width. */.ds-list__filter-op-content {
+	max-width: 16rem;
+}.ds-list__filter-op-content .ds-select-item {
+	white-space: nowrap;
+}/* Value input + remove button. */.ds-list__filter-control {
+	display: flex;
+	align-items: center;
+	gap: var(--ds-space-1);
+}/* Value input: Horizon input at sm (32px). */.ds-list__filter-input {
+	flex: 1 1 auto;
+	min-width: 0;
+	box-sizing: border-box;
+	height: 32px;
+	padding: 0 var(--ds-space-3);
+	border: var(--ds-border-width) solid var(--ds-border-default);
+	border-radius: var(--ds-radius-sm);
+	background: var(--ds-bg-surface);
+	color: var(--ds-text-primary);
+	font: inherit;
+	font-size: var(--ds-font-size-md);
+	font-weight: var(--ds-font-weight-regular);
+}.ds-list__filter-input::placeholder {
+	color: var(--ds-text-tertiary);
+}.ds-list__filter-input:focus-visible {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+}/* Both classes, so it wins over `.ds-select-trigger` whatever the stylesheet order. */.ds-select-trigger.ds-list__filter-select {
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 32px;
+	padding: 0 var(--ds-space-3);
+	border-radius: var(--ds-radius-sm);
+	font-size: var(--ds-font-size-md);
+	font-weight: var(--ds-font-weight-regular);
+}.ds-list__filter-select-summary {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}.ds-list__filter-multiselect {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ds-space-2);
+	padding: var(--ds-space-2);
+	width: max-content;
+	min-width: var(--radix-popover-trigger-width);
+	max-width: 20rem;
+}.ds-list__filter-multiselect-actions {
+	display: flex;
+	gap: var(--ds-space-2);
+	padding-bottom: var(--ds-space-2);
+	border-bottom: var(--ds-border-width) solid var(--ds-border-subtle);
+}.ds-list__filter-multiselect-actions button {
+	appearance: none;
+	background: none;
+	border: 0;
+	padding: 0;
+	color: var(--ds-text-accent);
+	font-size: var(--ds-font-size-xs);
+	font-weight: var(--ds-font-weight-regular);
+	cursor: pointer;
+}.ds-list__filter-multiselect-actions button:hover {
+	text-decoration: underline;
+}.ds-list__filter-multiselect-options {
+	display: flex;
+	flex-direction: column;
+	gap: var(--ds-space-1);
+	max-height: 16rem;
+	overflow-y: auto;
+}/* Spacer keeping the remove button aligned when a unary operator (is empty /
+   is not empty) drops the value input. */.ds-list__filter-unary {
+	flex: 1 1 auto;
+}/* Horizon ghost xs circle. */.ds-list__filter-remove {
+	appearance: none;
+	background: none;
+	border: 0;
+	margin: 0;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--ds-radius-full);
+	color: var(--ds-text-tertiary);
+	cursor: pointer;
+}/* Same box as the remove button, shown while there is nothing to remove. */.ds-list__filter-remove-slot {
+	display: inline-block;
+	flex: none;
+	width: 24px;
+	height: 24px;
+}.ds-list__filter-remove:hover {
+	background: var(--ds-bg-hover);
+	color: var(--ds-text-primary);
+}.ds-list__filter-remove:focus-visible {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+}/* Visually hidden, but kept in the accessibility tree and not
+   `display: none`, so a screen reader announces its text when it changes. */.ds-list__sr-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}/* Empty state as a body row: the table and its headers stay on screen for every
+   empty list, so the message spans the columns. */.ds-list__empty-cell {
+	padding: var(--ds-space-5) var(--ds-space-4);
+	text-align: center;
+	color: var(--ds-text-tertiary);
+	font-size: var(--ds-font-size-md);
+}/* Error banner, inset from the list's edges and in normal flow — a centred
+   message floats oddly across the width of a table. */.ds-list__error {
+	padding: var(--ds-space-4);
+}/* Pager footer: "Showing X–Y of N" · page controls · records-per-page. */.ds-list__footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: var(--ds-space-2) var(--ds-space-5);
+	padding: var(--ds-space-2) var(--ds-space-3);
+	border-top: var(--ds-border-width) solid var(--ds-border-subtle);
+	background: var(--ds-bg-surface);
+}.ds-list__count {
+	color: var(--ds-text-tertiary);
+	font-size: var(--ds-font-size-md);
+}/* Page controls: first / prev / numbered pages / next / last. */.ds-list__pages {
+	display: flex;
+	align-items: center;
+	gap: var(--ds-space-1);
+}/* Horizon pagination: ghost page buttons at sm (32px). */.ds-list__page {
+	appearance: none;
+	background: none;
+	border: var(--ds-border-width) solid transparent;
+	box-sizing: border-box;
+	cursor: pointer;
+	min-width: 32px;
+	height: 32px;
+	padding: 0 var(--ds-space-2);
+	border-radius: var(--ds-radius-md);
+	color: var(--ds-text-tertiary);
+	font: inherit;
+	font-size: var(--ds-font-size-md);
+	font-weight: var(--ds-font-weight-regular);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}.ds-list__page:hover:not(:disabled) {
+	background: var(--ds-bg-active);
+	color: var(--ds-text-primary);
+}/* Horizon pagination dims disabled pages to 0.4 (not the 0.35 default). */.ds-list__page:disabled {
+	cursor: not-allowed;
+	opacity: 0.4;
+}/* Current page: filled neutral chip. */.ds-list__page[aria-current="page"] {
+	background: var(--ds-color-neutral-5);
+	color: var(--ds-text-primary);
+	font-weight: var(--ds-font-weight-medium);
+}.ds-list__page:focus-visible {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+}.ds-list__gap {
+	padding: 0 var(--ds-space-1);
+	color: var(--ds-text-tertiary);
+}/* Records-per-page selector. */.ds-list__pagesize {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ds-space-2);
+	color: var(--ds-text-tertiary);
+	font-size: var(--ds-font-size-md);
+}/* The shared Select trigger at sm (32px), without its min-width. Both
+   classes → wins over `.ds-select-trigger` regardless of stylesheet
+   concatenation order. */.ds-select-trigger.ds-list__pagesize-trigger {
+	min-width: 0;
+	height: 32px;
+	padding: 0 var(--ds-space-2);
+	border-radius: var(--ds-radius-sm);
+	font-weight: var(--ds-font-weight-regular);
+}/* A date filter's picker, or the from and to pickers of `between`, stacked. */.ds-list__filter-dates {
+	flex: 1 1 auto;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--ds-space-1);
+}
+}

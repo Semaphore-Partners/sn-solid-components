@@ -1,0 +1,52 @@
+@layer ui {.ds-checkbox-row {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ds-space-2);
+	color: var(--ds-text-primary);
+	font-family: var(--ds-font-family-body);
+	font-size: var(--ds-font-size-md);
+	cursor: pointer;
+}.ds-checkbox-row[data-disabled] {
+	cursor: not-allowed;
+	opacity: var(--ds-opacity-disabled);
+}/* Read-only: the checkbox keeps its checked appearance (not dimmed like
+   disabled) but can't be toggled. */.ds-checkbox-row[data-readonly] {
+	cursor: default;
+}.ds-checkbox {
+	all: unset;
+	box-sizing: border-box;
+	width: 20px;
+	height: 20px;
+	border: var(--ds-border-width) solid var(--ds-border-default);
+	border-radius: 6px; /* Horizon checkbox-sm: 1/2 of --radius-selector */
+	background: var(--ds-bg-subtle);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	transition:
+		background-color var(--ds-duration-fast) var(--ds-easing-standard),
+		border-color var(--ds-duration-fast) var(--ds-easing-standard);
+}.ds-checkbox:focus-visible {
+	box-shadow: var(--ds-ring-focus);
+}.ds-checkbox[data-readonly] {
+	cursor: default;
+}.ds-checkbox[aria-invalid="true"] {
+	border-color: var(--ds-color-negative-7);
+}.ds-checkbox[data-state="checked"],
+.ds-checkbox[data-state="indeterminate"] {
+	background: var(--ds-color-accent-7);
+	border-color: var(--ds-color-accent-7);
+	color: var(--ds-text-inverse);
+}.ds-checkbox[data-state="checked"][aria-invalid="true"],
+.ds-checkbox[data-state="indeterminate"][aria-invalid="true"] {
+	border-color: var(--ds-color-negative-7);
+}/* Dimming comes from the row; a bare checkbox dims itself. */.ds-checkbox[data-disabled] {
+	cursor: not-allowed;
+}:not(.ds-checkbox-row) > .ds-checkbox[data-disabled] {
+	opacity: var(--ds-opacity-disabled);
+}.ds-checkbox__indicator {
+	display: inline-flex;
+	color: currentColor;
+}
+}

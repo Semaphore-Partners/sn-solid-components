@@ -1,0 +1,37 @@
+@layer ui {/* Qualified with .ds-panel to beat the shared panel shape regardless of file
+   order. */.ds-panel.ds-popover-content,
+.ds-panel.ds-hovercard-content {
+	padding: var(--ds-space-4);
+	max-width: 24rem;
+	border-color: var(--ds-color-neutral-3);
+	border-radius: var(--ds-radius-lg);
+	box-shadow: var(--ds-shadow-xl);
+	font-size: var(--ds-font-size-md);
+	color: var(--ds-text-primary);
+	z-index: var(--ds-z-popover);
+}.ds-panel.ds-popover-content {
+	max-height: calc(
+		var(--radix-popover-content-available-height) -
+		2 *
+		var(--ds-space-4) -
+		2 *
+		var(--ds-border-width)
+	);
+	overflow-y: auto;
+}.ds-popover-content:focus-visible,
+.ds-hovercard-content:focus-visible {
+	outline: none;
+}/* Bleeds through the content padding to span the panel edge to edge. */.ds-popover-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--ds-space-2);
+	margin: calc(-1 * var(--ds-space-4)) calc(-1 * var(--ds-space-4))
+		var(--ds-space-4);
+	padding: var(--ds-space-3) var(--ds-space-4);
+	border-bottom: var(--ds-border-width) solid var(--ds-color-neutral-3);
+	font-size: var(--ds-font-size-md);
+	font-weight: var(--ds-font-weight-regular);
+	color: var(--ds-text-primary);
+}
+}

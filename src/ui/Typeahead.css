@@ -1,0 +1,70 @@
+@layer ui {.ds-typeahead {
+	position: relative;
+	font-family: var(--ds-font-family-body);
+}.ds-typeahead__control {
+	position: relative;
+	display: flex;
+	align-items: center;
+}/* Reuses .ds-input; just makes room for the leading search icon and the
+   trailing clear button. */.ds-input.ds-typeahead__input {
+	padding-left: var(--ds-space-10);
+}.ds-input.ds-typeahead__input--clearable {
+	/* Clear button width (24px) + its right inset + a gap, so the reserved space
+	   doesn't shrink with density. */
+	padding-right: calc(24px + var(--ds-space-2) + var(--ds-space-2));
+}.ds-typeahead__search-icon {
+	position: absolute;
+	left: var(--ds-space-3);
+	display: inline-flex;
+	color: var(--ds-text-tertiary);
+	pointer-events: none;
+}.ds-typeahead__clear {
+	all: unset;
+	position: absolute;
+	right: var(--ds-space-2);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	border-radius: var(--ds-radius-full);
+	color: var(--ds-text-tertiary);
+	cursor: pointer;
+}.ds-typeahead__clear:hover {
+	background: var(--ds-bg-hover);
+	color: var(--ds-text-primary);
+}.ds-typeahead__clear:focus-visible {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+}/* The popover reuses .ds-select-content (surface) and .ds-select-viewport /
+   .ds-select-item for the list and rows, so the reference and select popovers
+   are identical. These `ds-typeahead__*`
+   rules only add what the portaled, self-positioned panel needs on top.
+
+   Portaled to <body> and positioned (fixed top/bottom/left/width) inline
+   against the control — collision-aware — so it escapes container clipping and
+   never spills outside the viewport. */.ds-typeahead__panel {
+	/* border-box so the inline `width` (the control's width) is the panel's
+       full box — otherwise the border overhangs the input on the right. */
+	box-sizing: border-box;
+}/* .ds-select-viewport supplies padding + max-height + scroll; this only forces
+   a persistent, themed scrollbar (macOS/Chrome overlay scrollbars are invisible
+   at rest, and the select viewport hides its own native one). */.ds-typeahead__list {
+	scrollbar-width: thin;
+	scrollbar-color: var(--ds-color-neutral-5) transparent;
+}.ds-typeahead__list::-webkit-scrollbar {
+	width: 12px;
+}.ds-typeahead__list::-webkit-scrollbar-thumb {
+	background: var(--ds-color-neutral-5);
+	border-radius: var(--ds-radius-full);
+	border: 3px solid var(--ds-bg-surface);
+}.ds-typeahead__list::-webkit-scrollbar-track {
+	background: transparent;
+}.ds-typeahead__status {
+	padding: 6px var(--ds-space-3);
+	font-size: var(--ds-font-size-md);
+	color: var(--ds-text-tertiary);
+}.ds-typeahead__status--error {
+	color: var(--ds-text-negative);
+}
+}

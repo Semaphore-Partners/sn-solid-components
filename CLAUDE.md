@@ -65,9 +65,139 @@ The API surface in `src/index.tsx` must not shrink. Names intentionally mirror `
 - Beware `createSignal(fn)`: it's the derived-signal form in Solid 2; seed function *values* with an updater (`createSignal(() => fn)`).
 - The build no longer uses `tsup-preset-solid` (Solid 1-only); `tsup.config.ts` drives `@solidjs/babel-plugin` directly, because tsup runs on esbuild, not vite. The tests and the gallery compile through the official `@solidjs/vite-plugin`.
 
+## `/ui`: Solid-native components (`src/ui/`, branch `solid-ui`)
+
+A second library in the same package: components that mirror
+`@servicenow/ui-react`, on Kobalte 2 primitives and `@servicenow/ui-sdk`, with
+ServiceNow's stylesheets. Read `docs/superpowers/specs/2026-12-18-solid-ui-design.md`
+before changing it. The rules that differ from the wrappers:
+
+- **ui-react is the specification** for names, props, markup and `ds-*`
+  classes; there is no adapter interface in the sdk. It is a pinned
+  devDependency, there to be read and compared with, never imported: read
+  both the component's `dist/unstyled/<Name>.js` and its `.d.ts` in
+  `node_modules/@servicenow/ui-react` before porting it: tone and size
+  names are not guessable (`caution` and `negative`, not `warning` and
+  `critical`), and a wrong one fails silently as an unstyled class.
+- **Solid 2's shape wins over React's.** `class` lists, not a `cx` helper;
+  `create…` primitives that return the async read, not hooks returning
+  `loading` and `error`; accessors in, never values.
+- **The stylesheets in `src/ui/*.css` are copied from ui-react and not edited.**
+  They select on Radix's `data-state`, so a part they style sets `data-state`
+  beside Kobalte's own attributes. A test fails when a copy differs from the
+  installed ui-react's. To take a ui-react release: bump the pinned version,
+  run `pnpm css:check` to see which stylesheets changed, read each diff
+  against the component it styles (a new class or `data-` attribute needs
+  the markup to match), then `pnpm css:sync`.
+- **Each component is two files:** `src/ui/unstyled/<Name>.tsx` holds it, and
+  `src/ui/<Name>.tsx` imports its stylesheets and re-exports it. Add the name
+  to `UI_COMPONENTS` in `tsup.config.ts`.
+- **Checkbox, Switch, RadioGroup and Toggle are our own buttons, not
+  Kobalte's.** ServiceNow's styles are written for Radix's markup, one
+  `<button role="checkbox">` carrying `data-state`; Kobalte's checkbox is a
+  different tree. `createControllable` (`unstyled/controllable.ts`) gives them
+  `checked`/`defaultChecked`/`onChange`.
+- **`Select` takes its options as data** (`options={[{ value, label }]}`),
+  as Kobalte's does, and renders its own rows; there is no `SelectItem` per
+  option in the caller's JSX as in ui-react. Groups are not ported.
+- **`NavigationMenu` and `Typeahead` are our own**, with no Kobalte primitive
+  under them (the typeahead uses only its popper). `Typeahead` takes the
+  row renderer as its child, `{(option) => …}`, not a `renderOption` prop.
+- **Both menus come from one factory**, `unstyled/menuParts.tsx`. Kobalte does
+  not export its menu's open state, so each root (and each `Sub`) keeps its
+  own and hands it down for `data-state`.
+- **A focused container gets `outline: none` inline** (menu panel, select
+  list): Radix does that itself, so ServiceNow's styles don't.
+- **Icons are `unstyled/icons.tsx` drawing a path from `unstyled/iconPaths.ts`** (one constant each, so unused ones are dropped), with paths copied from
+  `@radix-ui/react-icons`. Add one there; don't write a path from memory.
+- **ARIA states are strings** (`aria-checked={on ? 'true' : 'false'}`): Solid
+  2's types refuse a boolean.
+- **A context's default is `null`, not `undefined`:** Solid 2 throws when a
+  context with an `undefined` default is read with no provider.
+- The wrappers stay dependency-free: nothing under `src/` outside `src/ui/`
+  imports Kobalte or the sdk. "Zero runtime dependencies" above is true of
+  them, not of the `/ui` entries.
+- Look at a change on the docs site's `/ui` page (`pnpm docs`, the
+  first page), and give a new component or prop a demo there
+  (`docs-site/ui-demos.tsx`). A demo's `code` is typed by hand and nothing
+  compiles it: check each prop and event it names against the source.
+  The page's console is clean in a dev build: keep it so. `Tabs` and
+  `Avatar` are written here because Kobalte's tabs and image log Solid's
+  `EFFECT_RELAY_TEAR` warning on their own, in every consumer's console.
+- **Anything on Kobalte's popper** (tooltip, popover, hover card, and the
+  menus and select to come) takes `data-side` and the transform origin from
+  `unstyled/popper.ts`. `gutter` and `placement` go on the root, where
+  Kobalte has them, not on the content as Radix's `sideOffset` and `side` do.
+  An arrow is 10px, which with the 6px gutter gives ServiceNow's 11px gap.
+- **`NowForm`'s parts are in `unstyled/form/`**; `NowForm.tsx` holds the two
+  modes and the form they share (`createForm`). ui-react's TypeScript, with
+  its comments, can be recovered from the `.js.map` files in its package, and
+  is the thing to read before changing the form.
+- **A widget is a function that runs once**, given a `ctx` whose members are
+  getters (`ctx.value`, `ctx.ui`, `ctx.errors`). Read them in JSX or through
+  the sdk's helpers (`labelOf(ctx)`); a widget that copies `ctx.value` into a
+  variable at its top never updates. Each field has a memo of its own value,
+  so an edit to one field is not news to the others.
+- **A control must not take new props as an edit.** Kobalte's select
+  announces its selection again when its `options` array is replaced; with
+  the array rebuilt on every edit that looped. Memo what a control is given,
+  and the form ignores a change to the value a field already has.
+- **Saving is a Solid `action`** (`submit` in `createForm`): its writes show
+  together when it ends, so the reloaded record, its messages and the
+  cleared edits are one update, and `createOptimistic` carries "Saving…".
+  Inside it, `await` leaves the transaction and a bare `yield` returns to
+  it: write only after a `yield`. Call `refresh(form)` in the generator
+  itself and don't await it there. Custom actions run as plain async
+  functions, because their handlers may await a reload.
+- **A store shows a write at the next flush.** A handler that needs the
+  values as they will be builds them by hand (`{ ...plain(data), [field]:
+  value }`), as table mode does for data lookups.
+- **A styled entry's stylesheet imports stay in `dist/ui/<Component>.js`**,
+  which `sideEffects` in `package.json` names. The styled barrel re-exports
+  those files (`styledBarrelReexports` in `tsup.config.ts`) and does not
+  bundle them: bundled, the imports moved to a shared chunk with no exports,
+  and a consumer's bundler dropped it, so components arrived unstyled. The
+  build fails if an import strays (`scripts/copy-ui-css.mjs`). A styled entry
+  that needs another component's styles imports that stylesheet, not the
+  other styled entry.
+- **`NowList`'s parts are in `unstyled/list/`**; `NowList.tsx` holds the two
+  modes, and `ListView` is the table both draw.
+- **A list is a deferred memo** (`createGlideList` uses `createDeferred`).
+  After the first page a new sort, page or filter moves the controls at once
+  and the rows follow, with `isPending(() => list())` for the progress bar.
+  A plain async memo holds the whole update until the rows are in, so the
+  pager lags and a second click starts from the old page. After a failed
+  first load `list()` reads as `undefined` while it asks again: table mode
+  reads it through `page()` and allows for that.
+- **State that resets when something else changes is a writable derived
+  signal** (`createSignal(() => …)`): the offset returns to 0 when the
+  table, query, grouping, filters, sort or page size change; a filter's
+  typed text follows the applied filter; open groups close when the
+  grouping changes. No effect copies one signal into another.
+- **What survives a load is kept by a memo's `equals`.** The columns memo
+  compares by content (`sameColumns`), so the headers and the filter row are
+  not drawn again for each page and an input keeps its focus.
+- **A cell's menu is built when the pointer or focus first reaches it.** A
+  Kobalte menu per cell made a 50-row page take about 0.4 s to draw; as plain
+  buttons it takes about 0.1 s.
+- **An `Errored` fallback must name its error argument.** Solid logs the
+  error to the console for a fallback that declares no parameters.
+- **A dialog takes focus after the next paint.** A test that opens one waits
+  for that (`vi.waitFor`) before it moves focus itself.
+- `test/ui/live/` runs against a real instance and is skipped unless
+  `SN_LIVE_URL`, `SN_LIVE_TOKEN` and `SN_LIVE_SYS_ID` are set.
+  `createGlideForm.live` and `now-list.live` only read. `now-form.live`
+  creates an incident, edits it and deletes it again, through the form.
+  Demo data repeats incident numbers, so don't compare pages by number.
+
 ## Docs site (`docs-site/`, `main` only)
 
-`pnpm docs` runs a Vite app: a written guide (`docs-site/guide.ts`) followed by a gallery that renders every wrapper against the **real** HDS
+Both pages' guides open with `which.ts`, the section on which set of components to use: keep it and the README's "Which to use" table in step.
+
+`pnpm docs` runs a Vite app of two pages that share one shell (`App.tsx`,
+given a `Site`). `/` is the `/ui` components: `ui-guide.ts`, then
+`ui-demos.tsx`, which imports them from `src/ui` and needs nothing below.
+`/seismic.html` is the Seismic wrappers: a written guide (`docs-site/guide.ts`) followed by a gallery that renders every wrapper against the **real** HDS
 web components from the public `@servicenow/now-*` packages — no ServiceNow
 instance required. Those packages ship raw seismic source, so
 `docs-site/seismic-plugin.ts` reproduces their build (snabbdom JSX pragma, scss

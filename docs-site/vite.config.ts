@@ -129,9 +129,22 @@ export default defineConfig(({ command }) => ({
   // GitHub Pages serves the site under /<repo>/; the workflow sets DOCS_BASE.
   base: process.env.DOCS_BASE ?? '/',
   cacheDir: path.join(repoRoot, 'node_modules', '.vite-docs'),
-  // Solid compiles the docs app and the library source it dogfoods; the
-  // seismic packages' snabbdom JSX belongs to seismic().
-  plugins: [seismic(), solid({ exclude: /node_modules/ }), illustrationAssets()],
+  build: {
+    // Two pages: the Solid components of /ui, and the Seismic wrappers.
+    // ui.html is where the first was, and sends its visitors on.
+    rollupOptions: {
+      input: {
+        index: path.join(docsDir, 'index.html'),
+        seismic: path.join(docsDir, 'seismic.html'),
+        ui: path.join(docsDir, 'ui.html'),
+      },
+    },
+  },
+  // Solid compiles the docs app, the library source it dogfoods, and the
+  // Solid packages /ui is built on (Kobalte and its primitives ship JSX under
+  // the `solid` condition). The seismic packages' snabbdom JSX belongs to
+  // seismic().
+  plugins: [seismic(), solid({ exclude: /@servicenow[+/]/ }), illustrationAssets()],
   define: {
     /*
      * The seismic packages assume a bundler that shims node globals. They read

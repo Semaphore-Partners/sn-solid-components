@@ -1,0 +1,56 @@
+@layer ui {/* Horizon medium badge (solid tint, no border), sm size. The border stays,
+   transparent, so outline badges keep the same height. */.ds-badge {
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ds-space-1);
+	height: 20px;
+	padding: 0 0.375rem;
+	border: var(--ds-border-width) solid transparent;
+	border-radius: var(--ds-radius-full);
+	font-family: var(--ds-font-family-body);
+	font-size: var(--ds-font-size-sm);
+	font-weight: var(--ds-font-weight-regular);
+	line-height: 1;
+	white-space: nowrap;
+	background: var(--ds-color-neutral-4);
+	color: var(--ds-color-neutral-8);
+}/* ----- Sizes (sm is the base rule) ----- */.ds-badge--xs {
+	height: 16px;
+	padding: 0 var(--ds-space-1);
+	font-size: 0.625rem; /* Horizon badge-xs */
+}.ds-badge--md {
+	height: 24px;
+	gap: 0.375rem;
+	font-size: var(--ds-font-size-md);
+}.ds-badge--lg {
+	height: 28px;
+	gap: 0.375rem;
+	padding: 0 var(--ds-space-2);
+	font-size: var(--ds-font-size-lg);
+}.ds-badge--neutral {
+	background: var(--ds-color-neutral-4);
+	color: var(--ds-color-neutral-8);
+}.ds-badge--accent {
+	background: var(--ds-color-accent-1);
+	color: var(--ds-color-accent-6);
+}.ds-badge--positive {
+	background: var(--ds-color-positive-2);
+	color: var(--ds-color-positive-8);
+}.ds-badge--negative {
+	background: var(--ds-color-negative-2);
+	color: var(--ds-color-negative-8);
+}.ds-badge--caution {
+	background: var(--ds-color-caution-2);
+	color: var(--ds-color-caution-8);
+}.ds-badge--outline {
+	background: transparent;
+	color: var(--ds-text-primary);
+	border-color: currentColor;
+}.ds-badge__dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+}

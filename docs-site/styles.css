@@ -26,7 +26,7 @@
   --event: #1e6922;
   --brand-rule: linear-gradient(90deg, #ca167a, #437dd6 50%, #06d9ee);
 
-  --tok-comment: #7a7b80;
+  --tok-comment: #696a70;
   --tok-string: #b3136c;
   --tok-tag: #2f5fc2;
   --tok-attr: #0a7489;
@@ -57,7 +57,7 @@
   --note-line: #855714;
   --event: #77b27b;
 
-  --tok-comment: #7d7e85;
+  --tok-comment: #9b9ca3;
   --tok-string: #f3a1c9;
   --tok-tag: #a6b8ff;
   --tok-attr: #57d9f5;
@@ -113,6 +113,33 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   text-decoration: none;
 }
 .brand p { margin: 2px 0 0; font-size: 14px; color: var(--text-faint); }
+
+/* The switch between the site's two pages. */
+.pages {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sunken);
+}
+.pages a {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text-soft);
+}
+.pages a:hover { color: var(--text); }
+.pages a[aria-current='page'] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--line);
+}
 
 .theme-switch {
   display: grid;
@@ -249,6 +276,17 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   background: rgb(var(--now-color--neutral-0));
   color: rgb(var(--now-color--neutral-18));
 }
+
+/* The /ui components paint with their own tokens, which follow the same
+   data-theme, and bring their own typeface. */
+[data-site='ui'] .stage {
+  background: var(--ds-bg-surface);
+  color: var(--ds-text-primary);
+  font-family: var(--ds-font-family-body);
+}
+/* A demo that is a column of things rather than a row of them. */
+.stage > .stack { flex: 1 1 100%; display: grid; gap: 16px; }
+.stage .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
 /* Let each component take its natural width. Without this, flex shrinks them
    and width-aware HDS components (now-tabs) collapse into overflow menus. */

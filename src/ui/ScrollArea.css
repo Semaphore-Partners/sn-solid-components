@@ -1,0 +1,36 @@
+@layer ui {.ds-scroll-root {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	--_scrollbar-size: 10px;
+}.ds-scroll-viewport {
+	flex: 1 1 auto;
+	min-height: 0;
+	width: 100%;
+	border-radius: inherit;
+}.ds-scrollbar {
+	display: flex;
+	user-select: none;
+	touch-action: none;
+	padding: 2px;
+	background: transparent;
+	transition: background-color var(--ds-duration-fast) var(--ds-easing-standard);
+}.ds-scrollbar[data-orientation="vertical"] {
+	width: var(--_scrollbar-size);
+}.ds-scrollbar[data-orientation="horizontal"] {
+	flex-direction: column;
+	height: var(--_scrollbar-size);
+}.ds-scrollbar__thumb {
+	flex: 1;
+	background: var(--ds-color-neutral-5);
+	border-radius: var(--ds-radius-full);
+	position: relative;
+	transition: background-color var(--ds-duration-fast) var(--ds-easing-standard);
+}.ds-scrollbar__thumb:hover {
+	background: var(--ds-color-neutral-6);
+}.ds-scrollbar__thumb:active {
+	background: var(--ds-color-neutral-7);
+}.ds-scroll-corner {
+	background: transparent;
+}
+}

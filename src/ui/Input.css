@@ -1,0 +1,104 @@
+@layer ui {.ds-field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem; /* Horizon fieldset gap (6px) */
+}.ds-field__label {
+	font-size: var(--ds-font-size-md);
+	font-weight: var(--ds-font-weight-regular);
+	color: var(--ds-text-primary);
+}.ds-field__hint {
+	font-size: var(--ds-font-size-xs);
+	color: var(--ds-text-tertiary);
+}.ds-field__error {
+	display: flex;
+	gap: var(--ds-space-2);
+	font-size: var(--ds-font-size-xs);
+	line-height: 1.25;
+	color: var(--ds-text-negative);
+}.ds-field__error > svg {
+	flex: none;
+	width: 0.75rem;
+	height: 0.75rem;
+	margin-top: 0.0625rem;
+}.ds-input,
+.ds-textarea {
+	box-sizing: border-box;
+	width: 100%;
+	background: var(--ds-bg-surface);
+	color: var(--ds-text-primary);
+	border: var(--ds-border-width) solid var(--ds-border-default);
+	border-radius: var(--ds-radius-md);
+	font-family: inherit;
+	font-size: var(--ds-font-size-md);
+	line-height: var(--ds-line-height-normal);
+	padding: 0 var(--ds-space-3);
+	height: 40px;
+	transition:
+		border-color var(--ds-duration-fast) var(--ds-easing-standard),
+		box-shadow var(--ds-duration-fast) var(--ds-easing-standard);
+}/* ----- Sizes (md is the base rule) ----- */.ds-input--xs {
+	height: 24px;
+	padding: 0 var(--ds-space-2);
+	font-size: var(--ds-font-size-xs);
+	border-radius: var(--ds-radius-sm);
+}.ds-input--sm {
+	height: 32px;
+	font-size: var(--ds-font-size-sm);
+}.ds-input--lg {
+	height: 48px;
+	font-size: var(--ds-font-size-xl);
+}.ds-textarea {
+	height: auto;
+	padding: var(--ds-space-2) var(--ds-space-3);
+	resize: vertical;
+	min-height: 80px;
+}.ds-input::placeholder,
+.ds-textarea::placeholder {
+	color: var(--ds-text-tertiary);
+}.ds-input:focus,
+.ds-textarea:focus {
+	outline: none;
+	box-shadow: var(--ds-ring-focus);
+}.ds-input:disabled,
+.ds-textarea:disabled {
+	background: var(--ds-bg-disabled);
+	border-color: var(--ds-border-subtle);
+	opacity: var(--ds-opacity-disabled);
+	cursor: not-allowed;
+}/* Read-only (not disabled): filled like disabled but at full opacity, so the
+   value stays legible and selectable/copyable. */.ds-input:read-only:not(:disabled),
+.ds-textarea:read-only:not(:disabled) {
+	background: var(--ds-bg-disabled);
+	border-color: var(--ds-border-subtle);
+	cursor: default;
+	caret-color: transparent;
+	user-select: text;
+}.ds-input[aria-invalid="true"],
+.ds-textarea[aria-invalid="true"] {
+	border-color: var(--ds-color-negative-7);
+}.ds-input[aria-invalid="true"]:focus,
+.ds-textarea[aria-invalid="true"]:focus {
+	box-shadow:
+		0 0 0 2px var(--ds-bg-surface),
+		0 0 0 4px var(--ds-color-negative-7);
+}/* ----- Input with affixes ----- */.ds-input-wrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+}/* Affix inset + 16px icon + 8px gap. */.ds-input-wrap--leading .ds-input {
+	padding-inline-start: calc(var(--ds-space-3) + 1rem + var(--ds-space-2));
+}.ds-input-wrap--trailing .ds-input {
+	padding-inline-end: calc(var(--ds-space-3) + 1rem + var(--ds-space-2));
+}.ds-input-wrap__affix {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--ds-text-tertiary);
+	display: inline-flex;
+	pointer-events: none;
+}.ds-input-wrap__affix--leading {
+	inset-inline-start: var(--ds-space-3);
+}.ds-input-wrap__affix--trailing {
+	inset-inline-end: var(--ds-space-3);
+}
+}

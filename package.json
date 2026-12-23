@@ -1,7 +1,7 @@
 {
   "name": "@semaphore-partners/sn-solid-components",
   "version": "0.3.0",
-  "description": "SolidJS wrappers for ServiceNow Horizon Design System components",
+  "description": "Solid 2 components for ServiceNow apps: Solid components that mirror ui-react, and wrappers for the Seismic elements an instance ships",
   "type": "module",
   "author": "Semaphore Partners",
   "license": "MIT",
@@ -29,6 +29,42 @@
       "import": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      }
+    },
+    "./seismic": {
+      "solid": "./dist/seismic/index.jsx",
+      "import": {
+        "types": "./dist/seismic/index.d.ts",
+        "default": "./dist/seismic/index.js"
+      }
+    },
+    "./ui": {
+      "solid": "./dist/ui/index.jsx",
+      "import": {
+        "types": "./dist/ui/index.d.ts",
+        "default": "./dist/ui/index.js"
+      }
+    },
+    "./ui/*.css": "./dist/ui/*.css",
+    "./ui/unstyled": {
+      "solid": "./dist/ui/unstyled/index.jsx",
+      "import": {
+        "types": "./dist/ui/unstyled/index.d.ts",
+        "default": "./dist/ui/unstyled/index.js"
+      }
+    },
+    "./ui/unstyled/*": {
+      "solid": "./dist/ui/unstyled/*.jsx",
+      "import": {
+        "types": "./dist/ui/unstyled/*.d.ts",
+        "default": "./dist/ui/unstyled/*.js"
+      }
+    },
+    "./ui/*": {
+      "solid": "./dist/ui/*.jsx",
+      "import": {
+        "types": "./dist/ui/*.d.ts",
+        "default": "./dist/ui/*.js"
       }
     }
   },
@@ -100,6 +136,7 @@
     "@servicenow/ui-effect-update-state": "^19.4.2",
     "@servicenow/ui-internal": "^19.4.2",
     "@servicenow/ui-metrics": "^19.4.2",
+    "@servicenow/ui-react": "1.0.1",
     "@servicenow/ui-renderer-default": "^19.4.2",
     "@servicenow/ui-renderer-snabbdom": "^19.4.2",
     "@servicenow/ui-types": "^19.4.2",
@@ -107,6 +144,8 @@
     "@solidjs/testing-library": "1.0.0-rc.2",
     "@solidjs/vite-plugin": "3.0.1",
     "@solidjs/web": "2.0.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/user-event": "^14.6.15",
     "@types/babel__core": "^7.20.5",
     "ajv": "^6.15.0",
     "esbuild": "^0.28.2",
@@ -121,11 +160,24 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
-    "build": "rm -rf dist && tsup",
+    "build": "rm -rf dist && tsup && node scripts/copy-ui-css.mjs",
     "prepare": "npm run build",
     "test": "vitest run",
+    "css:check": "node scripts/sync-ui-css.mjs",
+    "css:sync": "node scripts/sync-ui-css.mjs --write",
     "typecheck": "tsc --noEmit",
     "docs": "vite --config docs-site/vite.config.ts",
-    "docs:build": "vite build --config docs-site/vite.config.ts"
-  }
+    "docs:build": "vite build --config docs-site/vite.config.ts",
+    "bench:build": "node bench/build.mjs",
+    "bench": "node bench/run.mjs"
+  },
+  "dependencies": {
+    "@kobalte/core": "^2.1.1",
+    "@servicenow/ui-sdk": "^1.0.1"
+  },
+  "sideEffects": [
+    "*.css",
+    "./dist/ui/*.js",
+    "./dist/ui/*.jsx"
+  ]
 }

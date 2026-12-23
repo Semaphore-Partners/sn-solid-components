@@ -1,0 +1,56 @@
+@layer ui {.ds-switch-row {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ds-space-2);
+	color: var(--ds-text-primary);
+	font-family: var(--ds-font-family-body);
+	font-size: var(--ds-font-size-md);
+	cursor: pointer;
+}.ds-switch-row[data-disabled] {
+	cursor: not-allowed;
+}.ds-switch-row[data-disabled] > span {
+	opacity: var(--ds-opacity-disabled);
+}/* Horizon toggle, md: 40×24 track, 16px thumb, 3px inset. */.ds-switch {
+	all: unset;
+	box-sizing: border-box;
+	position: relative;
+	width: 40px;
+	height: 24px;
+	border-radius: var(--ds-radius-full);
+	/* Strong border + white thumb so "off" reads as an active control, not a
+	   disabled one (disabled is the same, dimmed). */
+	border: var(--ds-border-width) solid var(--ds-border-strong);
+	background: var(--ds-bg-subtle);
+	transition:
+		background-color var(--ds-duration-fast) var(--ds-easing-standard),
+		border-color var(--ds-duration-fast) var(--ds-easing-standard);
+	flex: 0 0 auto;
+	cursor: pointer;
+}.ds-switch:focus-visible {
+	box-shadow: var(--ds-ring-focus);
+}.ds-switch[data-state="checked"] {
+	background: var(--ds-color-accent-7);
+	border-color: transparent;
+}.ds-switch[data-disabled] {
+	opacity: var(--ds-opacity-disabled);
+	cursor: not-allowed;
+}.ds-switch__thumb {
+	display: block;
+	width: 16px;
+	height: 16px;
+	background: #ffffff;
+	border-radius: 50%;
+	box-shadow:
+		0 0 0 var(--ds-border-width) var(--ds-border-strong),
+		var(--ds-shadow-sm);
+	transform: translateX(3px);
+	transition:
+		transform var(--ds-duration-normal) var(--ds-easing-standard),
+		background-color var(--ds-duration-fast) var(--ds-easing-standard);
+	will-change: transform;
+}.ds-switch__thumb[data-state="checked"] {
+	background: var(--ds-text-inverse);
+	box-shadow: none;
+	transform: translateX(calc(21px - 2 * var(--ds-border-width)));
+}
+}

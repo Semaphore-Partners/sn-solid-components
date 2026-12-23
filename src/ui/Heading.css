@@ -1,0 +1,79 @@
+@layer ui {/* Horizon's responsive heading scale (<768px, 768–1023px, ≥1024px); all
+   levels at weight 400. */.ds-heading {
+	margin: 0;
+	font-family: var(--ds-font-family-heading);
+	font-weight: var(--ds-font-weight-regular);
+	color: var(--ds-text-primary);
+}.ds-heading--h1 {
+	font-size: 1.875rem;
+	line-height: 2.5rem;
+}.ds-heading--h2 {
+	font-size: 1.5rem;
+	line-height: 2.25rem;
+}.ds-heading--h3 {
+	font-size: 1.25rem;
+	line-height: 1.75rem;
+}.ds-heading--h4 {
+	font-size: 1.125rem;
+	line-height: 1.5rem;
+}.ds-heading--h5 {
+	font-size: 1rem;
+	line-height: 1.25rem;
+}.ds-heading--h6 {
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+}@media (min-width: 768px) {
+	.ds-heading--h1 {
+		font-size: 2.25rem;
+	}
+
+	.ds-heading--h2 {
+		font-size: 1.875rem;
+		line-height: 2.5rem;
+	}
+
+	.ds-heading--h3 {
+		font-size: 1.5rem;
+		line-height: 2.25rem;
+	}
+
+	.ds-heading--h4 {
+		font-size: 1.25rem;
+		line-height: 1.75rem;
+	}
+
+	.ds-heading--h5 {
+		font-size: 1.125rem;
+		line-height: 1.5rem;
+	}
+
+	.ds-heading--h6 {
+		font-size: 1rem;
+	}
+}@media (min-width: 1024px) {
+	.ds-heading--h1 {
+		font-size: 3rem;
+		line-height: 3rem;
+	}
+
+	.ds-heading--h2 {
+		font-size: 2.25rem;
+	}
+
+	.ds-heading--h3 {
+		font-size: 1.875rem;
+	}
+
+	.ds-heading--h4 {
+		font-size: 1.5rem;
+	}
+
+	.ds-heading--h5 {
+		font-size: 1.25rem;
+	}
+
+	.ds-heading--h6 {
+		font-size: 1.125rem;
+	}
+}
+}

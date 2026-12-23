@@ -1,0 +1,86 @@
+@layer ui {/*
+ * Shared visuals for floating surfaces:
+ *   - the dimmed page overlay behind modal dialogs
+ *   - the white panel that hosts popover / menu / hovercard / tooltip / dialog
+ *   - the small arrow tail on popper-positioned content
+ *   - the open/close fade + scale animation
+ *
+ * Each component imports this and adds its own size / inner-layout rules.
+ */@keyframes ds-overlay-fade-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}@keyframes ds-overlay-fade-out {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
+}/* Scale only; the fade runs alongside it on its own linear timeline. */@keyframes ds-popper-in {
+	from {
+		transform: scale(0.95);
+	}
+	to {
+		transform: scale(1);
+	}
+}@keyframes ds-popper-out {
+	from {
+		transform: scale(1);
+	}
+	to {
+		transform: scale(0.95);
+	}
+}.ds-overlay {
+	position: fixed;
+	inset: 0;
+	background: var(--ds-bg-overlay);
+	z-index: var(--ds-z-overlay);
+}.ds-overlay[data-state="open"] {
+	animation: ds-overlay-fade-in var(--ds-duration-normal) linear;
+}.ds-overlay[data-state="closed"] {
+	animation: ds-overlay-fade-out var(--ds-duration-fast) linear;
+}.ds-panel {
+	background: var(--ds-bg-surface);
+	color: var(--ds-text-primary);
+	border: var(--ds-border-width) solid var(--ds-border-subtle);
+	/* Menu-panel shape; popovers, tooltips and dialogs override it. */
+	border-radius: 0.65rem; /* Horizon --radius-2xl */
+	box-shadow: var(--ds-shadow-lg);
+	/* Portalled to document.body, so `inherit` resolves to the document
+       font rather than the app's. */
+	font-family: var(--ds-font-family-body);
+	transform-origin: var(--radix-popper-transform-origin, center);
+	/* z-index is set per-surface so tooltips > popovers > dialogs > dimmer */
+}/* Horizon appear/dismiss: scale on the enter/exit curves, opacity linear.
+   Limited to our overlay content classes: Radix also puts data-state on
+   triggers, so a trigger styled with ds-panel would otherwise animate (and
+   flash) every time its menu opens or closes. :where() keeps specificity at
+   .ds-panel[data-state] so the per-surface overrides still win. */.ds-panel:where(
+	.ds-menu-content,
+	.ds-popover-content,
+	.ds-hovercard-content,
+	.ds-tooltip-content,
+	.ds-dialog-content
+)[data-state="open"] {
+	animation:
+		ds-overlay-fade-in var(--ds-duration-normal) linear,
+		ds-popper-in var(--ds-duration-normal) var(--ds-easing-enter);
+}.ds-panel:where(
+	.ds-menu-content,
+	.ds-popover-content,
+	.ds-hovercard-content,
+	.ds-tooltip-content,
+	.ds-dialog-content
+)[data-state="closed"] {
+	animation:
+		ds-overlay-fade-out var(--ds-duration-fast) linear,
+		ds-popper-out var(--ds-duration-fast) var(--ds-easing-exit);
+}.ds-popper-arrow {
+	fill: var(--ds-bg-surface);
+	filter: drop-shadow(0 1px 0 var(--ds-border-subtle));
+}
+}

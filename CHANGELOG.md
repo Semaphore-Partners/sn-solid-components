@@ -8,9 +8,102 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+- Docs: the Solid components of `/ui` are what the README and the docs site
+  lead with, and both say which set to use and what each costs. The Seismic
+  wrappers' page is now `/seismic.html`; old links are sent on. The package's
+  exports are unchanged.
+- `/ui`: `createGlideSubmit`, `createGlideDelete` and `createGlideActions`,
+  where ui-react has `useGlideSubmit`, `useGlideDelete` and `useGlideActions`:
+  saving a record, deleting one and loading its UI actions with no `NowForm`
+  on the page. `NowForm` saves and deletes through them.
+- `/ui`: a slider's inner range input is hidden from screen readers, which
+  met two sliders for each thumb, and one thumb has no group around it. An
+  inactive tab's panel stays in the page, empty and hidden, so its tab's
+  `aria-controls` points at something. `NowList` reads `defaultGroupBy` once,
+  as a default. `createReferenceLookup` returns `search`. A reference field
+  tells its own `setValue` of a choice. With no schema, `changedFields`
+  compares strings that read as the same date-time or time as equal.
+- `/ui`, found by running ServiceNow's own tests against it (`test/ui/upstream`):
+  - `@servicenow/ui-sdk` is now 1.0.1, which sends a number field as the text
+    typed, not as a JS number. An integer too long for a JS number to hold
+    (`9007199254740995`) is kept as text from the moment it is typed.
+  - A reference field no longer empties itself, stuck on "loading", when the
+    answer to an earlier search arrives after a later one's.
+  - The buttons of `Dialog`, `AlertDialog`, `Popover` and a form's confirm
+    dialog are named by their text. Each was announced as "Dismiss".
+  - A choice field is named by its label, then its value. It was named by its
+    value alone.
+  - `Typeahead` and a form's dependent choices no longer log Solid's
+    `STRICT_READ_UNTRACKED`; dependent choices no longer clear a field after
+    their form is gone.
+  - Email and URL fields take `maxLength` and `pattern` from the schema. A
+    number field forgets the text typed once its value is set from outside.
+  - A UI action's messages show when its run did not fail (`result.messages`).
+  - `NowInstanceProvider` hands down one object for as long as its options
+    name the same instance, so options written inline no longer reload
+    everything below when a token in them changes.
+  - `Skeleton` takes a number of pixels. A `Badge` that is only a dot has no
+    empty wrapper. `Slider`'s root carries its name. A `NotificationMessage`'s
+    timer bar starts over when `autoDismiss` changes.
+  - `useFormContext` outside a form throws ServiceNow's message.
+- `/ui` `Button`: a button given no `startIcon` or `endIcon` prop no longer sets up the two icon wrappers, which were most of its memory (4.3 kB a button, now 1.6 kB) and a third of its creation time.
 - Starter: the component's tag is now `x-acme-incident-card`. An instance
   refuses a deploy whose tag does not start with its vendor code, which the
   starter's README and the guide now say.
+- `/ui`: `PortalMountProvider` sets where a subtree's popups are mounted, so
+  inside a shadow root they can stay in it, styled and reachable by their
+  triggers' ARIA references. The shipped `tokens.css` declares the tokens on
+  `:host` as well as `:root`. A typeahead or navigation menu in a shadow root
+  no longer takes a press inside itself for one outside.
+- `/ui`: inside a shadow root (a Seismic component), a `RadioGroup` now moves
+  with the arrow keys, and a list or navigation menu no longer mistakes focus
+  inside itself for focus that has left.
+- `/ui`: the start of Solid-native components that mirror
+  `@servicenow/ui-react`, built on Kobalte and `@servicenow/ui-sdk`, with
+  ServiceNow's stylesheets. So far `Accordion`, `AlertDialog`, `Avatar`,
+  `Badge`, `Button`, `Card`, `Checkbox`, `ContextMenu`, `Dialog`,
+  `DropdownMenu`, `Heading`, `HoverCard`, `Input` (with `Field`),
+  `NavigationMenu`, `NotificationMessage`, `Popover`, `Progress`,
+  `RadioGroup`, `ReadOnlyValue`, `ScrollArea`, `Select`, `Separator`,
+  `Slider`, `Switch`, `Tabs`, `Textarea`, `Toggle` (with `ToggleGroup`),
+  `Tooltip`, `Typeahead`, `NowInstanceProvider` and `createGlideForm`, each
+  component styled (`/ui/Button`) and unstyled (`/ui/unstyled/Button`). See
+  `docs/superpowers/specs/2026-12-18-solid-ui-design.md`.
+- `/ui`: `NowForm`, with `NowField`, `FieldWrapper`, `NowFormActions`,
+  `NowFormProvider`, `FormMessages`, `useFormActions`, `useFormDirty` and
+  `useFormContext`. Given a `table` it loads the record's form, lays it out
+  in the instance's sections and tabs, validates, saves what changed and
+  reloads; given a `schema` it leaves the saving to you. It has a widget for
+  each kind of field, reference search, data lookups and dependent choices.
+- `/ui`: `NowList` and `createGlideList`. Given a `table` the list loads its
+  rows in the instance's list layout and sorts, pages, filters and groups on
+  the instance, with "Edit columns" saved to the user's list layout; given
+  `records` it filters and groups them in the page. That completes
+  `@servicenow/ui-react`'s 33 components.
+- `/ui`: `Select` takes groups: an entry of `options` with a `label` and its
+  own `options` is drawn under that heading.
+- `/ui`: `NavigationMenuViewport`, one panel shared by a menu's items that
+  resizes as you move between them.
+- `/seismic` exports the Horizon wrappers under their own name. The package
+  root still exports them too.
+- The package now has dependencies, `@kobalte/core` and `@servicenow/ui-sdk`.
+  Only the `/ui` entries import them.
+- `/ui`: `Tabs` and `Avatar` are written here, not on Kobalte's, so a dev
+  build logs nothing. `Avatar` gains `onLoadingStatusChange`.
+- `/ui`: a review pass. `NowList` keys rows by `sys_id` (a refresh keeps
+  rows and focus), starts over for another `table`, and sends only filters
+  that filter; `NowForm` keeps a chosen reference's label, orders data
+  lookups, opens the tab holding a refused field, and treats a cleared field
+  as unchanged; a widget's `setValue` takes the label as a third argument.
+  `Typeahead` works inside a modal `Dialog`; `Select` keeps its value when
+  the chosen option is chosen again; a named `Checkbox` or `Switch` follows
+  its form's reset.
+- `/ui`: `NowForm` keeps a select, radio group or reference field in place
+  while a save runs, and keeps the form when the record cannot be read back.
+  `required` works on `Checkbox`, `Switch` and `RadioGroup` in a form. A
+  `Select`'s trigger is a `combobox`, and has a native select behind it only
+  with a `name` or `required`. `ReadOnlyValue` takes `aria-label`. Icons are
+  one constant each, so a bundler drops the unused ones.
 
 ## 0.3.0 (December 2026)
 

@@ -1,0 +1,85 @@
+@layer ui {.ds-nav-root {
+	position: relative;
+	display: flex;
+	justify-content: flex-start;
+	width: 100%;
+	z-index: 1;
+	font-family: var(--ds-font-family-body);
+}.ds-nav-list {
+	display: flex;
+	list-style: none;
+	margin: 0;
+	padding: var(--ds-space-1);
+	gap: var(--ds-space-1);
+}.ds-nav-item {
+	position: relative;
+}.ds-nav-trigger,
+.ds-nav-link {
+	all: unset;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ds-space-1);
+	height: 32px;
+	padding: 0 var(--ds-space-3);
+	border-radius: var(--ds-radius-sm);
+	font-size: var(--ds-font-size-md);
+	font-weight: var(--ds-font-weight-regular);
+	color: var(--ds-text-primary);
+	cursor: pointer;
+}.ds-nav-trigger:hover,
+.ds-nav-link:hover {
+	background: var(--ds-bg-hover);
+}.ds-nav-trigger:focus-visible,
+.ds-nav-link:focus-visible {
+	box-shadow: var(--ds-ring-focus);
+}.ds-nav-trigger[data-state="open"] {
+	background: var(--ds-bg-active);
+}/* Current page in the top-level bar: the Tabs indicator (3px, 80% wide). */.ds-nav-list > .ds-nav-item > .ds-nav-link[data-active] {
+	position: relative;
+}.ds-nav-list > .ds-nav-item > .ds-nav-link[data-active]::after {
+	content: "";
+	position: absolute;
+	inset-inline: 10%;
+	bottom: 0;
+	height: 3px;
+	border-radius: var(--ds-radius-md);
+	background: currentColor;
+}.ds-nav-trigger__caret {
+	transition: transform var(--ds-duration-normal) var(--ds-easing-standard);
+	color: var(--ds-text-tertiary);
+}.ds-nav-trigger[data-state="open"] .ds-nav-trigger__caret {
+	transform: rotate(180deg);
+}/* Default: no shared <NavigationMenuViewport /> in the tree, so Radix
+ * renders Content in place inside its own Item — anchor it there. */.ds-nav-content {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	margin-top: var(--ds-space-2);
+	background: var(--ds-bg-surface);
+	border: var(--ds-border-width) solid var(--ds-border-subtle);
+	border-radius: 0.65rem; /* Horizon --radius-2xl, as menu panels */
+	box-shadow: var(--ds-shadow-lg);
+	padding: var(--ds-space-3);
+	min-width: 280px;
+}.ds-nav-viewport {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	margin-top: var(--ds-space-2);
+	overflow: hidden;
+	transform-origin: top center;
+	width: var(--radix-navigation-menu-viewport-width);
+	height: var(--radix-navigation-menu-viewport-height);
+	transition:
+		width var(--ds-duration-normal) var(--ds-easing-standard),
+		height var(--ds-duration-normal) var(--ds-easing-standard);
+}/* With a shared <NavigationMenuViewport />, Radix portals Content inside
+ * it instead of rendering it under the Item. Radix sizes the viewport from
+ * this width, so it can't be 100% of the viewport. */.ds-nav-viewport .ds-nav-content {
+	position: absolute;
+	top: 0;
+	left: 0;
+	margin-top: 0;
+	width: min-content;
+}
+}

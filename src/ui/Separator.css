@@ -1,0 +1,15 @@
+@layer ui {.ds-separator {
+	background: var(--ds-color-neutral-5); /* Horizon divider, neutral-400 */
+	border: 0;
+	flex-shrink: 0;
+}.ds-separator[data-orientation="horizontal"] {
+	height: 1px;
+	width: 100%;
+	margin: var(--ds-space-3) 0;
+}.ds-separator[data-orientation="vertical"] {
+	width: 1px;
+	height: 100%;
+	align-self: stretch;
+	margin: 0 var(--ds-space-3);
+}
+}

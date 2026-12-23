@@ -25,24 +25,111 @@ const solidBabel: Plugin = {
   },
 };
 
+// The root is the Horizon wrappers, also reachable as `/seismic`. `/ui` is the
+// Solid-native components that mirror @servicenow/ui-react: a styled entry and
+// an unstyled one for each, plus the data primitives.
+const UI_COMPONENTS = [
+  'Accordion',
+  'AlertDialog',
+  'Avatar',
+  'Badge',
+  'Button',
+  'Card',
+  'Checkbox',
+  'ContextMenu',
+  'Dialog',
+  'DropdownMenu',
+  'FieldWrapper',
+  'Heading',
+  'HoverCard',
+  'Input',
+  'NavigationMenu',
+  'NotificationMessage',
+  'NowField',
+  'NowForm',
+  'NowList',
+  'Popover',
+  'Progress',
+  'RadioGroup',
+  'ReadOnlyValue',
+  'ScrollArea',
+  'Select',
+  'Separator',
+  'Slider',
+  'Switch',
+  'Tabs',
+  'Textarea',
+  'Toggle',
+  'Tooltip',
+  'Typeahead',
+];
+// Reactive primitives over @servicenow/ui-sdk, where ui-react has hooks.
+const UI_PRIMITIVES = ['createGlideForm', 'createGlideList', 'createGlideSubmit', 'createGlideDelete', 'createGlideActions'];
+
+const entry = {
+  index: 'src/index.tsx',
+  'seismic/index': 'src/seismic/index.ts',
+  'ui/index': 'src/ui/index.ts',
+  'ui/unstyled/index': 'src/ui/unstyled/index.ts',
+  ...Object.fromEntries(UI_COMPONENTS.map((name) => [`ui/${name}`, `src/ui/${name}.tsx`])),
+  ...Object.fromEntries(UI_COMPONENTS.map((name) => [`ui/unstyled/${name}`, `src/ui/unstyled/${name}.tsx`])),
+  ...Object.fromEntries(UI_PRIMITIVES.map((name) => [`ui/${name}`, `src/ui/${name}.ts`])),
+};
+
+// A styled entry imports its stylesheets, and they are left for the consumer's
+// bundler, as @servicenow/ui-react leaves them. The import is rewritten to the
+// package's own `/ui/<name>.css` export, because splitting can move it into a
+// shared chunk that is not beside the stylesheet. The build script copies the
+// stylesheets into dist/ui.
+const PACKAGE = '@semaphore-partners/sn-solid-components';
+const keepCssImports: Plugin = {
+  name: 'keep-css-imports',
+  setup(build) {
+    build.onResolve({ filter: /\.css$/ }, (args) => ({
+      path: `${PACKAGE}/ui/${args.path.split('/').pop()}`,
+      external: true,
+    }));
+  },
+};
+
+// The styled barrel re-exports the styled entries as they are built, rather
+// than taking their modules in. Bundled in, a styled entry's stylesheet
+// imports would move to a shared chunk with no exports, and a consumer's
+// bundler drops such a chunk from a package that declares `sideEffects`.
+// Kept in `dist/ui/<Component>.js`, they are in a file `sideEffects` names.
+const styledBarrelReexports = (extension: string): Plugin => ({
+  name: 'styled-barrel-reexports',
+  setup(build) {
+    build.onResolve({ filter: /^\.\/[A-Za-z]+$/ }, (args) =>
+      /[\\/]src[\\/]ui[\\/]index\.ts$/.test(args.importer)
+        ? { path: `${args.path}${extension}`, external: true }
+        : undefined,
+    );
+  },
+});
+
 export default defineConfig([
-  // Compiled ESM + bundled .d.ts — the `"import"` condition.
+  // Compiled ESM + .d.ts: the `"import"` condition. Entries share chunks, so
+  // a context reaches a consumer whichever entry each side came from.
   {
-    entry: { index: 'src/index.tsx' },
+    entry,
     format: ['esm'],
     dts: true,
-    // no `clean` — the two configs build in parallel into the same dist/,
+    splitting: true,
+    // no `clean`: the two configs build in parallel into the same dist/,
     // so cleaning happens in the build script instead
     external: ['solid-js', '@solidjs/web'],
-    esbuildPlugins: [solidBabel],
+    esbuildPlugins: [styledBarrelReexports('.js'), keepCssImports, solidBabel],
   },
-  // Preserved-JSX bundle — the `"solid"` condition, for Solid-aware bundlers
-  // that compile JSX themselves.
+  // Preserved JSX: the `"solid"` condition, for Solid-aware bundlers that
+  // compile JSX themselves.
   {
-    entry: { index: 'src/index.tsx' },
+    entry,
     format: ['esm'],
+    splitting: true,
     external: ['solid-js', '@solidjs/web'],
     outExtension: () => ({ js: '.jsx' }),
+    esbuildPlugins: [styledBarrelReexports('.jsx'), keepCssImports],
     esbuildOptions(options) {
       options.jsx = 'preserve';
     },

@@ -1,0 +1,15 @@
+{
+  "name": "sn-solid-components-bench-react",
+  "private": true,
+  "type": "module",
+  "description": "The React side of the benchmark, kept out of the library's own dependencies.",
+  "dependencies": {
+    "@servicenow/react-components": "0.1.8",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0",
+    "vite": "^8.0.0"
+  }
+}

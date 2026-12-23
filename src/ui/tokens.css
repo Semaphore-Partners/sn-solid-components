@@ -1,0 +1,269 @@
+@layer ui {/*
+ * Design tokens — Horizon 2.0.
+ *
+ * Values are the resolved defaults of `@servicenow/aiux-theme`
+ * (karuna/libraries/theme-generation) for its DEFAULT_THEME. They are
+ * fixed: host theme variables (--now-*, --theme-level-*) are not read.
+ * Override a --ds-* token directly to retheme.
+ *
+ * Light is the default. `data-theme="dark"` and `data-density="comfy"` /
+ * `"cozy"` switch the subtree they're set on (Horizon's attributes).
+ */:root {
+	/* ===== Brand (Horizon primary scale) ===== */
+	--ds-color-accent-1: #dbe1e5; /* primary-100 */
+	--ds-color-accent-3: #c0cbd2; /* primary-200 */
+	--ds-color-accent-5: #738a9a; /* primary-500 */
+	--ds-color-accent-6: #426174; /* primary-700 */
+	--ds-color-accent-7: #00283c; /* primary-950 — --color-primary */
+	--ds-color-accent-8: #143a50; /* primary-900 — --color-primary-hover */
+	--ds-color-accent-9: #2a4d61; /* primary-800 — --color-primary-active */
+
+	/* ===== Neutrals ===== */
+	--ds-color-neutral-1: #ffffff;
+	--ds-color-neutral-2: #f4f3f0; /* neutral-100 */
+	--ds-color-neutral-3: #edece9; /* neutral-200 */
+	--ds-color-neutral-4: #e3e2df; /* neutral-300 */
+	--ds-color-neutral-5: #c2c1be; /* neutral-400 */
+	--ds-color-neutral-6: #8a8986; /* neutral-500 */
+	--ds-color-neutral-7: #656462; /* neutral-600 */
+	--ds-color-neutral-8: #4d4c4a; /* neutral-700 */
+	--ds-color-neutral-9: #343331; /* neutral-800 */
+	--ds-color-neutral-10: #171614; /* neutral-950 */
+
+	/* ===== Status ===== */
+	--ds-color-positive-1: #f1fcf5; /* green-50 */
+	--ds-color-positive-2: #a1f1c5; /* green-100 */
+	--ds-color-positive-7: #00834f; /* green-600 — --color-success */
+	--ds-color-positive-8: #006b3f; /* green-700 */
+	--ds-color-positive-9: #005430; /* green-800 */
+
+	--ds-color-negative-1: #fff7f6; /* red-50 */
+	--ds-color-negative-2: #ffd8d0; /* red-100 */
+	--ds-color-negative-3: #ffb8ad; /* red-200 */
+	--ds-color-negative-4: #ff9688; /* red-300 */
+	--ds-color-negative-7: #e2161c; /* red-600 — --color-error */
+	--ds-color-negative-8: #be0003; /* red-700 */
+	--ds-color-negative-9: #970000; /* red-800 */
+
+	--ds-color-caution-1: #fffbc9; /* yellow-50 */
+	--ds-color-caution-2: #ffe04d; /* yellow-100 */
+	--ds-color-caution-7: #8d6e00; /* yellow-600 — --color-warning */
+	--ds-color-caution-8: #735a00; /* yellow-700 */
+	--ds-color-caution-9: #5c4600; /* yellow-800 */
+
+	/* ===== Surfaces ===== */
+	--ds-bg-page: #edece9; /* --theme-background */
+	--ds-bg-surface: #ffffff;
+	--ds-bg-surface-raised: #ffffff;
+	--ds-bg-subtle: #f4f3f0;
+	--ds-bg-hover: #edece9;
+	--ds-bg-active: #e3e2df;
+	--ds-bg-selected: #e3e7ea; /* primary at 10% on white */
+	--ds-bg-disabled: #e3e2df;
+	--ds-bg-overlay: rgb(0 0 0 / 50%);
+
+	/* ===== Text ===== */
+	--ds-text-primary: #000000;
+	--ds-text-secondary: #4d4c4a;
+	--ds-text-tertiary: #656462;
+	--ds-text-inverse: #ffffff;
+	--ds-text-accent: #1b59bb; /* --color-link */
+	--ds-text-positive: #00834f;
+	--ds-text-negative: #e2161c;
+	--ds-text-caution: #8d6e00;
+	--ds-text-disabled: #c2c1be;
+
+	/* ===== Borders ===== */
+	--ds-border-width: 1px;
+	--ds-border-subtle: #e3e2df;
+	--ds-border-default: #8a8986;
+	--ds-border-strong: #00283c;
+	--ds-border-accent: #00283c;
+	--ds-border-focus: #000000; /* --color-focus-ring */
+	/* Offset ring: a surface-colored gap, then a 2px focus-colored band. */
+	--ds-ring-focus:
+		0 0 0 2px var(--ds-bg-surface), 0 0 0 4px var(--ds-border-focus);
+
+	/* ===== Typography ===== */
+	--ds-font-family-body:
+		"ServiceNow Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--ds-font-family-heading: var(--ds-font-family-body);
+	--ds-font-family-mono:
+		"ServiceNow Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+	/* Horizon's smallest step is 12px, so xs and sm match. */
+	--ds-font-size-xs: 0.75rem;
+	--ds-font-size-sm: 0.75rem;
+	--ds-font-size-md: 0.875rem;
+	--ds-font-size-lg: 1rem;
+	--ds-font-size-xl: 1.125rem;
+	--ds-font-size-2xl: 1.25rem;
+	--ds-font-size-3xl: 1.5rem;
+
+	--ds-font-weight-regular: 400;
+	--ds-font-weight-medium: 500;
+	--ds-font-weight-semibold: 600;
+	--ds-font-weight-bold: 700;
+
+	--ds-line-height-tight: 1.333;
+	--ds-line-height-normal: 1.43;
+	--ds-line-height-loose: 1.5;
+
+	/* ===== Spacing ===== */
+	--ds-space-0: 0;
+	--ds-space-1: 0.25rem;
+	--ds-space-2: 0.5rem;
+	--ds-space-3: 0.75rem;
+	--ds-space-4: 1rem;
+	--ds-space-5: 1.25rem;
+	--ds-space-6: 1.5rem;
+	--ds-space-8: 2rem;
+	--ds-space-10: 2.5rem;
+	--ds-space-12: 3rem;
+
+	/* ===== Radius ===== */
+	--ds-radius-sm: 0.5rem; /* small controls, menu items, tooltips */
+	--ds-radius-md: 0.75rem; /* --radius-field: buttons, inputs, alerts */
+	--ds-radius-lg: 1rem; /* --radius-box: cards, popovers, accordions */
+	--ds-radius-xl: 1.3rem; /* dialogs */
+	--ds-radius-full: 999px;
+
+	/* ===== Shadow ===== */
+	--ds-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 10%), 0 1px 2px -1px rgb(0 0 0 / 10%);
+	--ds-shadow-md:
+		0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -2px rgb(0 0 0 / 10%);
+	--ds-shadow-lg:
+		0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
+	--ds-shadow-xl:
+		0 20px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
+	--ds-shadow-overlay: 0 25px 50px -12px rgb(0 0 0 / 25%);
+
+	/* ===== Motion ===== */
+	--ds-duration-fast: 150ms;
+	--ds-duration-normal: 250ms;
+	--ds-duration-slow: 300ms; /* --appear-duration */
+	--ds-easing-standard: cubic-bezier(0.3, 0, 0.29, 1); /* --ease-medium-accel */
+	--ds-easing-enter: cubic-bezier(0.21, 0.64, 0.52, 1);
+	--ds-easing-exit: cubic-bezier(0.71, 0.01, 1, 1);
+
+	--ds-opacity-disabled: 0.35;
+
+	/* ===== Z-index scale =====
+     * Stay above ServiceNow chrome (modal layer is 4000) but layered
+     * among ourselves so tooltips beat toasts beat popovers beat dialogs
+     * beat the dimmer. We deliberately exceed --now-static-layer--modal so
+     * our dialogs sit above any platform notifications/toasts.
+     */
+	--ds-z-sticky: 10;
+	--ds-z-overlay: 9000;
+	--ds-z-dialog: 9001;
+	--ds-z-popover: 9100;
+	--ds-z-toast: 9150;
+	--ds-z-tooltip: 9200;
+}/* Tokens composed from other tokens (the focus ring, the spacing scale) are
+   resolved where they're declared, so each block below re-declares them. */[data-theme="dark"] {
+	color-scheme: dark;
+
+	--ds-color-accent-1: #012b40; /* primary-100 */
+	--ds-color-accent-3: #153b51; /* primary-200 */
+	--ds-color-accent-5: #516e80; /* primary-500 */
+	--ds-color-accent-6: #8499a7; /* primary-700 */
+	--ds-color-accent-7: #012b40; /* primary-100 — --color-primary */
+	--ds-color-accent-8: #153b51; /* primary-200 — --color-primary-hover */
+	--ds-color-accent-9: #284b60; /* primary-300 — --color-primary-active */
+
+	--ds-color-neutral-1: #0d0d0c; /* --color-background-dark */
+	--ds-color-neutral-2: #1a1917;
+	--ds-color-neutral-3: #1f1f1d;
+	--ds-color-neutral-4: #282725;
+	--ds-color-neutral-5: #3e3e3b;
+	--ds-color-neutral-6: #696866;
+	--ds-color-neutral-7: #8e8d8b;
+	--ds-color-neutral-8: #acaba9;
+	--ds-color-neutral-9: #d0cfcd;
+	--ds-color-neutral-10: #f7f6f3;
+
+	--ds-color-positive-1: #00180a;
+	--ds-color-positive-2: #002f18;
+	--ds-color-positive-7: #009159;
+	--ds-color-positive-8: #00ac6c;
+	--ds-color-positive-9: #23c885;
+
+	--ds-color-negative-1: #340000;
+	--ds-color-negative-2: #580000;
+	--ds-color-negative-3: #770000;
+	--ds-color-negative-4: #950000;
+	--ds-color-negative-7: #f22e2b;
+	--ds-color-negative-8: #ff6155;
+	--ds-color-negative-9: #ff9284;
+
+	--ds-color-caution-1: #1b1300;
+	--ds-color-caution-2: #332600;
+	--ds-color-caution-7: #9c7a00;
+	--ds-color-caution-8: #b89100;
+	--ds-color-caution-9: #d6ab00;
+
+	--ds-bg-page: #0d0d0c;
+	--ds-bg-surface: #1a1917; /* --surface-primary */
+	--ds-bg-surface-raised: #1f1f1d;
+	--ds-bg-subtle: #1f1f1d;
+	--ds-bg-hover: #282725;
+	--ds-bg-active: #3e3e3b;
+	--ds-bg-selected: #153b51;
+	--ds-bg-disabled: #282725;
+	--ds-bg-overlay: rgb(0 0 0 / 70%);
+
+	--ds-text-primary: #e8e7e5;
+	--ds-text-secondary: #acaba9;
+	--ds-text-tertiary: #8e8d8b;
+	--ds-text-accent: #5095ff;
+	--ds-text-positive: #009159;
+	--ds-text-negative: #f22e2b;
+	--ds-text-caution: #9c7a00;
+	--ds-text-disabled: #3e3e3b;
+
+	--ds-border-subtle: #282725;
+	--ds-border-default: #696866;
+	--ds-border-strong: #e0e5e9;
+	--ds-border-accent: #e0e5e9;
+	--ds-border-focus: #e8e7e5;
+	--ds-ring-focus:
+		0 0 0 2px var(--ds-bg-surface), 0 0 0 4px var(--ds-border-focus);
+
+	--ds-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 40%), 0 1px 2px -1px rgb(0 0 0 / 40%);
+	--ds-shadow-md:
+		0 4px 6px -1px rgb(0 0 0 / 40%), 0 2px 4px -2px rgb(0 0 0 / 40%);
+	--ds-shadow-lg:
+		0 10px 15px -3px rgb(0 0 0 / 40%), 0 4px 6px -4px rgb(0 0 0 / 40%);
+	--ds-shadow-xl:
+		0 20px 25px -5px rgb(0 0 0 / 40%), 0 8px 10px -6px rgb(0 0 0 / 40%);
+	--ds-shadow-overlay: 0 25px 50px -12px rgb(0 0 0 / 60%);
+}/* Horizon density scales the spacing unit: comfy 6px, cozy 2px (normal 4px).
+   Control heights stay fixed. */[data-density="comfy"] {
+	--ds-space-1: 0.375rem;
+	--ds-space-2: 0.75rem;
+	--ds-space-3: 1.125rem;
+	--ds-space-4: 1.5rem;
+	--ds-space-5: 1.875rem;
+	--ds-space-6: 2.25rem;
+	--ds-space-8: 3rem;
+	--ds-space-10: 3.75rem;
+	--ds-space-12: 4.5rem;
+}[data-density="cozy"] {
+	--ds-space-1: 0.125rem;
+	--ds-space-2: 0.25rem;
+	--ds-space-3: 0.375rem;
+	--ds-space-4: 0.5rem;
+	--ds-space-5: 0.625rem;
+	--ds-space-6: 0.75rem;
+	--ds-space-8: 1rem;
+	--ds-space-10: 1.25rem;
+	--ds-space-12: 1.5rem;
+}@media (prefers-reduced-motion: reduce) {
+	:root {
+		--ds-duration-fast: 1ms;
+		--ds-duration-normal: 1ms;
+		--ds-duration-slow: 1ms;
+	}
+}
+}

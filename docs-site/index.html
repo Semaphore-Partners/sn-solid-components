@@ -5,19 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>sn-solid-components</title>
-    <meta name="description" content="SolidJS wrappers for ServiceNow's Horizon components and record APIs. A setup guide and every component running live, no instance needed." />
+    <meta name="description" content="Solid 2 components that mirror ServiceNow's ui-react: forms, lists and controls on Kobalte and the ui-sdk. A setup guide and every component running live." />
     <link rel="icon" type="image/png" href="%BASE_URL%favicon.png" />
     <!-- Link previews (LinkedIn, Slack, X). Crawlers need absolute URLs. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="sn-solid-components" />
-    <meta property="og:title" content="sn-solid-components: SolidJS wrappers for ServiceNow's Horizon components" />
-    <meta property="og:description" content="Typed Solid wrappers for the Horizon Design System and the record APIs. A setup guide and every component running live, no instance needed." />
+    <meta property="og:title" content="sn-solid-components: Solid components for ServiceNow apps" />
+    <meta property="og:description" content="Solid 2 components that mirror ServiceNow's ui-react: forms, lists and controls. A setup guide and every component running live." />
     <meta property="og:url" content="https://semaphore-partners.github.io/sn-solid-components/" />
     <meta property="og:image" content="https://semaphore-partners.github.io/sn-solid-components/og.png" />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
-    <meta property="og:image:alt" content="sn-solid-components: SolidJS wrappers for ServiceNow's Horizon components and record APIs, with a code sample." />
+    <meta property="og:image:alt" content="sn-solid-components: Solid components for ServiceNow apps, with a code sample." />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // The guide to the Seismic wrappers was on this page; send its links on.
+      if (/^#(cli|workspace|setup|handlers|values|records|solid-rules|solid-1)$/.test(location.hash)) {
+        location.replace('./seismic.html' + location.hash);
+      }
+    </script>
     <script>
       // Set the theme before first paint, so a dark page never flashes white.
       // theme.ts takes over from here and keeps the same storage key.
@@ -31,6 +37,6 @@
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/main.tsx"></script>
+    <script type="module" src="/ui-main.tsx"></script>
   </body>
 </html>
