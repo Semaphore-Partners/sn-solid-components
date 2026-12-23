@@ -6,6 +6,8 @@
 
 export type Block = { p: string } | { code: string } | { list: string[] };
 
+import { which } from './which';
+
 export interface GuideSection {
   id: string;
   title: string;
@@ -13,6 +15,7 @@ export interface GuideSection {
 }
 
 export const guide: GuideSection[] = [
+  which,
   {
     id: 'install',
     title: 'Install',

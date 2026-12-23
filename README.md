@@ -1,19 +1,42 @@
 # @semaphore-partners/sn-solid-components
 
-SolidJS wrappers for ServiceNow's Horizon Design System (HDS) web components and record management APIs.
+Solid 2 components for ServiceNow apps, in two sets that draw the same Horizon
+look:
 
-A port of [`@servicenow/react-components`](https://www.npmjs.com/package/@servicenow/react-components), rebuilt from the ground up to leverage Solid's fine-grained reactivity instead of fighting React's re-render model.
+- **Solid components** (`/ui`): plain Solid components that mirror ServiceNow's
+  [`@servicenow/ui-react`](https://servicenow.github.io/ui/docs/react/), built on
+  [Kobalte](https://kobalte.dev) and `@servicenow/ui-sdk`. Start here.
+- **Seismic wrappers** (`/seismic`, and the package root): typed wrappers for the
+  `now-*` elements an instance ships, and its record APIs. A port of
+  [`@servicenow/react-components`](https://www.npmjs.com/package/@servicenow/react-components).
 
-## Why Solid?
+The [docs site](https://semaphore-partners.github.io/sn-solid-components/) has a
+guide and every component running live:
+[Solid components](https://semaphore-partners.github.io/sn-solid-components/),
+[Seismic wrappers](https://semaphore-partners.github.io/sn-solid-components/seismic.html).
 
-The React library exists because React can't natively set properties on custom elements or listen to custom events. It uses `forwardRef`, `useLayoutEffect`, `useCallback`, and `useMemo` everywhere just to bridge React and web components.
+## Which to use
 
-SolidJS handles custom elements natively. This library is dramatically simpler because:
+Start with the Solid components unless something below sends you to the
+wrappers. An app can use both: a bundle holds only what it imports.
 
-- **No `createComponent` abstraction** — one small factory assigns properties to the element and listens for its events; no refs, layout effects or memoised callbacks
-- **No memoization** — Solid's fine-grained reactivity means components run once; signals drive updates surgically
-- **`createStore` replaces `useState` + event emitters** — path-syntax updates, no spread/copy overhead
-- **`createEffect` + `onCleanup`** — replaces `useEffect` + cleanup patterns naturally
+| | Solid components (`/ui`) | Seismic wrappers (`/seismic`) |
+|---|---|---|
+| What is on the page | Plain HTML that Solid owns | ServiceNow's `now-*` custom elements, each in its own shadow root |
+| Where it runs | Anywhere Solid does; a form or list reaches the instance over REST | The basic components anywhere the elements are loaded; the record components only on an instance |
+| Speed and size | 1,000 buttons on screen in about 18 ms; four components are 189 kB of script | About 110 ms, most of it the elements drawing themselves after your code has finished; 1.6 MB |
+| Theme | Horizon's default, light and dark; override the `--ds-*` properties to change it | Follows the instance's theme, customised or not |
+| Forms | Fields, validation, choices, references, save, delete and UI actions | The platform's own form: all of that plus UI policies, related lists, the activity stream and attachments |
+| Styling | Yours to restyle, or use unstyled | ServiceNow's, behind shadow roots |
+| Tests | Render in jsdom | jsdom cannot upgrade the elements; check them in a browser |
+| Dependencies | Kobalte and `@servicenow/ui-sdk` | None |
+| Solid 1 | No | Yes, on the 0.1 line (`@solid-1`) |
+
+Reach for the wrappers when a screen needs what only the platform's form does
+(UI policies, related lists, the activity stream), when it must follow a
+customised instance theme, or when it should match the workspace around it
+exactly and change with it on each upgrade. The figures are from the benchmark in
+`bench/` (21 December 2026); `pnpm bench` runs it again.
 
 ## Installation
 
@@ -24,7 +47,49 @@ npm install @semaphore-partners/sn-solid-components solid-js @solidjs/web
 **Requirements:**
 - Node.js >= 20.0.0 to use the package; 22.18+ or 24.11+ to build it from source (tsup 9)
 - SolidJS >= 2.0.0 (plus its `@solidjs/web` renderer package)
-- ServiceNow SDK 4.0+ (for UiPage hosting)
+- For the wrappers on a UI Page: ServiceNow SDK 4.0+
+
+## Quick start: Solid components
+
+Each component has its own entry, which brings its stylesheet and the design
+tokens. There is a `/ui` barrel too, and an unstyled twin of every entry under
+`/ui/unstyled`.
+
+```tsx
+import { Button } from '@semaphore-partners/sn-solid-components/ui/Button';
+import { NowForm } from '@semaphore-partners/sn-solid-components/ui/NowForm';
+import { NowList } from '@semaphore-partners/sn-solid-components/ui/NowList';
+
+function Incident(props: { sysId: string }) {
+  return (
+    <>
+      <NowForm table="incident" sysId={props.sysId} />
+      <NowList table="task_sla" query={`task=${props.sysId}`} />
+    </>
+  );
+}
+```
+
+To load and save with no component on the page, the data primitives return
+Solid's own async reads:
+
+```tsx
+import { createGlideForm, createGlideSubmit } from '@semaphore-partners/sn-solid-components/ui';
+import { Loading } from 'solid-js';
+
+const form = createGlideForm(() => ({ table: 'incident', sysId: props.sysId }));
+const save = createGlideSubmit(() => ({ table: 'incident', sysId: props.sysId }));
+
+<Loading fallback="Loading…">
+  <h1>{form().data.short_description}</h1>
+  <button onClick={() => save.submit({ state: '6' })}>Resolve</button>
+</Loading>
+```
+
+On a page the instance serves, they sign in with the session. Elsewhere, wrap
+the app in `NowInstanceProvider`. The
+[guide](https://semaphore-partners.github.io/sn-solid-components/) covers
+theming, shadow roots, reaching an instance and the differences from `ui-react`.
 
 ## Development
 
@@ -47,21 +112,20 @@ README has the rest.
 
 ### Docs site
 
-`pnpm docs` serves the docs site: a guide to installing the library and hosting
-it in a workspace component or on a UI Page, followed by a gallery that renders every HDS wrapper against
-the **real** ServiceNow web components, pulled from the public
-`@servicenow/now-*` npm packages — no instance connection needed. Each entry
-shows the live component, its usage snippet, and a log of the payload-first
-events it emits. Record-layer components need an instance, so they are
-documented with usage only.
+`pnpm docs` serves the docs site, two pages that each hold a guide and a
+gallery. The first, `/`, is the Solid components of `/ui`: each one live, with
+`NowForm` and `NowList` running from a schema and sample rows.
 
-Its second page, `/ui.html`, does the same for the Solid components of `/ui`:
-their own guide, then each component live, with `NowForm` and `NowList` running
-from a schema and sample rows.
+The second, `/seismic.html`, is the Seismic wrappers: how to host the library in
+a workspace component or on a UI Page, then every wrapper running against the
+**real** ServiceNow elements from the public `@servicenow/now-*` npm packages,
+with no instance connection. Each entry shows the live component, its usage
+snippet and a log of the payload-first events it emits. Record-layer components
+need an instance, so they are documented with usage only.
 
-## Quick Start
+## Quick start: Seismic wrappers
 
-### HDS Components
+### Components
 
 ```tsx
 import { Button, Input, Card, CardHeader } from '@semaphore-partners/sn-solid-components';
@@ -153,10 +217,14 @@ defineElement('incident-card-app', { sysId: '' }, App);
 ```
 
 It stands in for `solid-element`, which has no Solid 2 release yet. The
-[guide](https://semaphore-partners.github.io/sn-solid-components/#workspace)
+[guide](https://semaphore-partners.github.io/sn-solid-components/seismic.html#workspace)
 and `starter/` show the whole setup.
 
-## Architecture
+## Architecture of the wrappers
+
+### Why Solid
+
+ServiceNow's React wrappers exist because React could not set properties on custom elements or listen to their events, and they bridge the two with `forwardRef`, layout effects and memoised callbacks. Solid handles custom elements natively, so one small factory assigns properties and listens for events, components run once, and stores replace `useState` plus event emitters.
 
 ### Component Wrappers
 
@@ -207,9 +275,9 @@ These are composed into a `RecordContextValue` via `createContext`. The context 
 - **`onCleanup`/`onSettled` teardown** — effect apply functions and `onSettled` return cleanup
 - **`Show`/`For`/`Errored`** — Solid's built-in control flow components
 
-## API Compatibility
+## API compatibility of the wrappers
 
-The public API intentionally mirrors `@servicenow/react-components`:
+The wrappers' API intentionally mirrors `@servicenow/react-components`:
 
 | React | Solid |
 |-------|-------|
@@ -228,7 +296,8 @@ Props and event handler names are the same. The migration path is straightforwar
 
 ```
 src/
-├── index.tsx                    # Public API
+├── index.tsx                    # Public API: the wrappers
+├── ui/                          # The Solid components (/ui), styled and unstyled
 ├── events.ts                    # ServiceNow event name constants
 ├── components/                  # HDS component wrappers (~35 components)
 ├── record/                      # Record management

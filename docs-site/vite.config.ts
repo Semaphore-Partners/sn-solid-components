@@ -130,9 +130,14 @@ export default defineConfig(({ command }) => ({
   base: process.env.DOCS_BASE ?? '/',
   cacheDir: path.join(repoRoot, 'node_modules', '.vite-docs'),
   build: {
-    // Two pages: the Horizon wrappers, and the Solid components of /ui.
+    // Two pages: the Solid components of /ui, and the Seismic wrappers.
+    // ui.html is where the first was, and sends its visitors on.
     rollupOptions: {
-      input: { index: path.join(docsDir, 'index.html'), ui: path.join(docsDir, 'ui.html') },
+      input: {
+        index: path.join(docsDir, 'index.html'),
+        seismic: path.join(docsDir, 'seismic.html'),
+        ui: path.join(docsDir, 'ui.html'),
+      },
     },
   },
   // Solid compiles the docs app, the library source it dogfoods, and the

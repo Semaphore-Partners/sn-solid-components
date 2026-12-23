@@ -6,7 +6,7 @@ import { applyTheme, chooseTheme, preference, type ThemePreference } from './the
 
 const MAX_LOG = 5;
 
-/** One of the site's two pages: the Horizon wrappers, or the Solid components of `/ui`. */
+/** One of the site's two pages: the Solid components of `/ui`, or the Seismic wrappers. */
 export interface Site {
   /** Which page this is, for the switch in the sidebar and for its styles. */
   id: 'horizon' | 'ui';
@@ -19,8 +19,8 @@ export interface Site {
 }
 
 const PAGES: { id: Site['id']; label: string; title: string; href: string }[] = [
-  { id: 'horizon', label: 'Horizon', title: 'Wrappers for the Horizon elements an instance ships', href: './' },
-  { id: 'ui', label: 'Solid', title: "Solid components that mirror ServiceNow's ui-react", href: './ui.html' },
+  { id: 'ui', label: 'Solid', title: "Solid components that mirror ServiceNow's ui-react", href: './' },
+  { id: 'horizon', label: 'Seismic', title: 'Wrappers for the Seismic elements an instance ships', href: './seismic.html' },
 ];
 
 const THEMES: { value: ThemePreference; label: string }[] = [

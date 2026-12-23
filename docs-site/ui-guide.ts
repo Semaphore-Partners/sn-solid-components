@@ -4,8 +4,10 @@
  * React package they mirror. Text marks code with backticks.
  */
 import type { GuideSection } from './guide';
+import { which } from './which';
 
 export const guide: GuideSection[] = [
+  which,
   {
     id: 'what',
     title: 'What this is',
@@ -14,11 +16,11 @@ export const guide: GuideSection[] = [
         p: 'ServiceNow publishes `@servicenow/ui-react`, a set of React components with its own stylesheets, and `@servicenow/ui-sdk`, the framework-neutral code under them that loads and saves forms and lists. These are the same components for Solid 2: the same names, the same markup and `ds-*` classes, and ServiceNow\'s stylesheets unchanged. The overlays, menus, select, slider and accordion are built on Kobalte, as the React ones are on Radix; the rest are written here on Radix\'s markup.',
       },
       {
-        p: 'They are a different thing from the Horizon wrappers on the other page of this site:',
+        p: 'They are a different thing from the Seismic wrappers on the other page of this site:',
       },
       {
         list: [
-          'The Horizon wrappers render the `now-*` elements an instance already ships. They follow the instance\'s theme, and the record components only run on an instance.',
+          'The Seismic wrappers render the `now-*` elements an instance already ships. They follow the instance\'s theme, and the record components only run on an instance.',
           'These render plain HTML that Solid owns. They run anywhere Solid does, including outside an instance, and look the same everywhere.',
         ],
       },

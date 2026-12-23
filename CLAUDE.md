@@ -117,8 +117,8 @@ before changing it. The rules that differ from the wrappers:
 - The wrappers stay dependency-free: nothing under `src/` outside `src/ui/`
   imports Kobalte or the sdk. "Zero runtime dependencies" above is true of
   them, not of the `/ui` entries.
-- Look at a change on the docs site's `/ui` page (`pnpm docs`, then
-  `/ui.html`), and give a new component or prop a demo there
+- Look at a change on the docs site's `/ui` page (`pnpm docs`, the
+  first page), and give a new component or prop a demo there
   (`docs-site/ui-demos.tsx`). A demo's `code` is typed by hand and nothing
   compiles it: check each prop and event it names against the source.
   The page's console is clean in a dev build: keep it so. `Tabs` and
@@ -192,10 +192,12 @@ before changing it. The rules that differ from the wrappers:
 
 ## Docs site (`docs-site/`, `main` only)
 
+Both pages' guides open with `which.ts`, the section on which set of components to use: keep it and the README's "Which to use" table in step.
+
 `pnpm docs` runs a Vite app of two pages that share one shell (`App.tsx`,
-given a `Site`). `/ui.html` is the `/ui` components: `ui-guide.ts`, then
+given a `Site`). `/` is the `/ui` components: `ui-guide.ts`, then
 `ui-demos.tsx`, which imports them from `src/ui` and needs nothing below.
-`/` is the Horizon wrappers: a written guide (`docs-site/guide.ts`) followed by a gallery that renders every wrapper against the **real** HDS
+`/seismic.html` is the Seismic wrappers: a written guide (`docs-site/guide.ts`) followed by a gallery that renders every wrapper against the **real** HDS
 web components from the public `@servicenow/now-*` packages — no ServiceNow
 instance required. Those packages ship raw seismic source, so
 `docs-site/seismic-plugin.ts` reproduces their build (snabbdom JSX pragma, scss

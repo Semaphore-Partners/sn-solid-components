@@ -1,7 +1,7 @@
 {
   "name": "@semaphore-partners/sn-solid-components",
   "version": "0.3.0",
-  "description": "SolidJS wrappers for ServiceNow Horizon Design System components",
+  "description": "Solid 2 components for ServiceNow apps: Solid components that mirror ui-react, and wrappers for the Seismic elements an instance ships",
   "type": "module",
   "author": "Semaphore Partners",
   "license": "MIT",

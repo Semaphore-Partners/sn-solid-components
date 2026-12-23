@@ -2,35 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>sn-solid-components: Solid components</title>
-    <meta name="description" content="Solid 2 components that mirror ServiceNow's ui-react: forms, lists and controls on Kobalte and the ui-sdk. A setup guide and every component running live." />
-    <link rel="icon" type="image/png" href="%BASE_URL%favicon.png" />
-    <!-- Link previews (LinkedIn, Slack, X). Crawlers need absolute URLs. -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="sn-solid-components" />
-    <meta property="og:title" content="sn-solid-components: Solid components for ServiceNow apps" />
-    <meta property="og:description" content="Solid 2 components that mirror ServiceNow's ui-react: forms, lists and controls. A setup guide and every component running live." />
-    <meta property="og:url" content="https://semaphore-partners.github.io/sn-solid-components/ui.html" />
-    <meta property="og:image" content="https://semaphore-partners.github.io/sn-solid-components/og.png" />
-    <meta property="og:image:width" content="1280" />
-    <meta property="og:image:height" content="640" />
-    <meta property="og:image:alt" content="sn-solid-components: SolidJS wrappers for ServiceNow's Horizon components and record APIs, with a code sample." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <script>
-      // Set the theme before first paint, so a dark page never flashes white.
-      // theme.ts takes over from here and keeps the same storage key.
-      (function () {
-        var pref = 'auto';
-        try { pref = localStorage.getItem('gallery-theme') || 'auto'; } catch (e) {}
-        var dark = pref === 'dark' || (pref !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      })();
-    </script>
+    <title>sn-solid-components</title>
+    <!-- The Solid components were on this page before they became the site's first page. -->
+    <link rel="canonical" href="https://semaphore-partners.github.io/sn-solid-components/" />
+    <meta http-equiv="refresh" content="0; url=./" />
+    <script>location.replace('./' + location.hash);</script>
   </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/ui-main.tsx"></script>
-  </body>
+  <body><a href="./">The Solid components are on the first page.</a></body>
 </html>

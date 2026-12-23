@@ -8,6 +8,10 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+- Docs: the Solid components of `/ui` are what the README and the docs site
+  lead with, and both say which set to use and what each costs. The Seismic
+  wrappers' page is now `/seismic.html`; old links are sent on. The package's
+  exports are unchanged.
 - `/ui`: `createGlideSubmit`, `createGlideDelete` and `createGlideActions`,
   where ui-react has `useGlideSubmit`, `useGlideDelete` and `useGlideActions`:
   saving a record, deleting one and loading its UI actions with no `NowForm`
