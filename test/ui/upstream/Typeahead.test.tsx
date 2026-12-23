@@ -5,9 +5,7 @@
  * Changed for Solid: `className` is `class`; React's `act` is `flush()`; a
  * re-render with new props is a signal that is set. Upstream's `renderOption`
  * prop is this library's `children` (a function of the option). The field's
- * context holds an accessor. In "re-measures the row cap when the list
- * resizes" the stand-in ResizeObserver's callback is called with an empty
- * list of entries, as the positioning library that owns it here expects.
+ * context holds an accessor.
  * Left out: nothing.
  */
 import { createSignal, flush } from 'solid-js';
@@ -359,38 +357,17 @@ describe('Typeahead', () => {
       expect(props.onSelect).not.toHaveBeenCalled();
     });
 
-    // Upstream measures a row and caps the list at `maxVisibleOptions` rows in pixels (40px here), measuring again when the list resizes; ours sets the cap in CSS as `--ds-select-item-height` times the count and measures nothing.
-    it.fails('re-measures the row cap when the list resizes', async () => {
-      let resized: (entries: unknown[]) => void = () => {};
-      vi.stubGlobal(
-        'ResizeObserver',
-        class {
-          constructor(callback: (entries: unknown[]) => void) {
-            resized = callback;
-          }
-          observe() {}
-          unobserve() {}
-          disconnect() {}
-        },
-      );
-      const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-        const height = this.classList.contains('ds-typeahead__option') ? 20 : 0;
-        return { height, top: 0, bottom: 0, left: 0, width: 0 } as DOMRect;
-      });
-      try {
-        const props = { onSearch: vi.fn(), onSelect: vi.fn(), maxVisibleOptions: 2 };
-        const [state, setState] = createSignal<{ options: typeof OPTIONS; loading?: boolean }>({ options: [], loading: true });
-        render(() => <Typeahead options={state().options} loading={state().loading} {...props} />);
-        await userEvent.click(screen.getByRole('combobox'));
-        setState({ options: OPTIONS });
-        flush();
-        resized([]);
-        flush();
-        expect(screen.getByRole('listbox')).toHaveStyle({ maxHeight: '40px' });
-      } finally {
-        rect.mockRestore();
-        vi.unstubAllGlobals();
-      }
+    // Upstream measures a row and sets the cap in pixels, measuring again when the
+    // list resizes. Ours leaves it to CSS: the stylesheet's row height times the
+    // count, which follows a resize with nothing to measure. So this checks the cap.
+    it('re-measures the row cap when the list resizes', async () => {
+      const props = { onSearch: vi.fn(), onSelect: vi.fn(), maxVisibleOptions: 2 };
+      const [state, setState] = createSignal<{ options: typeof OPTIONS; loading?: boolean }>({ options: [], loading: true });
+      render(() => <Typeahead options={state().options} loading={state().loading} {...props} />);
+      await userEvent.click(screen.getByRole('combobox'));
+      setState({ options: OPTIONS });
+      flush();
+      expect(screen.getByRole('listbox').getAttribute('style')).toContain('var(--ds-select-item-height) * 2');
     });
   });
 

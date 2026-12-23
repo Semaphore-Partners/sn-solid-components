@@ -1379,6 +1379,34 @@ const list = createGlideList(() => ({ table: 'incident', query: 'active=true', l
   <button onClick={() => setOffset(offset() + 20)}>Next</button>
 </Loading>`,
   },
+  {
+    id: 'create-glide-submit', title: 'createGlideSubmit', tag: 'ui/createGlideSubmit',
+    note: 'Saves a record with no form on the page: an insert with no `sysId`, an update with one. The request is read when `submit` is called. `submit` resolves with what the instance stored and any fields it refused, and rejects with the failure after putting it in `error()`.',
+    code: `const save = createGlideSubmit(() => ({ table: 'incident', sysId: props.sysId }));
+
+<button disabled={save.status() === 'saving'} onClick={() => save.submit({ state: '6' })}>
+  Resolve
+</button>
+<Show when={save.error()}>{(error) => <p role="alert">{error().message}</p>}</Show>`,
+  },
+  {
+    id: 'create-glide-delete', title: 'createGlideDelete', tag: 'ui/createGlideDelete',
+    note: 'Deletes a record. `remove` resolves with the messages the instance sent, and rejects with the failure after putting it in `error()`.',
+    code: `const record = createGlideDelete(() => ({ table: 'incident', sysId: props.sysId }));
+
+<button disabled={record.status() === 'deleting'} onClick={() => record.remove().then(props.onDeleted)}>
+  Delete
+</button>`,
+  },
+  {
+    id: 'create-glide-actions', title: 'createGlideActions', tag: 'ui/createGlideActions',
+    note: 'A record\'s UI actions: its form buttons, links and context menu. A newer instance sends them with the form, as `createGlideForm`\'s `actions`; this is for one that does not, and for actions with no form on the page. Like `createGlideForm` it returns the read itself. `enabled: false` asks for nothing and reads as `null`.',
+    code: `const actions = createGlideActions(() => ({ table: 'incident', sysId: props.sysId }));
+
+<Loading fallback="Loading…">
+  <For each={actions()?.buttons}>{(action) => <Button>{action().name}</Button>}</For>
+</Loading>`,
+  },
 ];
 
 export const categories: Category[] = [

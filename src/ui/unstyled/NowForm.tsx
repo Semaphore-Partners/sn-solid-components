@@ -22,7 +22,6 @@ import {
   createValidationEngine,
   customFieldRule,
   dataToWriteValues,
-  deleteRecord,
   displayStringOf,
   executeFormAction,
   fetchFormActions,
@@ -34,7 +33,6 @@ import {
   NEW_RECORD_SYS_ID,
   omitUnsavedFields,
   optionsOf,
-  saveRecord,
   serializeFormFields,
   toFieldContext,
   loadGlideForm,
@@ -103,6 +101,8 @@ import * as paths from './iconPaths';
 import { isNowFieldMarker } from './NowField';
 import type { NowFieldProps } from './NowField';
 import { NotificationMessage } from './NotificationMessage';
+import { createGlideDelete } from '../createGlideDelete';
+import { createGlideSubmit } from '../createGlideSubmit';
 import { useInstanceOptions } from './NowInstanceProvider';
 import { ReadOnlyValue } from './ReadOnlyValue';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './Tabs';
@@ -577,34 +577,31 @@ function LoadedForm(props: TableFormProps & { form: GlideForm; unread: GlideWrit
       .map(([name]) => name),
   );
 
+  const record = createGlideSubmit(() => ({
+    table: table(),
+    sysId: sysId(),
+    ignoreFields: writeOnlyFields(),
+    // Without it, values the server derives would read as input it discarded.
+    baseline: form().data,
+    // The loader's date-times are in the user's zone, not UTC.
+    inputDisplayValue: true,
+    instance: instance(),
+  }));
+  const deletion = createGlideDelete(() => ({ table: table(), sysId: sysId(), instance: instance() }));
   const save = async (next: Record<string, unknown>, changed: string[]): Promise<SaveOutcome | undefined> => {
     const loaded = form();
     // An update sends what changed, and "" for what was emptied.
     const payload = isCreate()
       ? next
       : Object.fromEntries(changed.map((name) => [name, next[name] === undefined ? '' : next[name]]));
-    const result = await saveRecord({
-      table: table(),
-      sysId: sysId(),
-      payload: dataToWriteValues(payload, loaded.schema),
-      ignoreFields: writeOnlyFields(),
-      // Without it, values the server derives would read as input it discarded.
-      baseline: loaded.data,
-      // The loader's date-times are in the user's zone, not UTC.
-      inputDisplayValue: true,
-      instance: instance(),
-    });
+    const result = await record.submit(dataToWriteValues(payload, loaded.schema));
     // Told once the save has reported: `onCreated` usually moves the form to
     // the new record, which ends this one.
     if (isCreate() && result.sysId) created = result.sysId;
     if (result.status === 'success' && result.serverMessages.length === 0) return undefined;
-    const fieldErrors: Record<string, string[]> = {};
-    for (const error of result.fieldErrors) {
-      fieldErrors[error.field] = [...(fieldErrors[error.field] ?? []), error.message];
-    }
     return {
-      fieldErrors,
-      replacedFields: result.fieldErrors.map((error) => error.field),
+      fieldErrors: result.fieldErrors,
+      replacedFields: result.fieldWriteErrors.map((error) => error.field),
       serverMessages: result.serverMessages,
     };
   };
@@ -720,7 +717,7 @@ function LoadedForm(props: TableFormProps & { form: GlideForm; unread: GlideWrit
           // The server is the authority now: read back what it stored.
           else refresh(props.form);
         },
-        remove: async () => (await deleteRecord({ table: table(), sysId: sysId(), instance: instance() })).messages,
+        remove: deletion.remove,
         reload,
         extraActions: platformActions,
         serverMessages,
@@ -859,10 +856,17 @@ function createForm(props: NowFormCommonProps, model: FormModel): JSX.Element {
   model.hooks.resetFieldError = resetFieldError;
   model.hooks.addSessionMessages = addSessionMessages;
 
+  // What each field was set to since the last flush, which the values
+  // themselves do not show yet.
+  const justSet = new Map<string, unknown>();
   const setValue = (name: string, value: unknown, displayValue?: string) => {
     // A control that re-announces the value it already has is not an edit.
-    if (Object.is(model.peek ? model.peek(name) : model.data()[name], value)) return;
-    if (model.setValue(name, value, displayValue)) resetFieldError(name);
+    const held = justSet.has(name) ? justSet.get(name) : model.peek ? model.peek(name) : model.data()[name];
+    if (Object.is(held, value)) return;
+    if (!model.setValue(name, value, displayValue)) return;
+    resetFieldError(name);
+    if (justSet.size === 0) queueMicrotask(() => justSet.clear());
+    justSet.set(name, value);
   };
 
   /* fields */

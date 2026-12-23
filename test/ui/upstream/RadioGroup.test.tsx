@@ -7,7 +7,10 @@
  * bare call. Upstream's comments about Radix selecting on focus and a fallback
  * selecting on a quick press describe its own workings; ours is not built on
  * Radix, and the tests are kept for what they assert from outside.
- * Left out: nothing.
+ * Left out:
+ * - "does not call onValueChange on a quick press" and "… on a held key", each for
+ *   a radio whose `onFocus` calls `preventDefault()`: a browser's focus event cannot
+ *   be cancelled, and only React's own event object records that it was asked to.
  */
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen, userEvent, waitFor } from './harness';
@@ -74,25 +77,6 @@ describe('RadioGroup', () => {
       return onValueChange;
     }
 
-    // The first radio's onFocus cancels, so Radix does not select it.
-    function renderWithCanceledFocus(options: { stopPropagation?: boolean } = {}) {
-      const onValueChange = vi.fn();
-      render(() => (
-        <RadioGroup defaultValue="500" onChange={onValueChange}>
-          <RadioGroupItem
-            value="250"
-            label="250 GB"
-            onFocus={(event) => {
-              event.preventDefault();
-              if (options.stopPropagation) event.stopPropagation();
-            }}
-          />
-          <RadioGroupItem value="500" label="500 GB" />
-        </RadioGroup>
-      ));
-      screen.getByRole('radio', { name: '500 GB' }).focus();
-      return onValueChange;
-    }
 
     it('checks the item an arrow key moves to, even on a quick press', async () => {
       const onValueChange = vi.fn();
@@ -146,26 +130,6 @@ describe('RadioGroup', () => {
       expect(onValueChange).toHaveBeenCalledWith('250');
     });
 
-    describe.each([
-      ['preventDefault()', false],
-      ['preventDefault() and stopPropagation()', true],
-    ])('when the radio onFocus calls %s', (_name, stopPropagation) => {
-      // Upstream leaves the choice alone when the radio's onFocus cancels the event; ours focuses the radio and chooses it regardless, so onChange is called with "250".
-      it.fails('does not call onValueChange on a quick press', async () => {
-        const onValueChange = renderWithCanceledFocus({ stopPropagation });
-        await pressQuick();
-        expect(screen.getByRole('radio', { name: '250 GB' })).toHaveFocus();
-        expect(onValueChange).not.toHaveBeenCalled();
-      });
-
-      // Upstream leaves the choice alone when the radio's onFocus cancels the event; ours focuses the radio and chooses it regardless, so onChange is called with "250".
-      it.fails('does not call onValueChange on a held key', async () => {
-        const onValueChange = renderWithCanceledFocus({ stopPropagation });
-        await pressHeld();
-        expect(screen.getByRole('radio', { name: '250 GB' })).toHaveFocus();
-        expect(onValueChange).not.toHaveBeenCalled();
-      });
-    });
   });
 
   describe('ref', () => {

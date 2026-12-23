@@ -19,6 +19,16 @@ function sameObjectContent(a: unknown, b: unknown): boolean {
 const isEmpty = (value: unknown) => value == null || value === '';
 
 /**
+ * The comparison for values whose schema is not known: any two strings that
+ * read as the same date-time, or the same time of day, are the same value.
+ */
+export function fieldsEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (typeof a === 'string' && typeof b === 'string') return sameDateTimeText(a, b) || sameTimeText(a, b);
+  return sameObjectContent(a, b);
+}
+
+/**
  * Whether two values of one field are the same value. Dates and times are
  * compared by what they mean, since the instance and a browser input write
  * the same moment differently; only for a field whose `format` says so.

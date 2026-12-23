@@ -180,6 +180,7 @@ const list = createGlideList(() => ({ table: 'incident', query: 'active=true', l
           'Reading `form()` or `list()` waits under `<Loading>` the first time, and a failed load reaches `<Errored>`.',
           'After its first page a list holds nothing back: your controls move at once, the rows shown stay until the new ones arrive, and `isPending(() => list())` is true meanwhile.',
           '`refresh(list)` asks the instance again.',
+          'To write with no form on the page, `createGlideSubmit` saves a record and `createGlideDelete` deletes one; each has a `status()` and an `error()`. `createGlideActions` reads a record\'s UI actions the way `createGlideForm` reads its form.',
         ],
       },
     ],

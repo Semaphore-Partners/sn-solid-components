@@ -8,6 +8,17 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+- `/ui`: `createGlideSubmit`, `createGlideDelete` and `createGlideActions`,
+  where ui-react has `useGlideSubmit`, `useGlideDelete` and `useGlideActions`:
+  saving a record, deleting one and loading its UI actions with no `NowForm`
+  on the page. `NowForm` saves and deletes through them.
+- `/ui`: a slider's inner range input is hidden from screen readers, which
+  met two sliders for each thumb, and one thumb has no group around it. An
+  inactive tab's panel stays in the page, empty and hidden, so its tab's
+  `aria-controls` points at something. `NowList` reads `defaultGroupBy` once,
+  as a default. `createReferenceLookup` returns `search`. A reference field
+  tells its own `setValue` of a choice. With no schema, `changedFields`
+  compares strings that read as the same date-time or time as equal.
 - `/ui`, found by running ServiceNow's own tests against it (`test/ui/upstream`):
   - `@servicenow/ui-sdk` is now 1.0.1, which sends a number field as the text
     typed, not as a JS number. An integer too long for a JS number to hold

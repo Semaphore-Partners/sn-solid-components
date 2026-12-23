@@ -42,6 +42,8 @@ export function Slider(props: SliderProps): JSX.Element {
       // The root is a group, so it takes the slider's name as its thumbs do.
       aria-label={props['aria-label']}
       aria-labelledby={labelledBy()}
+      // One thumb is named itself, and a group around it would say its name twice.
+      role={values().length > 1 ? 'group' : 'presentation'}
       class={['ds-slider', props.class]}
     >
       <KSlider.Track class="ds-slider__track">
@@ -52,7 +54,9 @@ export function Slider(props: SliderProps): JSX.Element {
         {(_, index) => (
           // Named on the thumb, which is what takes focus, as well as on its input.
           <KSlider.Thumb class="ds-slider__thumb" {...thumbName(index())}>
-            <KSlider.Input {...thumbName(index())} />
+            {/* There to post with a form. The thumb is the slider a screen
+                reader meets; a second one inside it would be read twice. */}
+            <KSlider.Input {...thumbName(index())} aria-hidden="true" />
           </KSlider.Thumb>
         )}
       </For>
@@ -62,8 +66,6 @@ export function Slider(props: SliderProps): JSX.Element {
     <Show when={label()} fallback={slider()}>
       <div
         class="ds-slider-field"
-        role={values().length > 1 ? 'group' : undefined}
-        aria-labelledby={values().length > 1 ? labelId : undefined}
         data-disabled={props.disabled ? '' : undefined}
       >
         <span id={labelId} class="ds-slider-field__label">

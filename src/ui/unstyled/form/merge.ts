@@ -1,6 +1,6 @@
 import type { FieldSpec, UIOptions, UISection } from '@servicenow/ui-sdk';
 import type { NowFieldProps } from '../NowField';
-import { fieldValuesEqual } from './equality';
+import { fieldsEqual, fieldValuesEqual } from './equality';
 import type { PendingChoices } from './lookups';
 import type { JSONSchema } from './types';
 
@@ -66,15 +66,21 @@ export function pendingChoicesMessage(pending: PendingChoices, schema: JSONSchem
     : `The choices for ${label} did not load. Change ${schemaTitle(schema, pending.controllingField)} to try again.`;
 }
 
-/** The fields whose value differs from the baseline's. */
+/**
+ * The fields whose value differs from the baseline's. With a schema, dates
+ * and times are compared by meaning only where a field's `format` says it is
+ * one; with none, wherever two strings read as the same date-time or time.
+ */
 export function changedFields(
   baseline: Record<string, unknown>,
   data: Record<string, unknown>,
-  schema: JSONSchema,
+  schema?: JSONSchema,
 ): string[] {
   const names = new Set([...Object.keys(baseline), ...Object.keys(data)]);
-  return [...names].filter(
-    (name) => !fieldValuesEqual(baseline[name], data[name], propertyOf(schema, name)?.format),
+  return [...names].filter((name) =>
+    schema
+      ? !fieldValuesEqual(baseline[name], data[name], propertyOf(schema, name)?.format)
+      : !fieldsEqual(baseline[name], data[name]),
   );
 }
 

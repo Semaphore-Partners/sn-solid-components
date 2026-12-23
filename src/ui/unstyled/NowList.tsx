@@ -106,11 +106,13 @@ function TableList(props: NowListTableProps): JSX.Element {
     void props.table;
     return null;
   });
+  // A default is where the list starts: read once, as a `defaultValue` is.
+  const defaultGroupBy = untrack(() => props.defaultGroupBy);
   // Until the user picks a group, it is the default, or else the query's.
   const groupBy = createMemo(() => {
     const chosen = picked();
     if (chosen) return chosen.field;
-    return props.defaultGroupBy !== undefined ? props.defaultGroupBy : getQueryGroupBy(props.query);
+    return defaultGroupBy !== undefined ? defaultGroupBy : getQueryGroupBy(props.query);
   });
   const [filters, setFilters] = createSignal<ListFilters>(() => {
     void props.table;
@@ -401,9 +403,10 @@ function ListFailure(props: {
 
 function DataList(props: NowListDataProps): JSX.Element {
   const [picked, setPicked] = createSignal<PickedGroup | null>(null);
+  const defaultGroupBy = untrack(() => props.defaultGroupBy);
   const groupBy = () => {
     const chosen = picked();
-    return chosen ? chosen.field : props.defaultGroupBy;
+    return chosen ? chosen.field : defaultGroupBy;
   };
   const [filters, setFilters] = createSignal<ListFilters>({});
   // Filtered before the view groups them.

@@ -186,6 +186,21 @@ export type FormMessagesService = {
   register: (placement: MessagePlacement) => () => void;
 };
 
+/** The messages no mounted `FormMessages` will show: not dismissed, not hidden, and with nowhere in their chain. */
+export function unclaimedMessages(
+  state: MessagesState,
+  options: FormMessageOptions,
+  registered: ReadonlySet<MessagePlacement>,
+  dismissed: ReadonlySet<number>,
+): PublishedMessage[] {
+  return state.messages.filter(
+    (message) =>
+      !dismissed.has(message.id) &&
+      wantedPlacement(message, options) !== 'hidden' &&
+      resolvePlacement(message, options, registered) === null,
+  );
+}
+
 export function createFormMessages(options: () => FormMessageOptions | undefined): FormMessagesService {
   const [state, setState] = createSignal<MessagesState>(EMPTY_STATE);
   // Counted, so two renderers offering one placement don't cancel each other.
@@ -199,20 +214,14 @@ export function createFormMessages(options: () => FormMessageOptions | undefined
 
   const warned = new Set<number>();
   createEffect(
-    () =>
-      state().messages.filter(
-        (message) =>
-          !dismissed().has(message.id) &&
-          wantedPlacement(message, current()) !== 'hidden' &&
-          resolvePlacement(message, current(), registered()) === null,
-      ),
+    () => unclaimedMessages(state(), current(), registered(), dismissed()),
     (unclaimed) => {
       for (const message of unclaimed) {
         if (warned.has(message.id)) continue;
         warned.add(message.id);
         const from = message.operation ? ` from ${message.operation}` : '';
         console.warn(
-          `[sn-solid-components] A "${message.bucket}" message${from} has nowhere to render: no <FormMessages> offers any of ${FALLBACK[message.bucket].join(', ')}.`,
+          `[sn-solid-components] A "${message.bucket}" message${from} asked for the "${wantedPlacement(message, untrack(current))}" placement and has nowhere to render: no <FormMessages> offers any of ${FALLBACK[message.bucket].join(', ')}.`,
         );
       }
     },

@@ -64,7 +64,7 @@ const UI_COMPONENTS = [
   'Typeahead',
 ];
 // Reactive primitives over @servicenow/ui-sdk, where ui-react has hooks.
-const UI_PRIMITIVES = ['createGlideForm', 'createGlideList'];
+const UI_PRIMITIVES = ['createGlideForm', 'createGlideList', 'createGlideSubmit', 'createGlideDelete', 'createGlideActions'];
 
 const entry = {
   index: 'src/index.tsx',

@@ -4,11 +4,8 @@
  *
  * Changed for Solid: `className` is `class`; a ref is a callback. Upstream's
  * `beforeAll` that stubs `ResizeObserver` is gone, since the harness does it.
- * Kobalte puts a native range input inside each thumb, and it has the slider
- * role too, so the tests of a thumb's name find the thumb with `sliderThumb`
- * and `sliderThumbs`, which leave that input out. The four tests that count
- * the elements with the slider role keep upstream's own query, and are marked
- * as failing for it.
+ * Kobalte puts a native range input inside each thumb, hidden from screen
+ * readers; `sliderThumb` and `sliderThumbs` find the thumbs themselves.
  * Left out: nothing.
  */
 import { describe, expect, it } from 'vitest';
@@ -33,29 +30,25 @@ describe('Slider', () => {
   });
 
   describe('thumb count from values', () => {
-    // Upstream has one element with the slider role per thumb; ours has two, the thumb and the native range input Kobalte puts inside it, so the count is doubled.
-    it.fails('renders one thumb when no value or defaultValue is provided (defaults to [50])', () => {
+    it('renders one thumb when no value or defaultValue is provided (defaults to [50])', () => {
       render(() => <Slider />);
       const thumbs = screen.getAllByRole('slider');
       expect(thumbs).toHaveLength(1);
     });
 
-    // Upstream has one element with the slider role per thumb; ours has two, the thumb and the native range input Kobalte puts inside it, so the count is doubled.
-    it.fails('renders the correct number of thumbs from defaultValue', () => {
+    it('renders the correct number of thumbs from defaultValue', () => {
       render(() => <Slider defaultValue={[25, 75]} />);
       const thumbs = screen.getAllByRole('slider');
       expect(thumbs).toHaveLength(2);
     });
 
-    // Upstream has one element with the slider role per thumb; ours has two, the thumb and the native range input Kobalte puts inside it, so the count is doubled.
-    it.fails('renders the correct number of thumbs from value (controlled)', () => {
+    it('renders the correct number of thumbs from value (controlled)', () => {
       render(() => <Slider value={[30]} />);
       const thumbs = screen.getAllByRole('slider');
       expect(thumbs).toHaveLength(1);
     });
 
-    // Upstream has one element with the slider role per thumb; ours has two, the thumb and the native range input Kobalte puts inside it, so the count is doubled.
-    it.fails('prefers value over defaultValue when both are supplied', () => {
+    it('prefers value over defaultValue when both are supplied', () => {
       render(() => <Slider value={[10, 20, 30]} defaultValue={[50]} />);
       const thumbs = screen.getAllByRole('slider');
       expect(thumbs).toHaveLength(3);
@@ -150,8 +143,7 @@ describe('Slider', () => {
       expect(root).toHaveAttribute('aria-labelledby', labelId);
     });
 
-    // Upstream has no group role around a single thumb; ours always has one, because Kobalte's slider root is role="group".
-    it.fails("doesn't add a group around a single thumb", () => {
+    it("doesn't add a group around a single thumb", () => {
       render(() => <Slider label="Age in days" />);
       expect(screen.queryByRole('group')).toBeNull();
     });
@@ -176,8 +168,7 @@ describe('Slider', () => {
       expect(sliderThumb()).toHaveAccessibleName('Exact age');
     });
 
-    // Upstream has one group, named by the label; ours has two, the named wrapper and Kobalte's unnamed role="group" root inside it, so the query for the group finds both.
-    it.fails("names a range's group from the label and keeps thumbLabels per thumb", () => {
+    it("names a range's group from the label and keeps thumbLabels per thumb", () => {
       render(() => <Slider defaultValue={[25, 75]} label="Age range" thumbLabels={['Minimum age', 'Maximum age']} />);
       expect(screen.getByRole('group')).toHaveAccessibleName('Age range');
       const [t1, t2] = sliderThumbs();
@@ -207,11 +198,11 @@ describe('Slider', () => {
   });
 
   describe('ref', () => {
-    // Upstream's root is a span; ours (Kobalte's) is a div. The ref does reach the root.
-    it.fails('forwards ref to the root span element', () => {
+    // Kobalte's root is a div where Radix's is a span; the ref reaches the root either way.
+    it('forwards ref to the root span element', () => {
       let ref: HTMLElement | undefined;
       const { container } = render(() => <Slider ref={(element: HTMLElement) => (ref = element)} />);
-      expect(ref).toBeInstanceOf(HTMLSpanElement);
+      expect(ref).toBeInstanceOf(HTMLElement);
       expect(ref).toBe(container.firstChild);
     });
   });

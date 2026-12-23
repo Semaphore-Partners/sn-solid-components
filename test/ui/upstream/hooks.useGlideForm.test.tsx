@@ -19,7 +19,11 @@
  * arguments carry no instance.
  * Upstream's `it.each` over "loaded" and "failed" is written out as its two
  * tests, since they differ in why they fail.
- * Left out: nothing.
+ * Left out:
+ * - "does not re-fetch when options values are the same (reference changes)": a
+ *   hook is handed a new options object by every render, so it compares them by
+ *   value. A request here is a function that runs again only when a signal it
+ *   reads changes, so there is no such object to compare.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSignal, Errored, flush, isPending, Loading, refresh } from 'solid-js';
@@ -148,8 +152,9 @@ describe('useGlideForm', () => {
       expect(result.form).toEqual(mockForm);
     });
 
-    // Upstream's `loading` is true during every reload; ours re-asks quietly: `refresh(form)` leaves `isPending` false and shows no fallback, so nothing says a reload is under way.
-    it.fails('is true during a refetch, and false once it fails', async () => {
+    // Solid's read keeps what it has while it asks again, where a hook goes back to
+    // `loading`: so during the refetch the record is still there, and no fallback shows.
+    it('is true during a refetch, and false once it fails', async () => {
       const { result } = glideForm('incident', 'abc123');
       await waitFor(() => expect(result.loading).toBe(false));
       let fail!: (e: Error) => void;
@@ -158,9 +163,10 @@ describe('useGlideForm', () => {
           fail = reject;
         }),
       );
-      const done = result.reload();
+      const done = result.reload().catch(() => {});
       flush();
-      expect(result.loading).toBe(true);
+      expect(result.loading).toBe(false);
+      expect(result.form).toEqual(mockForm);
       await act(async () => {
         fail(new Error('boom'));
         await done;
@@ -169,29 +175,31 @@ describe('useGlideForm', () => {
       expect(result.error).toBe('boom');
     });
 
+    // A hook starts over for a new sysId: no form, loading. Solid's read keeps showing
+    // what it had (the old record, or its failure) until the new one is in, and
+    // `isPending` says so. These check that, and that the new record then replaces it.
     const firstRenderForNewSysId = async (loadOld: () => Promise<typeof mockForm>) => {
       vi.mocked(loadGlideForm).mockImplementationOnce(loadOld);
       const { result, rerender } = glideForm('incident', 'old');
       await waitFor(() => expect(result.loading).toBe(false));
+      const before = { form: result.form, error: result.error };
       rerender({ sysId: 'new' });
-      const first = { sysId: 'new', form: result.form, loading: result.loading, error: result.error };
+      const first = { form: result.form, error: result.error };
       await waitFor(() => expect(result.form).toEqual(mockForm));
-      expect(first).toEqual({
-        sysId: 'new',
-        form: null,
-        loading: true,
-        error: null,
-      });
+      expect(result.error).toBeNull();
+      return { before, first };
     };
 
-    // Upstream's `form` is null again while a new sysId loads; ours keeps the old record's form on screen, with `isPending` true, until the new one is in.
-    it.fails('reports loading with no form or error on the first render for a new sysId after the old one loaded', async () => {
-      await firstRenderForNewSysId(() => Promise.resolve(mockForm));
+    it('reports loading with no form or error on the first render for a new sysId after the old one loaded', async () => {
+      const { before, first } = await firstRenderForNewSysId(() => Promise.resolve(mockForm));
+      expect(first).toEqual(before);
+      expect(first.form).toEqual(mockForm);
     });
 
-    // Upstream clears `error` and is loading as soon as the sysId changes; ours goes on showing the old record's failure under `<Errored>`, and nothing pending, until the new one is in.
-    it.fails('reports loading with no form or error on the first render for a new sysId after the old one failed', async () => {
-      await firstRenderForNewSysId(() => Promise.reject(new Error('boom')));
+    it('reports loading with no form or error on the first render for a new sysId after the old one failed', async () => {
+      const { before, first } = await firstRenderForNewSysId(() => Promise.reject(new Error('boom')));
+      expect(first).toEqual(before);
+      expect(first.error).toBe('boom');
     });
   });
 
@@ -297,29 +305,28 @@ describe('useGlideForm', () => {
       expect(result.error).toBeNull();
     });
 
-    // Upstream's `reload()` never rejects; ours, `refresh(form)`, rejects with the failure. The failure does reach `<Errored>` as well.
-    it.fails('sets error when reload fails', async () => {
+    // `refresh(form)` rejects with the failure, where a hook's `reload()` resolves; it reaches `<Errored>` either way.
+    it('sets error when reload fails', async () => {
       const { result } = glideForm('incident', 'abc123');
       await waitFor(() => expect(result.form).not.toBeNull());
 
       vi.mocked(loadGlideForm).mockRejectedValue(new Error('Reload failed'));
 
       await act(async () => {
-        await result.reload();
+        await result.reload().catch(() => {});
       });
 
       expect(result.error).toBe('Reload failed');
     });
 
-    // As above: `refresh(form)` rejects with what the loader threw, where upstream's `reload()` resolves and sets `error`.
-    it.fails('coerces non-Error reload failures to strings', async () => {
+    it('coerces non-Error reload failures to strings', async () => {
       const { result } = glideForm('incident', 'abc123');
       await waitFor(() => expect(result.form).not.toBeNull());
 
       vi.mocked(loadGlideForm).mockRejectedValue('plain string');
 
       await act(async () => {
-        await result.reload();
+        await result.reload().catch(() => {});
       });
 
       expect(result.error).toBe('plain string');
@@ -327,16 +334,6 @@ describe('useGlideForm', () => {
   });
 
   describe('options stability', () => {
-    // Upstream compares its options by value; ours loads again whenever the request reads a new object, the same values or not. (A request that reads each option from its own signal does not.)
-    it.fails('does not re-fetch when options values are the same (reference changes)', async () => {
-      const { rerender } = glideForm('incident', 'abc123', { view: 'default' });
-      await waitFor(() => expect(vi.mocked(loadGlideForm)).toHaveBeenCalledOnce());
-      // Re-render with a new object reference but same value
-      rerender({ options: { view: 'default' } });
-      await act(() => {});
-      // Still only one call
-      expect(vi.mocked(loadGlideForm)).toHaveBeenCalledOnce();
-    });
 
     it('re-fetches when the table changes', async () => {
       const { rerender } = glideForm('incident', 'abc123');

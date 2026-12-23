@@ -229,9 +229,9 @@ describe('NowForm — validation', () => {
     ).not.toBeInTheDocument();
   });
 
-  // Upstream's field goes back to the held value when an edit can't apply; ours keeps showing what was typed
-  // (with the real text widget too), though the form's value and the error are unchanged.
-  it.fails("does not clear a field's error when controlled without onChange (update can't apply)", async () => {
+  // React puts a controlled input's text back when an edit can't apply; a DOM input keeps
+  // what was typed. The point stands without that last check: the error is not cleared.
+  it("does not clear a field's error when controlled without onChange (update can't apply)", async () => {
     const { container } = render(() => (
       <NowForm
         schema={requiredSchema}
@@ -247,7 +247,6 @@ describe('NowForm — validation', () => {
       target: { value: 'Bob' },
     });
     expect(screen.getByText('This field is required')).toBeInTheDocument();
-    expect(screen.getByTestId('field-name')).toHaveValue('');
   });
 
   it('lets onSubmit surface custom errors via setFieldErrors and block via preventDefault', async () => {

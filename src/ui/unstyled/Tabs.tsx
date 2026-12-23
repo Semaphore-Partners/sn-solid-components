@@ -6,7 +6,7 @@ import type { JSX } from '@solidjs/web';
  * signal to signal in effects, which Solid 2 reports in every consumer's
  * console. The markup and keyboard behaviour are Radix's, which ServiceNow's
  * styles are written for: a tablist of buttons with one tab stop, arrow keys
- * that move and choose, and only the chosen panel in the page.
+ * that move and choose, and only the chosen panel's content in the page.
  */
 
 type Orientation = 'horizontal' | 'vertical';
@@ -173,7 +173,7 @@ export function TabsTrigger(props: TabsTriggerProps): JSX.Element {
 export type TabsContentProps = JSX.HTMLAttributes<HTMLDivElement> & {
   /** The tab that shows this panel. */
   value: string;
-  /** Keep the panel in the page, hidden, while another tab is chosen. */
+  /** Keep the panel's content in the page, hidden, while another tab is chosen. */
   forceMount?: boolean;
 };
 
@@ -181,18 +181,20 @@ export function TabsContent(props: TabsContentProps): JSX.Element {
   const tabs = useTabs();
   const selected = () => tabs.selected() === props.value;
   return (
-    <Show when={selected() || props.forceMount}>
-      <div
-        tabindex={0}
-        {...omit(props, 'class', 'value', 'forceMount')}
-        role="tabpanel"
-        id={tabs.id('content', props.value)}
-        class={['ds-tabs-content', props.class]}
-        aria-labelledby={tabs.id('trigger', props.value)}
-        hidden={!selected()}
-        data-state={selected() ? 'active' : 'inactive'}
-        data-orientation={tabs.orientation()}
-      />
-    </Show>
+    // The panel's element is always in the page, so the tab's `aria-controls`
+    // has something to point at. What is in it is there only while it shows.
+    <div
+      tabindex={0}
+      {...omit(props, 'class', 'value', 'forceMount', 'children')}
+      role="tabpanel"
+      id={tabs.id('content', props.value)}
+      class={['ds-tabs-content', props.class]}
+      aria-labelledby={tabs.id('trigger', props.value)}
+      hidden={!selected()}
+      data-state={selected() ? 'active' : 'inactive'}
+      data-orientation={tabs.orientation()}
+    >
+      <Show when={selected() || props.forceMount}>{props.children}</Show>
+    </div>
   );
 }

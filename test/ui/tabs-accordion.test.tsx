@@ -58,8 +58,8 @@ describe('Tabs', () => {
     expect(onChange).toHaveBeenCalledWith('history');
     expect(history.getAttribute('data-state')).toBe('active');
     expect(notes.getAttribute('data-state')).toBe('inactive');
-    expect(host.querySelector('[role=tabpanel]')!.textContent).toBe('History panel');
-    expect(host.querySelector('[role=tabpanel]')!.getAttribute('data-state')).toBe('active');
+    expect(host.querySelector('[role=tabpanel]:not([hidden])')!.textContent).toBe('History panel');
+    expect(host.querySelector('[role=tabpanel]:not([hidden])')!.getAttribute('data-state')).toBe('active');
   });
 
   const press = (target: Element, key: string) =>
@@ -102,7 +102,7 @@ describe('Tabs', () => {
     await settle();
     expect(document.activeElement).toBe(c);
     expect(onChange).toHaveBeenLastCalledWith('c');
-    expect(host.querySelector('[role=tabpanel]')!.textContent).toBe('Panel C');
+    expect(host.querySelector('[role=tabpanel]:not([hidden])')!.textContent).toBe('Panel C');
     press(c, 'ArrowRight');
     await settle();
     expect(document.activeElement).toBe(a);

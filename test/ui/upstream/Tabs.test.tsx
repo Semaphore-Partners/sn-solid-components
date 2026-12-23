@@ -188,8 +188,7 @@ describe('TabsContent', () => {
   });
 
   describe('active state', () => {
-    // Upstream keeps an inactive panel's element in the page (hidden, data-state="inactive"); ours leaves it out unless `forceMount` is set.
-    it.fails('shows active content and hides inactive content', () => {
+    it('shows active content and hides inactive content', () => {
       render(() => <BasicTabs defaultValue="tab1" />);
       expect(screen.getByTestId('content1')).toHaveAttribute('data-state', 'active');
       expect(screen.getByTestId('content2')).toHaveAttribute('data-state', 'inactive');

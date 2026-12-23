@@ -13,13 +13,6 @@
  * - "keeps set/add/remove/dismiss stable across renders": the referential
  *   stability of a hook's callbacks, which is React's concern. Ours makes
  *   the service once, so there is no second copy to compare.
- * Not reachable:
- * - `describe("unclaimedMessages")`, four tests ("finds a message whose whole
- *   chain is unmounted", "finds nothing once any placement in the chain is
- *   mounted", "ignores a bucket the consumer hid", "ignores a dismissed
- *   message"): ours has that filter inline in `createFormMessages`' warning
- *   effect. Exporting it from `form/messages` as `unclaimedMessages` would
- *   let them run.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createRoot, createSignal, flush } from 'solid-js';
@@ -35,6 +28,7 @@ import {
   publish,
   removeFrom,
   resolvePlacement,
+  unclaimedMessages,
   wantedPlacement,
 } from '../../../src/ui/unstyled/form/messages';
 
@@ -352,6 +346,45 @@ describe('wantedPlacement', () => {
   });
 });
 
+describe('unclaimedMessages', () => {
+  const built = () => publish(EMPTY_STATE, 'action', [{ text: 'blocked' }]);
+
+  it('finds a message whose whole chain is unmounted', () => {
+    expect(
+      texts(unclaimedMessages(built(), {}, placements(), new Set())),
+    ).toEqual(['blocked']);
+  });
+
+  it('finds nothing once any placement in the chain is mounted', () => {
+    expect(
+      unclaimedMessages(built(), {}, placements('toast'), new Set()),
+    ).toEqual([]);
+  });
+
+  it('ignores a bucket the consumer hid', () => {
+    expect(
+      unclaimedMessages(
+        built(),
+        { action: { display: 'hidden' } },
+        placements(),
+        new Set(),
+      ),
+    ).toEqual([]);
+  });
+
+  it('ignores a dismissed message', () => {
+    const state = built();
+    expect(
+      unclaimedMessages(
+        state,
+        {},
+        placements(),
+        new Set([state.messages[0].id]),
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe('partition', () => {
   const build = () => {
     let s = publish(EMPTY_STATE, 'load', [{ text: 'scope conflict' }]);
@@ -623,8 +656,7 @@ describe('useFormMessages', () => {
   });
 
   // The one failure the fallback chain can't cover, so it must not be silent.
-  // Upstream's warning names the placement the message wanted ('asked for the "actionbar" placement'); ours names the bucket and the operation but not that placement ('has nowhere to render: no <FormMessages> offers any of …'). The rest holds: once per message, and never its text.
-  it.fails('warns once per message with nowhere to render', () => {
+  it('warns once per message with nowhere to render', () => {
     const { warn } = expectConsole();
     const { result, rerender } = formMessages();
     act(() => result.add('action', [{ text: "Bob's salary is out of band", operation: 'save' }]));

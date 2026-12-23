@@ -176,9 +176,7 @@ describe('referenceWidget', () => {
       expect(screen.getByRole('combobox')).toHaveValue('Jane Smith');
     });
 
-    // Upstream reports a choice with ctx.setValue(value); ours writes it to the form instead, as
-    // form.setValue(name, value, label), and never calls ctx.setValue.
-    it.fails('calls ctx.setValue when an option is selected', async () => {
+    it('calls ctx.setValue when an option is selected', async () => {
       const setValue = vi.fn();
       lookups.createReferenceLookup.mockReturnValue(
         makeRefLookup({ options: [{ value: 'user123', label: 'Alice', fields: {} }] }),

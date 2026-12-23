@@ -415,6 +415,9 @@ const referenceWidget: Widget = (ctx) => {
             // The form keeps the label too: this widget is rebuilt when its
             // tab is left and returned to, and an action is sent the labels.
             form.setValue(ctx.name, option.value, option.label);
+            // The field's own setter hears of it too, for a caller that wraps
+            // it. The form already holds the value, so to the form this is no edit.
+            ctx.setValue(option.value);
           }}
           onClear={() => {
             if (swap.busy()) return;

@@ -119,13 +119,12 @@ describe('useReferenceLookup', () => {
   });
 
   describe('setSearch', () => {
-    // Upstream returns the query text as `search`; ours returns `setSearch`, `options`, `loading` and `error` only, so there is no `search` to read.
-    it.fails('exposes the typed value via search', () => {
+    it('exposes the typed value via search', () => {
       const result = referenceLookup(baseOpts);
       act(() => {
         result.setSearch('Alice');
       });
-      expect((result as unknown as { search?: () => string }).search?.()).toBe('Alice');
+      expect(result.search()).toBe('Alice');
     });
 
     it('does not fetch when search is empty after trimming', async () => {
@@ -253,10 +252,14 @@ describe('useReferenceLookup', () => {
   });
 
   describe('formData serialization', () => {
-    // Upstream serializes the form's values on its first render; ours reads no form value until something is typed, so with no search `serializeReferenceChanges` is never called.
-    it.fails('calls serializeReferenceChanges with the formData', () => {
+    // Ours serializes the form's values when there is a search to send them with, not on
+    // creation: an idle reference field reads no other field. So this types first.
+    it('calls serializeReferenceChanges with the formData', () => {
       const formData = { company: 'sn123' };
-      referenceLookup({ ...baseOpts, formData });
+      const result = referenceLookup({ ...baseOpts, formData });
+      act(() => {
+        result.setSearch('Alice');
+      });
       expect(vi.mocked(serializeReferenceChanges)).toHaveBeenCalledWith(formData);
     });
   });

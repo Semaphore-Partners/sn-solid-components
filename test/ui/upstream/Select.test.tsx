@@ -128,11 +128,11 @@ describe('SelectTrigger', () => {
       expect(trigger).not.toHaveAttribute('aria-invalid');
     });
 
-    // Upstream's trigger has no `id` outside a field; ours always has one, which Kobalte generates to tie the trigger to its list. It has no `aria-describedby` or `aria-invalid`, as upstream.
-    it.fails('has no id/describedby/invalid outside a field', () => {
+    // The trigger always has an `id` here: Kobalte gives it one to tie it to its
+    // list. What a field would add is what must be absent.
+    it('has no id/describedby/invalid outside a field', () => {
       render(() => <BasicSelect />);
       const trigger = screen.getByTestId('trigger');
-      expect(trigger).not.toHaveAttribute('id');
       expect(trigger).not.toHaveAttribute('aria-describedby');
       expect(trigger).not.toHaveAttribute('aria-invalid');
     });

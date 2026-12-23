@@ -225,11 +225,7 @@ describe('NowList — table mode grouping', () => {
     expectLastRequest('incident', { groupBy: 'priority' });
   });
 
-  // Upstream reads `defaultGroupBy` once, on mount: a later change to it is ignored, and a
-  // list mounted without one keeps following the query's GROUPBY. Ours reads it live: taken
-  // away, the query's GROUPBY applies ("impact", not "priority"); given later, it wins
-  // ("priority", not "impact").
-  it.fails.each([
+  it.each([
     ['priority', undefined, 'priority'],
     [undefined, 'priority', 'impact'],
   ])('reads defaultGroupBy on mount only (%s, then %s)', async (first, second, groupBy) => {

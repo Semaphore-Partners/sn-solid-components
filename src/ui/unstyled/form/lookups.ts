@@ -96,6 +96,8 @@ export function createReferenceLookup(options: ReferenceLookupOptions) {
 
   const answered = () => key() !== '' && answer().key === key();
   return {
+    /** What was last typed. */
+    search,
     setSearch,
     options: () => (answered() ? answer().options : []),
     loading: () => key() !== '' && !answered(),

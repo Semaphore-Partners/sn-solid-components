@@ -30,8 +30,18 @@ Every upstream test file under `packages/react/src` is ported except
 three that test upstream's own build and stories (`dist-css`, `dist-nowform`,
 `stories/connect`). Upstream's hooks are tested through the Solid primitive
 that does the same job (`hooks.<name>.test.*`); each of those files says which.
-About 30 hook tests have nothing to call, because saving, deleting and loading
-UI actions are inside `NowForm` here and are not exported on their own.
+
+## Functional or React's own
+
+A test of behaviour a user or a calling developer could see must run and pass,
+and the library is changed when it does not. A test of something that exists
+only because of React is left out, or adjusted to assert what Solid does, and
+its file's header says which and why. That covers the identity of a callback
+or result between renders, an options object compared by value because every
+render makes a new one, a focus event "cancelled" through React's event
+object, a controlled input put back by React, and a hook's `loading` and
+`reload()` where Solid's read keeps what it has and `refresh` rejects.
+No test here is marked `it.fails`.
 
 Run them with `pnpm exec vitest run test/ui/upstream`. A test marked
 `it.fails` is a difference from ServiceNow's behaviour that is not settled

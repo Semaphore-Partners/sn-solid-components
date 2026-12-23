@@ -5,7 +5,7 @@
  * Changed for Solid: there is no `useDirtyCheck` hook. Its whole-object
  * comparison is `changedFields(baseline, current, schema)` from `form/merge`,
  * which `NowForm` reads in a memo; `isDirty` is that list not being empty.
- * Upstream's hook takes no schema, so each call here passes an empty one.
+ * Upstream's hook takes no schema, and neither does a call here.
  * `fieldValuesEqual` is the one in `form/equality`.
  * Left out: nothing.
  */
@@ -16,7 +16,7 @@ import { changedFields } from '../../../src/ui/unstyled/form/merge';
 
 /** `renderHook(() => useDirtyCheck(baseline, current)).result.current`. */
 function dirtyCheck(baseline: Record<string, unknown>, current: Record<string, unknown>) {
-  const dirtyFields = changedFields(baseline, current, {});
+  const dirtyFields = changedFields(baseline, current);
   return { isDirty: dirtyFields.length > 0, dirtyFields };
 }
 
@@ -66,8 +66,7 @@ describe('useDirtyCheck', () => {
     expect(result.isDirty).toBe(false);
   });
 
-  // Upstream compares any two strings as date-times when it has no schema; ours compares them so only for a field whose schema `format` is `date` or `date-time`, so with no schema these two differ.
-  it.fails('treats a platform date-time and its datetime-local widget shape as equal', () => {
+  it('treats a platform date-time and its datetime-local widget shape as equal', () => {
     const result = dirtyCheck({ opened_at: '2026-08-18 11:00:00' }, { opened_at: '2026-08-18T11:00' });
     expect(result.isDirty).toBe(false);
   });
@@ -78,8 +77,7 @@ describe('useDirtyCheck', () => {
     expect(result.dirtyFields).toEqual(['opened_at']);
   });
 
-  // Upstream compares any two strings as times of day when it has no schema; ours does so only for a field whose schema `format` is `time`, so `01:30:00` and `01:30` differ and `start` is reported too.
-  it.fails('treats a time with and without zero seconds as equal', () => {
+  it('treats a time with and without zero seconds as equal', () => {
     const result = dirtyCheck({ start: '01:30:00', end: '02:00:00' }, { start: '01:30', end: '02:00:30' });
     expect(result.dirtyFields).toEqual(['end']);
   });

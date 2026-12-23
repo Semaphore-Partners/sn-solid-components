@@ -22,6 +22,10 @@
  * - "keeps the same function across option changes": the referential
  *   stability of a hook's `reload` between renders, which is React's concern.
  *   Ours has one read to hand to `refresh`, whatever the options.
+ 
+ * - "does not re-fetch when an inline options object has the same values": a hook
+ *   is handed a new options object by every render, so it compares them by
+ *   value. A request here runs again only when a signal it reads changes.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSignal, Errored, flush, isPending, Loading, refresh } from 'solid-js';
@@ -226,14 +230,6 @@ describe('useGlideList', () => {
   });
 
   describe('options stability', () => {
-    // Upstream compares its options by value; ours loads again whenever the request reads a new object, the same values or not. (A request that reads each option from its own signal does not.)
-    it.fails('does not re-fetch when an inline options object has the same values', async () => {
-      const { rerender } = glideList('incident', { limit: 25 });
-      await waitFor(() => expect(vi.mocked(loadGlideList)).toHaveBeenCalledOnce());
-      rerender({ options: { limit: 25 } });
-      await act(() => {});
-      expect(vi.mocked(loadGlideList)).toHaveBeenCalledOnce();
-    });
 
     it('re-fetches when the table changes', async () => {
       const { rerender } = glideList('incident');
