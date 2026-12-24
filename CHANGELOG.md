@@ -8,6 +8,14 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+## 0.5.1 (2026-12-24)
+
+- Accordion: an open panel no longer slides open again each time it is drawn
+  anew, such as when the tab it is in is shown again. The styles animate a
+  panel for as long as it is open, and a browser restarts that animation
+  whenever the panel goes from not drawn to drawn. The panel now lets the
+  animation through only for a change of state.
+
 ## 0.5.0 (2026-12-24)
 
 - `/ui/adopted`, and `/ui/adopted/<Component>`: every `/ui` component, carrying

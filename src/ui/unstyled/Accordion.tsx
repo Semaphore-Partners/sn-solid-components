@@ -226,8 +226,28 @@ export function AccordionContent(props: AccordionContentProps): JSX.Element {
 
   // The styles open to this height and close from it.
   const measure = () => element?.style.setProperty(HEIGHT, `${element.scrollHeight}px`);
+  /*
+   * The styles animate a panel for as long as it is open or closed, and a
+   * browser starts such an animation again whenever the panel is drawn anew:
+   * when a tab it is in is shown again, say. So the animation is let through
+   * only for a change of state, and held off (`quiet`) once that has played.
+   */
+  const quiet = () => element?.style.setProperty('animation-name', 'none');
+  const animate = () => element?.style.removeProperty('animation-name');
+  /** Holds the animation off once it has played, or if there is none to play. */
+  const quietWhenDone = () => {
+    const playing = element?.getAnimations?.() ?? [];
+    if (playing.every((each) => each.playState === 'finished')) quiet();
+  };
+  /** Where nothing is drawn nothing plays, and no end would come to wait for. */
+  const quietIfIdle = () =>
+    requestAnimationFrame(() => {
+      if (element && !animates(element)) quiet();
+    });
   const onAnimationEnd = (event: AnimationEvent) => {
-    if (event.target === element && !item.open()) setPresent(false);
+    if (event.target !== element) return;
+    if (!item.open()) setPresent(false);
+    quietWhenDone();
   };
 
   createEffect(
@@ -235,10 +255,17 @@ export function AccordionContent(props: AccordionContentProps): JSX.Element {
     (open, was) => {
       if (was === undefined) return;
       settled = true;
-      if (open) return void setPresent(true);
+      animate();
+      if (open) {
+        setPresent(true);
+        return void quietIfIdle();
+      }
       // Taken afresh: what is in the panel may have changed since it opened.
       measure();
-      if (!element || !animates(element)) setPresent(false);
+      if (!element || !animates(element)) {
+        setPresent(false);
+        quiet();
+      }
     },
   );
   // Once it shows, it has a height to give.
@@ -252,12 +279,11 @@ export function AccordionContent(props: AccordionContentProps): JSX.Element {
         {...omit(props, 'class', 'children', 'ref')}
         ref={(mounted) => {
           element = mounted;
-          const quiet = !settled;
-          if (quiet) mounted.style.animationName = 'none';
+          if (!settled) quiet();
           // Once it is in the page it has a height to give the styles.
           queueMicrotask(() => {
             measure();
-            if (quiet) requestAnimationFrame(() => (mounted.style.animationName = ''));
+            quietIfIdle();
           });
           if (typeof props.ref === 'function') props.ref(mounted);
         }}
