@@ -219,9 +219,125 @@ describe('Accordion', () => {
     const content = host.querySelector<HTMLElement>('.ds-accordion-content')!;
     expect(content.getAttribute('data-state')).toBe('open');
     expect(content.querySelector('.ds-accordion-content__inner')!.textContent).toBe('First body');
-    expect(content.style.getPropertyValue('--radix-accordion-content-height')).toBe(
-      'var(--kb-accordion-content-height)',
-    );
+    // The height the styles open and close on, measured (jsdom lays nothing out)
+    expect(content.style.getPropertyValue('--radix-accordion-content-height')).toBe('0px');
+    expect(content.getAttribute('role')).toBe('region');
+    expect(content.getAttribute('aria-labelledby')).toBe(first.id);
+    expect(first.getAttribute('aria-controls')).toBe(content.id);
+    // A closed item's button names no panel: there is none to name
+    expect(host.querySelectorAll('.ds-accordion-trigger')[1].hasAttribute('aria-controls')).toBe(false);
+    // A closed item's panel is not in the page
+    expect(host.querySelectorAll('.ds-accordion-content').length).toBe(1);
+  });
+
+  it('closes the open item only when collapsible, and says so when it cannot', async () => {
+    const host = mount(() => (
+      <Accordion defaultValue={['a']}>
+        <AccordionItem value="a">
+          <AccordionTrigger>First</AccordionTrigger>
+          <AccordionContent>First body</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    ));
+    await settle();
+    const trigger = host.querySelector<HTMLElement>('.ds-accordion-trigger')!;
+    expect(trigger.getAttribute('aria-disabled')).toBe('true');
+    trigger.click();
+    await settle();
+    expect(trigger.getAttribute('data-state')).toBe('open');
+  });
+
+  it('follows a held value and reports what a click asks for', async () => {
+    const onChange = vi.fn();
+    const [value, setValue] = createSignal(['a']);
+    const host = mount(() => (
+      <Accordion multiple value={value()} onChange={onChange}>
+        <AccordionItem value="a">
+          <AccordionTrigger>First</AccordionTrigger>
+          <AccordionContent>First body</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="b">
+          <AccordionTrigger>Second</AccordionTrigger>
+          <AccordionContent>Second body</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    ));
+    await settle();
+    const [first, second] = host.querySelectorAll<HTMLElement>('.ds-accordion-trigger');
+    second.click();
+    await settle();
+    expect(onChange).toHaveBeenLastCalledWith(['a', 'b']);
+    // Not ours to change: the holder has not moved
+    expect(second.getAttribute('data-state')).toBe('closed');
+    setValue(['b']);
+    await settle();
+    expect(first.getAttribute('data-state')).toBe('closed');
+    expect(second.getAttribute('data-state')).toBe('open');
+  });
+
+  it('moves between the headings with the arrow keys, Home and End, passing a disabled item', async () => {
+    const host = mount(() => (
+      <Accordion collapsible>
+        <AccordionItem value="a">
+          <AccordionTrigger>First</AccordionTrigger>
+          <AccordionContent>First body</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="b" disabled>
+          <AccordionTrigger>Second</AccordionTrigger>
+          <AccordionContent>Second body</AccordionContent>
+        </AccordionItem>
+        <AccordionItem value="c">
+          <AccordionTrigger>Third</AccordionTrigger>
+          <AccordionContent>Third body</AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    ));
+    await settle();
+    const [first, second, third] = host.querySelectorAll<HTMLButtonElement>('.ds-accordion-trigger');
+    expect(second.disabled).toBe(true);
+    const press = (key: string) =>
+      document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    first.focus();
+    press('ArrowDown');
+    expect(document.activeElement).toBe(third);
+    press('ArrowDown');
+    expect(document.activeElement).toBe(first);
+    press('End');
+    expect(document.activeElement).toBe(third);
+    press('ArrowUp');
+    expect(document.activeElement).toBe(first);
+    press('Home');
+    expect(document.activeElement).toBe(first);
+    // Moving chooses nothing
+    expect(host.querySelector('[data-state="open"]')).toBeNull();
+  });
+
+  it('keeps a closed panel in the page, hidden, when asked to', async () => {
+    const host = mount(() => (
+      <Accordion collapsible>
+        <AccordionItem value="a" forceMount>
+          <AccordionTrigger>First</AccordionTrigger>
+          <AccordionContent>
+            <input aria-label="note" />
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+    ));
+    await settle();
+    const content = host.querySelector<HTMLElement>('.ds-accordion-content')!;
+    const input = content.querySelector('input')!;
+    expect(content.hidden).toBe(true);
+    expect(content.getAttribute('data-state')).toBe('closed');
+    const trigger = host.querySelector<HTMLElement>('.ds-accordion-trigger')!;
+    trigger.click();
+    await settle();
+    expect(content.hidden).toBe(false);
+    input.value = 'kept';
+    trigger.click();
+    await settle();
+    expect(content.hidden).toBe(true);
+    expect(host.querySelector('input')).toBe(input);
+    expect(input.value).toBe('kept');
   });
 
   it('opens one item at a time', async () => {

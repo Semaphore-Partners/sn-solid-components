@@ -8,6 +8,19 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+## 0.4.0 (2026-12-23)
+
+- `/ui`, `/ui/unstyled` and `/seismic` are published for the first time: 0.3.0
+  on npm has only the Seismic wrappers.
+- `/ui`: the accordion is written here and no longer Kobalte's, which brought
+  a selectable list, a collection and a selection manager for buttons that
+  open panels: about 40 kB less in a bundle that draws one. Checked side by
+  side with Kobalte's: the same roles, states, names and keyboard movement.
+  Its markup, its classes and its `multiple`, `collapsible`, `value`,
+  `defaultValue` and `onChange` are unchanged. What changes: the parts take
+  no `as`; an open item that cannot be closed says so with `aria-disabled`;
+  and `forceMount` on an item keeps its closed panel in the page with
+  `hidden`.
 - `/ui`: `AccordionTrigger` takes `headingLevel` (1 to 6, default 3), so an
   accordion's headings can fit the outline of the page they are on.
 - Docs: the Solid components of `/ui` are what the README and the docs site
