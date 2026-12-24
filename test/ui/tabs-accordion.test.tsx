@@ -340,6 +340,37 @@ describe('Accordion', () => {
     expect(input.value).toBe('kept');
   });
 
+  it('lets a panel animate only for a change of state, so drawing it again does not replay it', async () => {
+    const frame = () => new Promise((done) => requestAnimationFrame(() => done(undefined)));
+    const host = mount(view());
+    await settle();
+    await frame();
+    const [, second] = host.querySelectorAll<HTMLElement>('.ds-accordion-trigger');
+    // Open from the start: held off, then and after
+    const first = host.querySelector<HTMLElement>('.ds-accordion-content')!;
+    expect(first.style.animationName).toBe('none');
+
+    // A browser, where the opening animation plays and then ends
+    const playing = [{ playState: 'running' }];
+    const proto = HTMLElement.prototype as unknown as { getAnimations?: () => unknown[] };
+    proto.getAnimations = () => playing;
+    try {
+      second.click();
+      await settle();
+      await frame();
+      // The first is still there, closing: it waits for its animation's end
+      const opened = host.querySelector<HTMLElement>(`.ds-accordion-content[aria-labelledby="${second.id}"]`)!;
+      expect(first.style.animationName).toBe('');
+      // Let through while it plays
+      expect(opened.style.animationName).toBe('');
+      playing[0].playState = 'finished';
+      opened.dispatchEvent(new Event('animationend'));
+      expect(opened.style.animationName).toBe('none');
+    } finally {
+      delete proto.getAnimations;
+    }
+  });
+
   it('opens one item at a time', async () => {
     const host = mount(view());
     await settle();
