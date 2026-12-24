@@ -3,8 +3,8 @@
  * at 201bb4d. See ./README.md.
  *
  * Changed for Solid: `className` is `class`; a ref is a callback. Radix's
- * `type="single"` has no counterpart, because one-at-a-time is Kobalte's
- * default (`multiple` is the opt-in), so it is dropped; `defaultValue` is a
+ * `type="single"` has no counterpart, because one-at-a-time is the
+ * default here (`multiple` is the opt-in), so it is dropped; `defaultValue` is a
  * list of open items, where Radix's single form takes one string.
  * Left out: nothing.
  */
