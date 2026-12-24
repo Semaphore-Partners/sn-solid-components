@@ -4,8 +4,11 @@ Solid 2 components for ServiceNow apps, in two sets that draw the same Horizon
 look:
 
 - **Solid components** (`/ui`): plain Solid components that mirror ServiceNow's
-  [`@servicenow/ui-react`](https://servicenow.github.io/ui/docs/react/), built on
-  [Kobalte](https://kobalte.dev) and `@servicenow/ui-sdk`. Start here.
+  [`@servicenow/ui-react`](https://servicenow.github.io/ui/docs/react/): buttons,
+  tabs, dialogs, menus and the rest, plus a form and a list that read and write
+  an instance's records. Built on native elements, with
+  [Kobalte](https://kobalte.dev) under the popups and `@servicenow/ui-sdk` under
+  the data. Start here.
 - **Seismic wrappers** (`/seismic`, and the package root): typed wrappers for the
   `now-*` elements an instance ships, and its record APIs. A port of
   [`@servicenow/react-components`](https://www.npmjs.com/package/@servicenow/react-components).
@@ -52,10 +55,7 @@ npm install @semaphore-partners/sn-solid-components solid-js @solidjs/web
 ## Quick start: Solid components
 
 Each component has its own entry, which brings its stylesheet and the design
-tokens. There is a `/ui` barrel too, and an unstyled twin of every entry under
-`/ui/unstyled`. Inside a shadow root (a workspace component, say), import from
-`/ui/adopted` instead: the same components, each adding its stylesheets to
-the root it is drawn in, where a stylesheet in the document would not reach.
+tokens:
 
 ```tsx
 import { Button } from '@semaphore-partners/sn-solid-components/ui/Button';
@@ -93,37 +93,26 @@ the app in `NowInstanceProvider`. The
 [guide](https://semaphore-partners.github.io/sn-solid-components/) covers
 theming, shadow roots, reaching an instance and the differences from `ui-react`.
 
-## Development
+### Three ways to import them
 
-To work on this library:
+The components are the same in each; what differs is who brings the stylesheets.
+Every entry also has a barrel (`/ui`, `/ui/unstyled`, `/ui/adopted`).
 
-```bash
-pnpm install            # Install dependencies
-pnpm test               # Run tests (vitest)
-pnpm build              # Build dist output (ESM + preserved JSX via tsup + @solidjs/babel-plugin)
-pnpm typecheck          # Run TypeScript compiler (--noEmit)
-pnpm docs               # Live component gallery (see docs-site/README.md)
+| Import from | The stylesheets | For |
+|---|---|---|
+| `/ui/Button` | Imported by the entry; your bundler puts them in the document | A UI Page, or any ordinary page |
+| `/ui/adopted/Button` | Carried as text, and added to whichever root the component is drawn in | Inside a shadow root: a workspace component |
+| `/ui/unstyled/Button` | None. The class names are the same, and `/ui/Button.css` and `/ui/tokens.css` are there to import | Your own styling, or holding the stylesheets yourself |
+
+A stylesheet in the document does not style what is inside a shadow root, which
+is why a workspace component takes the second:
+
+```tsx
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@semaphore-partners/sn-solid-components/ui/adopted/Tabs';
 ```
 
-### Starter
-
-`starter/` is a workspace component project with the library, Solid 2 and
-`now-cli` wired together. Copy it with
-`npx degit Semaphore-Partners/sn-solid-components/starter my-component`; its
-README has the rest.
-
-### Docs site
-
-`pnpm docs` serves the docs site, two pages that each hold a guide and a
-gallery. The first, `/`, is the Solid components of `/ui`: each one live, with
-`NowForm` and `NowList` running from a schema and sample rows.
-
-The second, `/seismic.html`, is the Seismic wrappers: how to host the library in
-a workspace component or on a UI Page, then every wrapper running against the
-**real** ServiceNow elements from the public `@servicenow/now-*` npm packages,
-with no instance connection. Each entry shows the live component, its usage
-snippet and a log of the payload-first events it emits. Record-layer components
-need an instance, so they are documented with usage only.
+Nothing else is needed. Each stylesheet is built once, and a root takes it once
+however many components ask.
 
 ## Quick start: Seismic wrappers
 
@@ -218,7 +207,9 @@ import App from './App';
 defineElement('incident-card-app', { sysId: '' }, App);
 ```
 
-It stands in for `solid-element`, which has no Solid 2 release yet. The
+It stands in for `solid-element`, which has no Solid 2 release yet. Inside it,
+import the Solid components from `/ui/adopted`, so their stylesheets reach the
+shell's shadow root. The
 [guide](https://semaphore-partners.github.io/sn-solid-components/seismic.html#workspace)
 and `starter/` show the whole setup.
 
@@ -294,14 +285,53 @@ Props and event handler names are the same. The migration path is straightforwar
 - React: `onClicked={(e) => e.detail.payload}` (extract payload from CustomEvent)
 - Solid: `onClicked={(payload) => payload}` (payload is the first argument; raw `CustomEvent` is the second if needed)
 
+## Development
+
+To work on this library:
+
+```bash
+pnpm install            # Install dependencies
+pnpm test               # Run tests (vitest)
+pnpm build              # Build dist output (ESM + preserved JSX via tsup + @solidjs/babel-plugin)
+pnpm typecheck          # Run TypeScript compiler (--noEmit)
+pnpm docs               # Live component gallery (see docs-site/README.md)
+pnpm adopted:gen        # Regenerate src/ui/adopted after changing a /ui entry
+```
+
+### Starter
+
+`starter/` is a workspace component project with the library, Solid 2 and
+`now-cli` wired together. Copy it with
+`npx degit Semaphore-Partners/sn-solid-components/starter my-component`; its
+README has the rest.
+
+### Docs site
+
+`pnpm docs` serves the docs site, two pages that each hold a guide and a
+gallery. The first, `/`, is the Solid components of `/ui`: each one live, with
+`NowForm` and `NowList` running from a schema and sample rows.
+
+The second, `/seismic.html`, is the Seismic wrappers: how to host the library in
+a workspace component or on a UI Page, then every wrapper running against the
+**real** ServiceNow elements from the public `@servicenow/now-*` npm packages,
+with no instance connection. Each entry shows the live component, its usage
+snippet and a log of the payload-first events it emits. Record-layer components
+need an instance, so they are documented with usage only.
+
 ## Project Structure
 
 ```
 src/
-├── index.tsx                    # Public API: the wrappers
-├── ui/                          # The Solid components (/ui), styled and unstyled
+├── index.tsx                    # Public API: the wrappers (also /seismic)
+├── ui/                          # The Solid components (/ui)
+│   ├── Button.tsx, Button.css   # A styled entry: its stylesheets, then the unstyled component
+│   ├── tokens.css               # The --ds-* design tokens
+│   ├── unstyled/                # The components themselves
+│   ├── adopted/                 # Generated: each component, adding its stylesheets to its root
+│   ├── NowForm.tsx, NowList.tsx # Record form and list, over REST
+│   └── createGlide*.ts          # Data primitives: form, list, submit, delete, actions
 ├── events.ts                    # ServiceNow event name constants
-├── components/                  # HDS component wrappers (~35 components)
+├── components/                  # Wrappers for the now-* elements (~40)
 ├── record/                      # Record management
 │   ├── RecordContext.ts         # createContext + useRecord
 │   ├── RecordProvider.tsx       # Main provider component
