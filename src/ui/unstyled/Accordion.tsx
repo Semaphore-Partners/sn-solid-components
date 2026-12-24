@@ -29,14 +29,17 @@ export function AccordionItem(props: AccordionItemProps): JSX.Element {
   return <KAccordion.Item {...omit(props, 'class')} class={['ds-accordion-item', props.class]} />;
 }
 
-export type AccordionTriggerProps = PolymorphicProps<'button', KAccordion.AccordionTriggerProps<'button'>>;
+export type AccordionTriggerProps = PolymorphicProps<'button', KAccordion.AccordionTriggerProps<'button'>> & {
+  /** The heading the button sits in, `<h1>` to `<h6>`: pick the level that fits the page's outline. Default `3`. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+};
 
 /** The item's heading and the button that opens it. */
 export function AccordionTrigger(props: AccordionTriggerProps): JSX.Element {
   return (
-    <KAccordion.Header class="ds-accordion-header" data-state={stateOf()}>
+    <KAccordion.Header as={`h${props.headingLevel ?? 3}`} class="ds-accordion-header" data-state={stateOf()}>
       <KAccordion.Trigger
-        {...omit(props, 'class', 'children')}
+        {...omit(props, 'class', 'children', 'headingLevel')}
         class={['ds-accordion-trigger', props.class]}
         data-state={stateOf()}
       >

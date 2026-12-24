@@ -8,6 +8,8 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+- `/ui`: `AccordionTrigger` takes `headingLevel` (1 to 6, default 3), so an
+  accordion's headings can fit the outline of the page they are on.
 - Docs: the Solid components of `/ui` are what the README and the docs site
   lead with, and both say which set to use and what each costs. The Seismic
   wrappers' page is now `/seismic.html`; old links are sent on. The package's

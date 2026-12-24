@@ -193,7 +193,7 @@ describe('Accordion', () => {
         <AccordionContent>First body</AccordionContent>
       </AccordionItem>
       <AccordionItem value="b">
-        <AccordionTrigger class="mine">Second</AccordionTrigger>
+        <AccordionTrigger class="mine" headingLevel={4}>Second</AccordionTrigger>
         <AccordionContent>Second body</AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -212,6 +212,10 @@ describe('Accordion', () => {
     expect(first.querySelector('svg.ds-accordion-trigger__chevron')).not.toBeNull();
     expect(second.getAttribute('data-state')).toBe('closed');
     expect(second.classList.contains('mine')).toBe(true);
+    // A heading of the level asked for, the third when none is, and the prop stays off the button
+    expect(first.closest('.ds-accordion-header')!.tagName).toBe('H3');
+    expect(second.closest('.ds-accordion-header')!.tagName).toBe('H4');
+    expect(second.hasAttribute('headinglevel')).toBe(false);
     const content = host.querySelector<HTMLElement>('.ds-accordion-content')!;
     expect(content.getAttribute('data-state')).toBe('open');
     expect(content.querySelector('.ds-accordion-content__inner')!.textContent).toBe('First body');
