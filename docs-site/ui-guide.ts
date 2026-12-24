@@ -96,26 +96,40 @@ import '@semaphore-partners/sn-solid-components/ui/Button.css';`,
         p: 'A Seismic component renders in a shadow root, and two things have to follow it there. The stylesheets must be in the shadow root, because a stylesheet in the document does not style what is inside one. The popups must be too: left in `document.body` they are outside those stylesheets, and a trigger\'s ARIA references cannot reach them.',
       },
       {
-        p: 'Import the components from `/ui/unstyled`, which have the same class names and import no stylesheet, and add the stylesheets you need to the shadow root as text. The styled entry of a component, `ui/Dialog.js` say, is only its unstyled one plus the stylesheets it needs, so its imports are the list. `tokens.css` declares the `--ds-*` properties on `:host` as well as `:root`. Then wrap the app in `PortalMountProvider` with an element in the shadow root:',
+        p: 'Import the components from `/ui/adopted`. They are the same components, each carrying its stylesheets as text, and each adds them to the root it is drawn in: the shadow root here, the document on an ordinary page. A stylesheet is built once and shared by every root that takes it, and a root takes it once however many components ask. Then wrap the app in `PortalMountProvider` with an element in the shadow root:',
       },
       {
         code: `import { render } from '@solidjs/web';
+import { Dialog, DialogContent, DialogTrigger } from '@semaphore-partners/sn-solid-components/ui/adopted/Dialog';
 import { PortalMountProvider } from '@semaphore-partners/sn-solid-components/ui/unstyled';
-import tokens from '@semaphore-partners/sn-solid-components/ui/tokens.css?inline';
-import dialog from '@semaphore-partners/sn-solid-components/ui/Dialog.css?inline';
-import overlay from '@semaphore-partners/sn-solid-components/ui/Overlay.css?inline';
 
-const style = document.createElement('style');
-style.textContent = tokens + dialog + overlay;
 const app = document.createElement('div');
 const popups = document.createElement('div');
-shadowRoot.append(style, app, popups);
+shadowRoot.append(app, popups);
 
 render(() => (
   <PortalMountProvider mount={popups}>
     <App />
   </PortalMountProvider>
 ), app);`,
+      },
+      {
+        p: 'Nothing else is needed, from any bundler. The stylesheets are in the `ui` cascade layer, so a rule of your own that is in no layer wins over them wherever it says something different. `tokens.css` declares the `--ds-*` properties on `:host` as well as `:root`. Where a browser cannot construct a stylesheet, a `<style>` element is added to the root instead.',
+      },
+      {
+        p: 'To hold the stylesheets yourself, to cut them down in your build or to add one before anything is drawn, import the components from `/ui/unstyled`, which have the same class names and import no stylesheet, and add the stylesheets to the shadow root as text. The styled entry of a component, `ui/Dialog.js` say, is only its unstyled one plus the stylesheets it needs, so its imports are the list:',
+      },
+      {
+        code: `import tokens from '@semaphore-partners/sn-solid-components/ui/tokens.css?inline';
+import dialog from '@semaphore-partners/sn-solid-components/ui/Dialog.css?inline';
+import overlay from '@semaphore-partners/sn-solid-components/ui/Overlay.css?inline';
+
+const style = document.createElement('style');
+style.textContent = tokens + dialog + overlay;
+shadowRoot.prepend(style);`,
+      },
+      {
+        p: 'Or name them and let the library add them: `adoptSheets(shadowRoot, [tokens, Dialog, Overlay])`, with `adoptSheets` from `/ui/adopted` and the stylesheets from `/ui/adopted/sheets`.',
       },
       {
         p: '`?inline` is Vite\'s way to import a stylesheet as text; other bundlers have their own. For dark, put `data-theme="dark"` on the host element. One thing is lost: while a dialog is open, the rest of the page is not hidden from a screen reader, because the dialog cannot mark what is outside its shadow root.',

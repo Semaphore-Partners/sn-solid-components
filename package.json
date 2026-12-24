@@ -1,6 +1,6 @@
 {
   "name": "@semaphore-partners/sn-solid-components",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Solid 2 components for ServiceNow apps: Solid components that mirror ui-react, and wrappers for the Seismic elements an instance ships",
   "type": "module",
   "author": "Semaphore Partners",
@@ -46,6 +46,20 @@
       }
     },
     "./ui/*.css": "./dist/ui/*.css",
+    "./ui/adopted": {
+      "solid": "./dist/ui/adopted/index.jsx",
+      "import": {
+        "types": "./dist/ui/adopted/index.d.ts",
+        "default": "./dist/ui/adopted/index.js"
+      }
+    },
+    "./ui/adopted/*": {
+      "solid": "./dist/ui/adopted/*.jsx",
+      "import": {
+        "types": "./dist/ui/adopted/*.d.ts",
+        "default": "./dist/ui/adopted/*.js"
+      }
+    },
     "./ui/unstyled": {
       "solid": "./dist/ui/unstyled/index.jsx",
       "import": {
@@ -162,8 +176,10 @@
   "scripts": {
     "build": "rm -rf dist && tsup && node scripts/copy-ui-css.mjs",
     "prepare": "npm run build",
-    "test": "vitest run",
+    "test": "node scripts/gen-adopted.mjs --check && vitest run",
     "css:check": "node scripts/sync-ui-css.mjs",
+    "adopted:check": "node scripts/gen-adopted.mjs --check",
+    "adopted:gen": "node scripts/gen-adopted.mjs",
     "css:sync": "node scripts/sync-ui-css.mjs --write",
     "typecheck": "tsc --noEmit",
     "docs": "vite --config docs-site/vite.config.ts",

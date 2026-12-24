@@ -1,7 +1,10 @@
 import { defineConfig } from 'tsup';
 import { transformAsync } from '@babel/core';
 import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { transform } from 'esbuild';
 import type { Plugin } from 'esbuild';
+import { hostTokens } from './scripts/host-tokens.mjs';
 
 /**
  * Compiles Solid JSX with @solidjs/babel-plugin (Solid 2 emits against
@@ -74,6 +77,10 @@ const entry = {
   ...Object.fromEntries(UI_COMPONENTS.map((name) => [`ui/${name}`, `src/ui/${name}.tsx`])),
   ...Object.fromEntries(UI_COMPONENTS.map((name) => [`ui/unstyled/${name}`, `src/ui/unstyled/${name}.tsx`])),
   ...Object.fromEntries(UI_PRIMITIVES.map((name) => [`ui/${name}`, `src/ui/${name}.ts`])),
+  'ui/adopted/index': 'src/ui/adopted/index.ts',
+  // The stylesheets by name, to add to a root by hand (`adoptSheets`)
+  'ui/adopted/sheets': 'src/ui/adopted/sheets.ts',
+  ...Object.fromEntries(UI_COMPONENTS.map((name) => [`ui/adopted/${name}`, `src/ui/adopted/${name}.tsx`])),
 };
 
 // A styled entry imports its stylesheets, and they are left for the consumer's
@@ -89,6 +96,24 @@ const keepCssImports: Plugin = {
       path: `${PACKAGE}/ui/${args.path.split('/').pop()}`,
       external: true,
     }));
+  },
+};
+
+// A self-adopting entry (`/ui/adopted`) carries its stylesheets as text, to add
+// to whichever root it is drawn in. The token stylesheet goes with its `:host`
+// selectors, as the copy in dist/ui does.
+const cssAsText: Plugin = {
+  name: 'css-as-text',
+  setup(build) {
+    // The path keeps its `?raw`, so tsup's own handling of `.css` passes it by
+    build.onResolve({ filter: /\.css\?raw$/ }, (args) => ({ path: resolve(args.resolveDir, args.path), namespace: 'css-text' }));
+    build.onLoad({ filter: /.*/, namespace: 'css-text' }, async (args) => {
+      const file = args.path.replace(/\?raw$/, '');
+      const css = await readFile(file, 'utf8');
+      // Minified, comments and all: it is read by a browser, never by a person
+      const { code } = await transform(file.endsWith('tokens.css') ? hostTokens(css) : css, { loader: 'css', minify: true });
+      return { contents: code, loader: 'text' };
+    });
   },
 };
 
@@ -119,7 +144,7 @@ export default defineConfig([
     // no `clean`: the two configs build in parallel into the same dist/,
     // so cleaning happens in the build script instead
     external: ['solid-js', '@solidjs/web'],
-    esbuildPlugins: [styledBarrelReexports('.js'), keepCssImports, solidBabel],
+    esbuildPlugins: [styledBarrelReexports('.js'), cssAsText, keepCssImports, solidBabel],
   },
   // Preserved JSX: the `"solid"` condition, for Solid-aware bundlers that
   // compile JSX themselves.
@@ -129,7 +154,7 @@ export default defineConfig([
     splitting: true,
     external: ['solid-js', '@solidjs/web'],
     outExtension: () => ({ js: '.jsx' }),
-    esbuildPlugins: [styledBarrelReexports('.jsx'), keepCssImports],
+    esbuildPlugins: [styledBarrelReexports('.jsx'), cssAsText, keepCssImports],
     esbuildOptions(options) {
       options.jsx = 'preserve';
     },
