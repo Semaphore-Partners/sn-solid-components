@@ -8,6 +8,8 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+## 0.5.0 (2026-12-24)
+
 - `/ui/adopted`, and `/ui/adopted/<Component>`: every `/ui` component, carrying
   its stylesheets as text and adding them to the root it is drawn in, a shadow
   root or the document. For a Seismic component, where the styled entries'

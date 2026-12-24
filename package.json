@@ -1,6 +1,6 @@
 {
   "name": "@semaphore-partners/sn-solid-components",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Solid 2 components for ServiceNow apps: Solid components that mirror ui-react, and wrappers for the Seismic elements an instance ships",
   "type": "module",
   "author": "Semaphore Partners",
