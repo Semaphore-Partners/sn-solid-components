@@ -53,7 +53,9 @@ npm install @semaphore-partners/sn-solid-components solid-js @solidjs/web
 
 Each component has its own entry, which brings its stylesheet and the design
 tokens. There is a `/ui` barrel too, and an unstyled twin of every entry under
-`/ui/unstyled`.
+`/ui/unstyled`. Inside a shadow root (a workspace component, say), import from
+`/ui/adopted` instead: the same components, each adding its stylesheets to
+the root it is drawn in, where a stylesheet in the document would not reach.
 
 ```tsx
 import { Button } from '@semaphore-partners/sn-solid-components/ui/Button';

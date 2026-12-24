@@ -42,6 +42,14 @@ Keep each one to a single change, say how you checked it, and add a line to
 `CHANGELOG.md` under "Unreleased". Commit subjects follow
 `type: what changed` (`feat`, `fix`, `docs`, `build`, `chore`, `perf`).
 
+## The self-adopting entries
+
+`src/ui/adopted/` (all but `adopt.tsx`) is generated from the styled entries:
+which stylesheets each imports, and what its unstyled module exports. After
+adding a component, an export or a stylesheet import under `src/ui/`, run
+`pnpm adopted:gen` and commit what it writes. `pnpm test` fails while they
+are out of date.
+
 ## Releasing (maintainers)
 
 Set the version in `package.json`, move the changelog's "Unreleased" lines

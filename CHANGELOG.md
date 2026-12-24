@@ -8,6 +8,15 @@ from March 2026; the entries below 0.2.0 record what mattered from that time.
 
 ## Unreleased
 
+- `/ui/adopted`, and `/ui/adopted/<Component>`: every `/ui` component, carrying
+  its stylesheets as text and adding them to the root it is drawn in, a shadow
+  root or the document. For a Seismic component, where the styled entries'
+  stylesheets land in the document and style nothing: import from here and
+  there is nothing else to do. Each stylesheet is constructed once and adopted
+  (`adoptedStyleSheets`) once by each root; where one cannot be constructed, a
+  `<style>` element is added. `adoptSheets(root, sheets)` and
+  `/ui/adopted/sheets` do the same by hand.
+
 ## 0.4.0 (2026-12-23)
 
 - `/ui`, `/ui/unstyled` and `/seismic` are published for the first time: 0.3.0
