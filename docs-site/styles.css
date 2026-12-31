@@ -2,10 +2,12 @@
  * The site wears Semaphore Partners' brand: the blue, magenta and cyan of the
  * logo on its near-white and near-black grounds. Blue is the working accent;
  * the three together appear once, as the rule across the top of the page.
- * Syntax colours are the same three hues. Type is the two families the
- * Horizon theme already bundles (Cabin for headings, Source Sans Pro for
- * text). The demo stages keep Horizon's own colours, so components look as
- * they do on an instance.
+ * Syntax colours are the same three hues. The demo stages keep Horizon's own
+ * colours and type, so components look as they do on an instance.
+ *
+ * Type is IBM Plex, sans and mono: half of every page is code, and the pair
+ * is drawn to sit on one line together. Sizes step by a major third from 16:
+ * 13, 16, 20, 25, 39. Prose keeps to 64 characters a line.
  */
 
 :root {
@@ -20,11 +22,11 @@
   --text-faint: #6b6c70;
   --accent: #2f5fc2;
   --accent-wash: #e6ecfb;
-  --note-text: #583a0e;
-  --note-bg: #f7e4c8;
-  --note-line: #eaba75;
   --event: #1e6922;
   --brand-rule: linear-gradient(90deg, #ca167a, #437dd6 50%, #06d9ee);
+  /* Chart series, checked for colour-blind separation on --surface. */
+  --series-solid: #2f5fc2;
+  --series-react: #b3136c;
 
   --tok-comment: #696a70;
   --tok-string: #b3136c;
@@ -34,9 +36,14 @@
   --tok-number: #a0302b;
   --tok-punct: #6b6c70;
 
-  --font-text: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-head: 'Cabin', var(--font-text);
-  --font-code: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+  --font-text: 'IBM Plex Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-code: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --size-small: 0.8125rem;
+  --size-body: 1rem;
+  --size-section: 1.25rem;
+  --size-category: 1.5625rem;
+  --size-title: 2.4375rem;
+  --measure: 64ch;
   --sidebar: 264px;
 }
 
@@ -52,10 +59,9 @@
   --text-faint: #8f9096;
   --accent: #a6b8ff;
   --accent-wash: #262f55;
-  --note-text: #f7e4c8;
-  --note-bg: #3a2a10;
-  --note-line: #855714;
   --event: #77b27b;
+  --series-solid: #6f93f2;
+  --series-react: #e0559a;
 
   --tok-comment: #9b9ca3;
   --tok-string: #f3a1c9;
@@ -68,7 +74,7 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
@@ -76,16 +82,43 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: var(--font-text);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: var(--size-body);
+  line-height: 1.6;
   color: var(--text);
   background: var(--page);
+  /* Never fake a bold or an italic the family does not have. */
+  font-synthesis: none;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Plex's x-height. A fallback face is scaled to it, so text keeps its size
+     and its line breaks when the web font arrives. */
+  font-size-adjust: 0.516;
+  hanging-punctuation: first;
+  overflow-wrap: break-word;
 }
+/* Headings and short leads break into lines of even length; running text
+   avoids a last line of one word. */
+h1, h2, h3, thead th, .intro p:first-of-type { text-wrap: balance; }
+h1, h2, h3 { font-weight: 600; }
+p, li, td, tbody th { text-wrap: pretty; }
+a { text-decoration-skip-ink: auto; }
 
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 
-code { font-family: var(--font-code); font-size: 0.875em; }
+code { font-family: var(--font-code); font-size: 0.875em; font-variant-ligatures: none; }
+/* Code named in a sentence sits on a faint ground, so it reads as a name. */
+p code, li code, td code, th code {
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: var(--sunken);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+code.short { white-space: nowrap; }
 
 .layout { display: flex; align-items: flex-start; min-height: 100vh; }
 
@@ -106,13 +139,12 @@ code { font-family: var(--font-code); font-size: 0.875em; }
 }
 
 .brand-name {
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 18px;
+  font-weight: 600;
+  font-size: 1rem;
   letter-spacing: -0.01em;
   text-decoration: none;
 }
-.brand p { margin: 2px 0 0; font-size: 14px; color: var(--text-faint); }
+.brand p { margin: 0; font-size: var(--size-small); line-height: 1.4; color: var(--text-faint); }
 
 /* The switch between the site's two pages. */
 .pages {
@@ -128,8 +160,8 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   flex: 1;
   padding: 5px 8px;
   border-radius: 5px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--size-small);
+  font-weight: 500;
   text-align: center;
   text-decoration: none;
   color: var(--text-soft);
@@ -160,13 +192,13 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   padding: 4px 0;
   border-radius: 5px;
   text-align: center;
-  font-size: 14px;
+  font-size: var(--size-small);
   color: var(--text-soft);
 }
 .theme-switch input:checked + span {
   background: var(--surface);
   color: var(--text);
-  font-weight: 600;
+  font-weight: 500;
   box-shadow: 0 0 0 1px var(--line);
 }
 .theme-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -183,17 +215,16 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .filter::placeholder { color: var(--text-faint); }
 
 .sidebar h2 {
-  margin: 20px 0 4px;
+  margin: 24px 0 4px;
   padding: 0 10px;
-  font-family: var(--font-head);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-faint);
+  font-size: var(--size-small);
+  font-weight: 600;
+  color: var(--text);
 }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
 .sidebar li a {
@@ -201,7 +232,8 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   padding: 4px 10px;
   border-left: 2px solid transparent;
   border-radius: 0 5px 5px 0;
-  font-size: 15px;
+  font-size: 0.875rem;
+  line-height: 1.45;
   text-decoration: none;
   color: var(--text-soft);
 }
@@ -211,50 +243,50 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   border-left-color: var(--accent);
   background: var(--accent-wash);
   color: var(--text);
-  font-weight: 600;
+  font-weight: 500;
 }
-.nav-empty { padding: 0 10px; font-size: 14px; color: var(--text-faint); }
+.nav-empty { padding: 0 10px; font-size: 0.875rem; color: var(--text-faint); }
 
 /* ── Content ─────────────────────────────────────────────────────────── */
 
-.content { flex: 1; min-width: 0; max-width: 1000px; padding: 48px 56px 120px; }
+.content { flex: 1; min-width: 0; max-width: 960px; padding: 64px 56px 120px; }
 
-.intro { margin-bottom: 24px; }
 .intro h1 {
-  margin: 0 0 12px;
-  font-family: var(--font-head);
-  font-size: 40px;
+  margin: 0 0 16px;
+  font-size: var(--size-title);
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
-.intro p { margin: 0 0 8px; max-width: 68ch; color: var(--text-soft); font-size: 17px; }
+/* The one large paragraph on the page: what this is, in a sentence or two. */
+.intro p {
+  margin: 0;
+  max-width: 44ch;
+  font-size: var(--size-section);
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+.intro p + p { margin-top: 12px; max-width: var(--measure); font-size: var(--size-body); line-height: 1.6; }
 
 .category {
-  margin: 56px 0 0;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--text);
-  font-family: var(--font-head);
-  font-size: 24px;
-  letter-spacing: -0.01em;
+  margin: 88px 0 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--size-category);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
-.demo { margin-top: 36px; scroll-margin-top: 24px; }
+.demo { margin-top: 48px; scroll-margin-top: 24px; }
+.category + .demo { margin-top: 32px; }
 
 .demo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.demo-head h3 { margin: 0; font-family: var(--font-head); font-size: 19px; }
+.demo-head h3 { margin: 0; font-size: var(--size-section); line-height: 1.3; letter-spacing: -0.01em; }
 .demo-head h3 a { text-decoration: none; }
-.demo-head h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.demo-head .tag { color: var(--text-faint); white-space: nowrap; }
+.demo-head h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.demo-head .tag { font-size: var(--size-small); color: var(--text-faint); white-space: nowrap; }
 
-.note {
-  margin: 10px 0 0;
-  padding: 8px 12px;
-  border-left: 3px solid var(--note-line);
-  border-radius: 0 6px 6px 0;
-  background: var(--note-bg);
-  color: var(--note-text);
-  font-size: 15px;
-}
+/* What a component is for, in the same voice as the guide. */
+.note { margin: 6px 0 0; max-width: var(--measure); color: var(--text-soft); }
 
 /* One frame per component: the live stage, its source, then what it emitted. */
 .frame {
@@ -272,7 +304,13 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   gap: 12px;
   align-items: center;
   padding: 28px 24px;
-  /* The components paint with Horizon's own background, so the stage does too. */
+  /* The components paint with Horizon's own background, so the stage does too,
+     and their type is left as an instance sets it. */
+  font-size-adjust: none;
+  hanging-punctuation: none;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: auto;
   background: rgb(var(--now-color--neutral-0));
   color: rgb(var(--now-color--neutral-18));
 }
@@ -311,9 +349,11 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   padding: 16px 72px 16px 20px;
   overflow-x: auto;
   font-family: var(--font-code);
-  font-size: 13px;
-  line-height: 1.65;
+  font-size: var(--size-small);
+  line-height: 1.7;
   tab-size: 2;
+  font-variant-ligatures: none;
+  hanging-punctuation: none;
   color: var(--text);
 }
 .code pre code { font-size: inherit; }
@@ -327,14 +367,15 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   background: var(--surface);
   color: var(--text-soft);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.75rem;
+  line-height: 1.5;
   cursor: pointer;
 }
 .copy:hover { color: var(--text); border-color: var(--text-faint); }
 
 .tok-comment { color: var(--tok-comment); font-style: italic; }
 .tok-string { color: var(--tok-string); }
-.tok-tag { color: var(--tok-tag); font-weight: 600; }
+.tok-tag { color: var(--tok-tag); }
 .tok-attr { color: var(--tok-attr); }
 .tok-keyword { color: var(--tok-keyword); }
 .tok-number { color: var(--tok-number); }
@@ -345,9 +386,10 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   gap: 16px;
   align-items: baseline;
   padding: 10px 20px;
-  font-size: 13px;
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
 }
-.events-label { flex-shrink: 0; font-weight: 600; color: var(--text-faint); }
+.events-label { flex-shrink: 0; font-weight: 500; color: var(--text-faint); }
 .events-empty { color: var(--text-faint); }
 .events ol {
   list-style: none;
@@ -380,13 +422,15 @@ code { font-family: var(--font-code); font-size: 0.875em; }
     background: var(--sunken);
     color: var(--text);
     font: inherit;
-    font-size: 15px;
+    font-size: 0.875rem;
     cursor: pointer;
   }
   .sidebar nav { display: none; overflow: visible; padding-bottom: 8px; }
   .sidebar nav.open { display: block; }
-  .content { padding: 28px 16px 80px; }
-  .intro h1 { font-size: 30px; }
+  .content { padding: 32px 16px 80px; }
+  .intro h1 { font-size: 1.875rem; }
+  .intro p { font-size: 1.125rem; }
+  .category { margin-top: 64px; }
   .demo-head { flex-direction: column; gap: 2px; }
   .stage { padding: 20px 16px; }
 }
@@ -394,10 +438,21 @@ code { font-family: var(--font-code); font-size: 0.875em; }
 /* ── Guide: prose sections that share the demos' rhythm ──────────────── */
 
 .guide > p,
-.guide > ul { max-width: 68ch; margin: 12px 0 0; color: var(--text-soft); font-size: 17px; }
-.guide > ul { padding-left: 20px; }
+.guide > ul { max-width: var(--measure); margin: 12px 0 0; }
+.guide > ul { padding-left: 1.25em; }
+.guide li { padding-left: 0.25em; }
+.guide li::marker { color: var(--text-faint); }
 .guide li + li { margin-top: 6px; }
-.guide code { color: var(--text); }
+.guide > .frame { margin-top: 16px; }
+
+/* A comparison: the first column names the row. Lines only, no boxes. */
+.table-wrap { margin-top: 20px; overflow-x: auto; }
+.guide table { font-variant-numeric: tabular-nums; width: 100%; min-width: 560px; table-layout: fixed; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }
+.guide th, .guide td { padding: 10px 24px 10px 0; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+.guide thead th { padding-top: 0; border-bottom-color: var(--line); font-weight: 600; }
+.guide thead th:first-child { width: 9em; }
+.guide tbody th { font-weight: 500; color: var(--text-soft); }
+.guide tr > :last-child { padding-right: 0; }
 
 /* ── Source link beside the brand ────────────────────────────────────── */
 
@@ -411,12 +466,55 @@ code { font-family: var(--font-code); font-size: 0.875em; }
 body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; background: var(--brand-rule); z-index: 10; }
 .brand-id { display: flex; align-items: center; min-width: 0; }
 .brand-logo { width: 30px; height: 30px; flex: none; }
-.brand-id .brand-name { font-size: 17px; white-space: nowrap; }
+.brand-id .brand-name { font-size: 0.9375rem; white-space: nowrap; }
 .brand-id { gap: 9px; }
-.brand-id p { white-space: nowrap; font-size: 13px; }
+.brand-id p { white-space: nowrap; }
 .brand { gap: 4px; }
 .repo-link { width: 30px; height: 30px; margin: 0 -6px 0 0; }
 .brand-id { gap: 8px; }
 .brand-logo.on-dark { display: none; }
 :root[data-theme='dark'] .brand-logo.on-dark { display: block; }
 :root[data-theme='dark'] .brand-logo.on-light { display: none; }
+
+/* ── Charts: one measure each, bars from a shared zero ───────────────── */
+
+.chart {
+  margin: 20px 0 0;
+  padding: 20px 24px 22px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.chart figcaption { display: grid; gap: 2px; margin-bottom: 4px; }
+.chart figcaption strong { font-weight: 600; }
+.chart figcaption span { font-size: var(--size-small); color: var(--text-soft); }
+.chart-group-label { margin: 14px 0 4px; font-size: var(--size-small); font-weight: 500; color: var(--text-soft); }
+.chart-row {
+  display: grid;
+  grid-template-columns: minmax(0, 25em) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 3px 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.chart-series { margin-left: 4px; color: var(--text-faint); white-space: nowrap; }
+.chart-track { display: flex; align-items: center; gap: 8px; min-width: 0; padding-right: 5.5em; }
+.chart-bar { flex: none; height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; }
+.chart-bar.solid { background: var(--series-solid); }
+.chart-bar.react { background: var(--series-react); }
+.chart-value { font-variant-numeric: tabular-nums; white-space: nowrap; margin-right: -5.5em; }
+/* The number for a screen reader, where the bar and its label are hidden. */
+.chart-value-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chart-row:hover .chart-name { color: var(--text); }
+.chart-name { color: var(--text-soft); }
+.chart-row:hover .chart-bar { filter: brightness(1.12); }
+
+@media (max-width: 860px) {
+  .chart { padding: 16px; }
+  .chart-row { grid-template-columns: 1fr; gap: 2px; padding: 6px 0; }
+}
+@media (forced-colors: active) {
+  .chart-bar { background: CanvasText; forced-color-adjust: none; }
+  .chart-bar.react { background: repeating-linear-gradient(45deg, CanvasText 0 3px, Canvas 3px 6px); border: 1px solid CanvasText; }
+}

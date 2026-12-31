@@ -1,6 +1,6 @@
 import { createMemo, createSignal, For, onSettled, Show, type Component } from 'solid-js';
 import type { Category, Demo } from './demos';
-import type { Block, GuideSection } from './guide';
+import type { Block, Chart, GuideSection } from './guide';
 import { Highlighted } from './highlight';
 import { applyTheme, chooseTheme, preference, type ThemePreference } from './theme';
 
@@ -29,10 +29,10 @@ const THEMES: { value: ThemePreference; label: string }[] = [
   { value: 'dark', label: 'Dark' },
 ];
 
-/** Guide text and notes mark code with backticks; show those runs as code. */
+/** Guide text and notes mark code with backticks; show those runs as code. A short name stays on one line. */
 const Inline: Component<{ text: string }> = (props) => (
   <For each={props.text.split('`').map((text, i) => ({ text, code: i % 2 === 1 }))}>
-    {(part) => (part.code ? <code>{part.text}</code> : part.text)}
+    {(part) => (part.code ? <code class={{ short: part.text.length <= 28 }}>{part.text}</code> : part.text)}
   </For>
 );
 
@@ -116,12 +116,83 @@ const DemoSection: Component<{ demo: Demo }> = (props) => {
   );
 };
 
+const SERIES = { solid: 'Solid', react: 'React' };
+const number = new Intl.NumberFormat('en');
+
+/*
+ * Bars from one zero. Every bar carries its name and its number as text, so
+ * the figure reads without colour and without the bars.
+ */
+const BarChart: Component<{ chart: Chart }> = (props) => {
+  const amount = (value: number) => `${number.format(value)} ${props.chart.suffix}`;
+  const max = Math.max(...props.chart.groups.flatMap((group) => group.bars.map((bar) => bar.value)));
+  return (
+    <figure class="chart">
+      <figcaption>
+        <strong>{props.chart.title}</strong>
+        <span>{props.chart.unit}</span>
+      </figcaption>
+      <For each={props.chart.groups}>
+        {(group) => (
+          <div class="chart-group" role="group" aria-label={group.label}>
+            <p class="chart-group-label">{group.label}</p>
+            <For each={group.bars}>
+              {(bar) => (
+                <div class="chart-row" title={`${bar.name} (${SERIES[bar.series]}): ${amount(bar.value)}`}>
+                  <span class="chart-name">
+                    {bar.name} <span class="chart-series">{SERIES[bar.series]}</span>
+                  </span>
+                  <span class="chart-track" aria-hidden="true">
+                    <span class={`chart-bar ${bar.series}`} style={{ width: `${(bar.value / max) * 100}%` }} />
+                    <span class="chart-value">{amount(bar.value)}</span>
+                  </span>
+                  <span class="chart-value-text">{amount(bar.value)}</span>
+                </div>
+              )}
+            </For>
+          </div>
+        )}
+      </For>
+    </figure>
+  );
+};
+
 const GuideBlock: Component<{ block: Block }> = (props) => {
   const b = props.block;
+  if ('chart' in b) return <BarChart chart={b.chart} />;
   if ('code' in b) {
     return (
       <div class="frame">
         <CodeBlock code={b.code} />
+      </div>
+    );
+  }
+  if ('table' in b) {
+    return (
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <For each={b.table.head}>{(cell) => <th scope="col">{cell}</th>}</For>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={b.table.rows}>
+              {(row) => (
+                <tr>
+                  <th scope="row">{row[0]}</th>
+                  <For each={row.slice(1)}>
+                    {(cell) => (
+                      <td>
+                        <Inline text={cell} />
+                      </td>
+                    )}
+                  </For>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
       </div>
     );
   }

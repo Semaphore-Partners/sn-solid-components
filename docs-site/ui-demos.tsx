@@ -500,7 +500,7 @@ const inputs: Demo[] = [
   },
   {
     id: 'typeahead', title: 'Typeahead', tag: 'ui/Typeahead',
-    note: 'A search box over choices you supply. It holds no data of its own: `onSearch` tells you what was typed, and you pass back `options`, with `loading` or `error` while you fetch. Type "a" to try it.',
+    note: 'A search box over choices you supply. `onSearch` tells you what was typed, and you pass back `options`, with `loading` or `error` while you fetch. Type "a" to try it.',
     code: `const [chosen, setChosen] = createSignal<Person | null>(null);
 const [query, setQuery] = createSignal('');
 const matches = createMemo(() => search(query()));
@@ -689,7 +689,7 @@ const display: Demo[] = [
   },
   {
     id: 'notification-message', title: 'NotificationMessage', tag: 'ui/NotificationMessage',
-    note: 'A message bar in three levels. With `onDismiss` it has a close button; `autoDismiss` calls it after that many milliseconds. `NotificationStack` lays several out: in the page, or floating at the top of the window with `placement="toast"`.',
+    note: 'A message bar in three levels. `onDismiss` adds a close button, and `autoDismiss` calls it after that many milliseconds. `NotificationStack` lays several out in the page, or as toasts with `placement="toast"`.',
     code: `<NotificationStack>
   <NotificationMessage heading="Saved" detail="INC0000002">
     The incident was updated.
@@ -788,7 +788,7 @@ const navigation: Demo[] = [
   },
   {
     id: 'navigation-menu', title: 'NavigationMenu', tag: 'ui/NavigationMenu', hasEvents: false,
-    note: 'A bar of links, some of which open a panel. Each panel opens under its own trigger. Add `NavigationMenuViewport` and they share one panel, which changes size as you move between them; the second bar here has one.',
+    note: 'A bar of links, some of which open a panel under their own trigger. With `NavigationMenuViewport`, as in the second bar, they share one panel that resizes as you move.',
     code: `<NavigationMenu aria-label="Main">
   <NavigationMenuList>
     <NavigationMenuItem>
@@ -863,7 +863,7 @@ const navigation: Demo[] = [
 const overlays: Demo[] = [
   {
     id: 'dialog', title: 'Dialog', tag: 'ui/Dialog',
-    note: 'A modal dialog in four sizes, or a sheet docked to the side with `placement="end"`. Uncontrolled as here, or controlled with `open` and `onOpenChange`. Focus moves in when it opens and returns to the trigger when it closes.',
+    note: 'A modal dialog in four sizes, or a sheet docked to the side with `placement="end"`. Control it with `open` and `onOpenChange`, or leave it uncontrolled as here.',
     code: `<Dialog onOpenChange={(open) => …}>
   <DialogTrigger as={Button}>Open dialog</DialogTrigger>
   <DialogContent>
@@ -1185,7 +1185,7 @@ function TableListPreview() {
 const records: Demo[] = [
   {
     id: 'now-form', title: 'NowForm (a record)', tag: 'ui/NowForm',
-    note: 'Give it a `table` and a `sysId` and it is the record\'s form: the instance\'s layout, labels, choices, mandatory and read-only rules, reference lookups, and Save, Delete and the table\'s UI actions. `sysId="-1"` is a new record, and `onCreated` gives you its id once saved. `actions.onSuccess` and `actions.onError` follow each save or delete; call `preventDefault()` on the event to show your own message in place of the form\'s. It needs an instance, so there is no live demo here; the next entry draws the same form from a schema.',
+    note: 'A record\'s form from a `table` and a `sysId`: the instance\'s layout, rules, lookups and UI actions. `sysId="-1"` is a new record, and `onCreated` gives you its id. `actions.onSuccess` and `actions.onError` follow each save or delete; `preventDefault()` on the event replaces the form\'s own message. It needs an instance, so the next entry draws the same form from a schema.',
     code: `import { NowForm } from '@semaphore-partners/sn-solid-components/ui/NowForm';
 
 <NowForm
@@ -1201,7 +1201,7 @@ const records: Demo[] = [
   },
   {
     id: 'now-form-schema', title: 'NowForm (a schema)', tag: 'ui/NowForm',
-    note: 'The same form over a JSON Schema and data of your own, with no instance. `mode` switches between editing, read-only controls and plain text. `actions` supplies what Save, Cancel and your own buttons do; a custom action can ask for confirmation first. Change a field to see the unsaved-changes note.',
+    note: 'The same form over a JSON Schema and your own data. `mode` switches between editing, read-only controls and plain text, and `actions` supplies the buttons. Change a field to see the unsaved-changes note.',
     code: `<NowForm
   schema={{
     type: 'object',
@@ -1236,7 +1236,7 @@ const records: Demo[] = [
   },
   {
     id: 'now-field', title: 'NowField', tag: 'ui/NowField',
-    note: 'A child of `NowForm` that changes one field and leaves the rest to the layout: a label or placeholder, a check of your own with `validate`, or a control of your own with `render`. It draws nothing itself; the field stays where the layout puts it. The form above uses one: clear most of the short description and save.',
+    note: 'A child of `NowForm` that changes one field and leaves the rest to the layout: a label, a `validate` check, or a control of your own with `render`. The form above uses one: clear most of the short description and save.',
     code: `<NowForm table="incident" sysId={sysId}>
   <NowField
     name="short_description"
@@ -1251,7 +1251,7 @@ const records: Demo[] = [
   },
   {
     id: 'now-form-provider', title: 'NowFormProvider and NowFormActions', tag: 'ui/NowForm',
-    note: 'Put a form inside `NowFormProvider` and anything else inside it can reach the form: `NowFormActions` draws its buttons somewhere else, such as a page header, and `useFormDirty` and `useFormActions` read its state. Both return accessors. The form above has its buttons drawn twice this way.',
+    note: 'Anything inside `NowFormProvider` can reach the form. `NowFormActions` draws its buttons elsewhere, such as a page header, and `useFormDirty` and `useFormActions` read its state as accessors. The form above has its buttons drawn twice this way.',
     code: `function Unsaved() {
   const dirty = useFormDirty();
   return <Show when={dirty()?.isDirty}>Unsaved changes</Show>;
@@ -1267,7 +1267,7 @@ const records: Demo[] = [
   },
   {
     id: 'now-list', title: 'NowList (a table)', tag: 'ui/NowList',
-    note: 'Give it a `table` and it is that table\'s list: the columns of the user\'s list layout, sorting, paging, a filter row, grouping, and a column picker that saves the user\'s choice. It needs an instance. The preview below is the same view, driven by sample rows and a pretend instance that takes 0.9 seconds: sort a column, turn a page, and choose columns with the Edit columns button.',
+    note: 'A table\'s list from a `table`: the user\'s columns, sorting, paging, filters, grouping and a column picker. It needs an instance, so the preview runs on sample rows and a pretend instance that takes 0.9 seconds.',
     code: `import { NowList } from '@semaphore-partners/sn-solid-components/ui/NowList';
 
 <NowList
@@ -1284,7 +1284,7 @@ const records: Demo[] = [
   },
   {
     id: 'now-list-records', title: 'NowList (your records)', tag: 'ui/NowList',
-    note: 'Give it `records` and it draws those, filtering and grouping them in the page. `columns` is optional: without it the columns are the fields the records have. A column\'s `render` draws its cell, as Priority does here.',
+    note: 'Draws the `records` you give it, filtering and grouping in the page. Without `columns`, the columns are the records\' fields. A column\'s `render` draws its cell, as Priority does here.',
     code: `const columns: NowListColumn[] = [
   { field: 'number', label: 'Number', width: 130 },
   { field: 'short_description', label: 'Short description' },
@@ -1316,7 +1316,7 @@ const records: Demo[] = [
   },
   {
     id: 'record-states', title: 'Loading and failure', tag: 'ui/NowList', hasEvents: false,
-    note: 'What a list and a form show while the first load is out, and when it fails. Here one pretend instance never answers and another always refuses. `errorMessage` replaces the failure text; `onError` receives the failure, and `preventDefault()` on it keeps the component from showing its own.',
+    note: 'The first load, pending and failed: one pretend instance never answers and another always refuses. `errorMessage` replaces the failure text, and `preventDefault()` in `onError` hides the component\'s own.',
     code: `<NowList table="incident" defaultLimit={5} />          {/* an outline of five rows until the first page arrives */}
 <NowForm table="incident" sysId={sysId} />              {/* an outline of fields */}
 
@@ -1344,7 +1344,7 @@ const records: Demo[] = [
   },
   {
     id: 'now-instance-provider', title: 'NowInstanceProvider', tag: 'ui/unstyled',
-    note: 'Says which instance the forms, lists and data primitives inside it talk to. It adds no element and has no styles, so it comes from the barrels only. Not needed on a page the instance serves. See "Connect to an instance" in the guide.',
+    note: 'Says which instance the forms, lists and data primitives inside it talk to. Not needed on a page the instance serves. See "Connect to an instance" in the guide.',
     code: `import { NowInstanceProvider } from '@semaphore-partners/sn-solid-components/ui/unstyled';
 
 <NowInstanceProvider
@@ -1358,7 +1358,7 @@ const records: Demo[] = [
   },
   {
     id: 'create-glide-form', title: 'createGlideForm', tag: 'ui/createGlideForm',
-    note: 'One record\'s form as data: its schema, layout, values and display values, for a screen you draw yourself. It returns the async read, so it waits under `Loading`, fails into `Errored`, and takes `refresh` and `isPending`.',
+    note: 'One record\'s form as data: schema, layout, values and display values. It returns the async read, so it works with `Loading`, `Errored`, `refresh` and `isPending`.',
     code: `const form = createGlideForm(() => ({ table: 'incident', sysId: props.sysId }));
 
 <Loading fallback="Loading…">
@@ -1368,7 +1368,7 @@ const records: Demo[] = [
   },
   {
     id: 'create-glide-list', title: 'createGlideList', tag: 'ui/createGlideList',
-    note: 'One page of a table\'s list as data: rows, the layout\'s columns, the total and the order applied. After the first page, a change to the request moves your controls at once and the rows follow. A query business rule filters rows on the instance with nothing in the answer to say so: the total is what this user may see.',
+    note: 'One page of a table\'s list as data: rows, columns, the total and the order applied. The total is what this user may see: a query business rule filters rows without saying so.',
     code: `const [offset, setOffset] = createSignal(0);
 const list = createGlideList(() => ({ table: 'incident', query: 'active=true', limit: 20, offset: offset() }));
 
@@ -1381,7 +1381,7 @@ const list = createGlideList(() => ({ table: 'incident', query: 'active=true', l
   },
   {
     id: 'create-glide-submit', title: 'createGlideSubmit', tag: 'ui/createGlideSubmit',
-    note: 'Saves a record with no form on the page: an insert with no `sysId`, an update with one. The request is read when `submit` is called. `submit` resolves with what the instance stored and any fields it refused, and rejects with the failure after putting it in `error()`.',
+    note: 'Saves a record with no form on the page: an insert with no `sysId`, an update with one. `submit` resolves with what the instance stored and any fields it refused, and rejects after setting `error()`.',
     code: `const save = createGlideSubmit(() => ({ table: 'incident', sysId: props.sysId }));
 
 <button disabled={save.status() === 'saving'} onClick={() => save.submit({ state: '6' })}>
@@ -1400,7 +1400,7 @@ const list = createGlideList(() => ({ table: 'incident', query: 'active=true', l
   },
   {
     id: 'create-glide-actions', title: 'createGlideActions', tag: 'ui/createGlideActions',
-    note: 'A record\'s UI actions: its form buttons, links and context menu. A newer instance sends them with the form, as `createGlideForm`\'s `actions`; this is for one that does not, and for actions with no form on the page. Like `createGlideForm` it returns the read itself. `enabled: false` asks for nothing and reads as `null`.',
+    note: 'A record\'s UI actions, for an instance that does not send them with the form, or with no form on the page. It returns the read itself. `enabled: false` asks for nothing and reads as `null`.',
     code: `const actions = createGlideActions(() => ({ table: 'incident', sysId: props.sysId }));
 
 <Loading fallback="Loading…">

@@ -1,43 +1,87 @@
 /*
- * The one section both pages open with: the library holds two sets of
- * components, and this says which to reach for. Text marks code with backticks.
+ * The two sections both pages open with: the library holds two sets of
+ * components, and these say which to reach for and what each costs. Text
+ * marks code with backticks.
  */
-import type { GuideSection } from './guide';
+import type { ChartBar, GuideSection } from './guide';
 
 export const which: GuideSection = {
   id: 'which',
   title: 'Two sets of components',
   blocks: [
     {
-      p: 'This package holds two sets of components that draw the same Horizon look, and an app can use either or both. Start with the Solid components unless something below sends you to the Seismic wrappers.',
+      p: 'Semaphore\'s `sn-solid-components` holds two sets of components. Both draw the Horizon look. Start with the Solid components, and use the Seismic wrappers for what only the platform\'s elements do. They mix: a bundle holds only what it imports.',
     },
     {
-      p: 'The Solid components, imported from `/ui`, are plain HTML that Solid owns. They mirror ServiceNow\'s `@servicenow/ui-react`, and load and save through `@servicenow/ui-sdk`. Choose them when:',
+      table: {
+        head: ['', 'Solid components', 'Seismic wrappers'],
+        rows: [
+          ['Import from', '`/ui`', '`/seismic`, or the package root'],
+          ['Draws', 'Plain HTML that Solid owns', 'The `now-*` elements an instance ships'],
+          ['Runs', 'Anywhere Solid does, jsdom included', 'Record components on an instance only; nothing in jsdom'],
+          ['Theme', 'Horizon\'s default, light and dark. Override `--ds-*` to change it', 'The instance\'s own, custom themes included'],
+          [
+            'Forms',
+            'Layout, rules, lookups and UI actions through `@servicenow/ui-sdk`. No UI policies, related lists, activity stream or attachments yet',
+            'The platform\'s form, whole',
+          ],
+          ['Upgrades', 'Yours to take, with the package', 'Come with each instance upgrade, so it always matches the workspace around it'],
+          ['Maturity', 'Newer. Brings Kobalte and the ui-sdk, whose packages reached 1.0 in late 2026', 'The elements ServiceNow ships'],
+          ['Solid 1', 'No', 'Yes, on the 0.1 line'],
+        ],
+      },
     },
+  ],
+};
+
+/*
+ * Medians of ten runs from bench/results (21 December 2026): local-all for
+ * 1,000 buttons and 100 form rows, local-ui for ten times that. Times are
+ * "to paint"; script is each page's built, minified size.
+ */
+const four = (wrappers: number, reactWrappers: number, ui: number, uiReact: number) => [
+  {
+    label: 'On Seismic elements',
+    bars: [
+      { series: 'solid', name: 'Semaphore\'s sn-solid-components/seismic', value: wrappers },
+      { series: 'react', name: 'ServiceNow\'s react-components', value: reactWrappers },
+    ] satisfies ChartBar[],
+  },
+  {
+    label: 'As plain HTML',
+    bars: [
+      { series: 'solid', name: 'Semaphore\'s sn-solid-components/ui', value: ui },
+      { series: 'react', name: 'ServiceNow\'s ui-react', value: uiReact },
+    ] satisfies ChartBar[],
+  },
+];
+
+const html = (ui: number, uiReact: number) => [four(0, 0, ui, uiReact)[1]];
+
+export const measured: GuideSection = {
+  id: 'measured',
+  title: 'What each costs',
+  blocks: [
     {
-      list: [
-        'The app should run outside an instance as well as on one: in local development, in tests, or on another host. A form or list reaches the instance over REST.',
-        'Speed or size matters. In our benchmark 1,000 buttons were on screen in about 18 ms against about 110 ms for Seismic buttons, and four components were 189 kB of script against 1.6 MB.',
-        'You want to restyle them, or use them unstyled. The markup and `ds-*` classes are yours to style.',
-        'You want to test in jsdom. These render there; Seismic elements do not.',
-      ],
+      p: 'Solid and React are two ways to write the same screen, and each company publishes for one: ServiceNow for React, Semaphore for Solid. What a screen is drawn with matters more than which of the two wrote it: Seismic elements, or plain HTML.',
     },
+    { chart: { title: 'Draw 1,000 buttons', unit: 'Time until they are on screen', suffix: 'ms', groups: four(111, 113, 18, 19) } },
     {
-      p: 'The Seismic wrappers, imported from `/seismic` or the package root, drive the `now-*` elements an instance ships. Choose them when:',
+      chart: {
+        title: 'Draw a form of 100 rows',
+        unit: 'Time until an input, a select and a checkbox per row are on screen',
+        suffix: 'ms',
+        groups: four(77, 76, 18, 36),
+      },
     },
+    { chart: { title: 'Script the browser loads', unit: 'Minified, for a page of buttons, inputs, selects and checkboxes', suffix: 'kB', groups: four(1668, 1812, 189, 298) } },
     {
-      list: [
-        'The screen needs what only the platform\'s own form does: UI policies, related lists, the activity stream and attachments. The ui-sdk does not cover these yet, so the Solid `NowForm` has none of them.',
-        'The app must follow a customised instance theme. The Seismic elements read the instance\'s theme; the Solid components\' colours are fixed to Horizon\'s default, light and dark, until you override their `--ds-*` properties.',
-        'It should match the workspace around it exactly, and pick up ServiceNow\'s changes to a component with each instance upgrade.',
-        'The app is on Solid 1. The 0.1 line has the wrappers only.',
-      ],
+      p: 'On small screens Solid and React finish in the same frame. Solid pulls ahead as a screen grows. Ten times the size, plain HTML only:',
     },
+    { chart: { title: 'Draw 10,000 buttons', unit: 'Time until they are on screen', suffix: 'ms', groups: html(50, 126) } },
+    { chart: { title: 'Draw a form of 1,000 rows', unit: 'Time until they are on screen', suffix: 'ms', groups: html(132, 496) } },
     {
-      p: 'What each costs. The wrappers add almost nothing of their own, and the elements under them are heavy: each has its own shadow root and draws itself after your code has finished, where nothing you write can make it faster. Their record components run only on an instance, so that is where you check them. The Solid components bring Kobalte and the ui-sdk as dependencies, and are newer: ServiceNow\'s packages under them reached 1.0 in late 2026.',
-    },
-    {
-      p: 'Mixing them is fine. A bundle holds only what it imports, so a screen built from Solid components can still mount `ActivityStream` from the wrappers on an instance.',
+      p: 'Medians of ten runs in headless Chrome on one laptop, from `bench/` in the repository. Anything reaches the screen on a frame, and frames are about 17 ms apart, so 18 ms and 19 ms are the same result. Read the bars as ratios, not as times your app will see.',
     },
   ],
 };

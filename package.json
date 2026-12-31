@@ -96,6 +96,8 @@
     "@babel/core": "^7.29.17",
     "@babel/plugin-transform-react-jsx": "^7.29.17",
     "@babel/preset-typescript": "^7.29.17",
+    "@fontsource-variable/ibm-plex-sans": "^6.0.2",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
     "@servicenow/behavior-dragdrop": "19.8.2-ecd",
     "@servicenow/behavior-fit": "19.8.2-ecd",
     "@servicenow/behavior-focus": "19.8.2-ecd",
