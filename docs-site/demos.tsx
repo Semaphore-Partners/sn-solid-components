@@ -438,8 +438,11 @@ const display: Demo[] = [
   content="Adjust your filters and try again." illustration="no-search-results" />`,
     note: 'heading is a required object — a bare string throws inside the element.',
     render: () => (
-      <TemplateMessage heading={{ label: 'No records found', level: '3' }}
-        content="Adjust your filters and try again." illustration="no-search-results" />
+      // The element fills its container and centres in it, so it needs one with a height.
+      <div class="fill" style={{ height: '200px' }}>
+        <TemplateMessage heading={{ label: 'No records found', level: '3' }}
+          content="Adjust your filters and try again." illustration="no-search-results" />
+      </div>
     ),
   },
   {
