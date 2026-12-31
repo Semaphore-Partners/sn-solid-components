@@ -43,14 +43,14 @@ const four = (wrappers: number, reactWrappers: number, ui: number, uiReact: numb
   {
     label: 'On Seismic elements',
     bars: [
-      { series: 'solid', name: 'This library\'s wrappers', value: wrappers },
+      { series: 'solid', name: 'Semaphore\'s sn-solid-components/seismic', value: wrappers },
       { series: 'react', name: 'ServiceNow\'s react-components', value: reactWrappers },
     ] satisfies ChartBar[],
   },
   {
     label: 'As plain HTML',
     bars: [
-      { series: 'solid', name: 'This library\'s components', value: ui },
+      { series: 'solid', name: 'Semaphore\'s sn-solid-components/ui', value: ui },
       { series: 'react', name: 'ServiceNow\'s ui-react', value: uiReact },
     ] satisfies ChartBar[],
   },

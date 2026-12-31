@@ -23,7 +23,7 @@ export interface Chart {
 }
 
 export interface ChartBar {
-  /** Colour says which framework: this library is Solid, ServiceNow's is React. */
+  /** Colour says which framework: Semaphore's library is Solid, ServiceNow's is React. */
   series: 'solid' | 'react';
   name: string;
   value: number;

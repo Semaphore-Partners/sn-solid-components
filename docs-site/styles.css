@@ -491,7 +491,7 @@ body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; bac
 .chart-group-label { margin: 14px 0 4px; font-size: var(--size-small); font-weight: 500; color: var(--text-soft); }
 .chart-row {
   display: grid;
-  grid-template-columns: minmax(0, 20em) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 25em) minmax(0, 1fr);
   align-items: center;
   gap: 16px;
   padding: 3px 0;
