@@ -9,9 +9,27 @@ export type Block =
   | { code: string }
   | { list: string[] }
   /** A comparison. Each row starts with what it compares. */
-  | { table: { head: string[]; rows: string[][] } };
+  | { table: { head: string[]; rows: string[][] } }
+  | { chart: Chart };
 
-import { which } from './which';
+/** One measure, as bars from a shared zero. Bars come in groups that share what they draw. */
+export interface Chart {
+  title: string;
+  /** What a bar's number is, said once under the title. */
+  unit: string;
+  /** The unit written after each number: `ms`, `kB`. */
+  suffix: string;
+  groups: { label: string; bars: ChartBar[] }[];
+}
+
+export interface ChartBar {
+  /** Colour says which framework: this library is Solid, ServiceNow's is React. */
+  series: 'solid' | 'react';
+  name: string;
+  value: number;
+}
+
+import { measured, which } from './which';
 
 export interface GuideSection {
   id: string;
@@ -21,6 +39,7 @@ export interface GuideSection {
 
 export const guide: GuideSection[] = [
   which,
+  measured,
   {
     id: 'install',
     title: 'Install',

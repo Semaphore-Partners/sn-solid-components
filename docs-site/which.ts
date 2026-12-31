@@ -1,8 +1,9 @@
 /*
- * The one section both pages open with: the library holds two sets of
- * components, and this says which to reach for. Text marks code with backticks.
+ * The two sections both pages open with: the library holds two sets of
+ * components, and these say which to reach for and what each costs. Text
+ * marks code with backticks.
  */
-import type { GuideSection } from './guide';
+import type { ChartBar, GuideSection } from './guide';
 
 export const which: GuideSection = {
   id: 'which',
@@ -24,24 +25,63 @@ export const which: GuideSection = {
             'Layout, rules, lookups and UI actions through `@servicenow/ui-sdk`. No UI policies, related lists, activity stream or attachments yet',
             'The platform\'s form, whole',
           ],
-          [
-            'Drawing 1,000 buttons',
-            'On screen in the next frame, about 18 ms. With the CPU slowed four times, 24 ms',
-            'About 110 ms, seven frames; slowed, about 550 ms. The wrappers are 3 ms of it. The rest is each element drawing itself in its own shadow root',
-          ],
-          [
-            'Script size',
-            '189 kB minified for a page of buttons, inputs, selects and checkboxes, Solid included',
-            '1.6 MB for the same page. The wrappers are 50 kB of it; the rest is the elements',
-          ],
           ['Upgrades', 'Yours to take, with the package', 'Come with each instance upgrade, so it always matches the workspace around it'],
           ['Maturity', 'Newer. Brings Kobalte and the ui-sdk, whose packages reached 1.0 in late 2026', 'The elements ServiceNow ships'],
           ['Solid 1', 'No', 'Yes, on the 0.1 line'],
         ],
       },
     },
+  ],
+};
+
+/*
+ * Medians of ten runs from bench/results (21 December 2026): local-all for
+ * 1,000 buttons and 100 form rows, local-ui for ten times that. Times are
+ * "to paint"; script is each page's built, minified size.
+ */
+const four = (wrappers: number, reactWrappers: number, ui: number, uiReact: number) => [
+  {
+    label: 'On Seismic elements',
+    bars: [
+      { series: 'solid', name: 'This library\'s wrappers', value: wrappers },
+      { series: 'react', name: 'ServiceNow\'s react-components', value: reactWrappers },
+    ] satisfies ChartBar[],
+  },
+  {
+    label: 'As plain HTML',
+    bars: [
+      { series: 'solid', name: 'This library\'s components', value: ui },
+      { series: 'react', name: 'ServiceNow\'s ui-react', value: uiReact },
+    ] satisfies ChartBar[],
+  },
+];
+
+const html = (ui: number, uiReact: number) => [four(0, 0, ui, uiReact)[1]];
+
+export const measured: GuideSection = {
+  id: 'measured',
+  title: 'What each costs',
+  blocks: [
     {
-      p: 'The two measured rows are medians of ten runs in headless Chrome on one laptop, from `bench/` in the repository, which is modelled on js-framework-benchmark. They show what a screen with many controls costs to put up: read them as a ratio, not as times your app will see.',
+      p: 'Solid and React are two ways to write the same screen, and ServiceNow publishes its components for React. What a screen is drawn with matters more than which of the two wrote it: Seismic elements, or plain HTML.',
+    },
+    { chart: { title: 'Draw 1,000 buttons', unit: 'Time until they are on screen', suffix: 'ms', groups: four(111, 113, 18, 19) } },
+    {
+      chart: {
+        title: 'Draw a form of 100 rows',
+        unit: 'Time until an input, a select and a checkbox per row are on screen',
+        suffix: 'ms',
+        groups: four(77, 76, 18, 36),
+      },
+    },
+    { chart: { title: 'Script the browser loads', unit: 'Minified, for a page of buttons, inputs, selects and checkboxes', suffix: 'kB', groups: four(1668, 1812, 189, 298) } },
+    {
+      p: 'On small screens Solid and React finish in the same frame. Solid pulls ahead as a screen grows. Ten times the size, plain HTML only:',
+    },
+    { chart: { title: 'Draw 10,000 buttons', unit: 'Time until they are on screen', suffix: 'ms', groups: html(50, 126) } },
+    { chart: { title: 'Draw a form of 1,000 rows', unit: 'Time until they are on screen', suffix: 'ms', groups: html(132, 496) } },
+    {
+      p: 'Medians of ten runs in headless Chrome on one laptop, from `bench/` in the repository. Anything reaches the screen on a frame, and frames are about 17 ms apart, so 18 ms and 19 ms are the same result. Read the bars as ratios, not as times your app will see.',
     },
   ],
 };

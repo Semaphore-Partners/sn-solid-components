@@ -4,10 +4,11 @@
  * they mirror. Text marks code with backticks.
  */
 import type { GuideSection } from './guide';
-import { which } from './which';
+import { measured, which } from './which';
 
 export const guide: GuideSection[] = [
   which,
+  measured,
   {
     id: 'install',
     title: 'Install and import',

@@ -24,6 +24,9 @@
   --accent-wash: #e6ecfb;
   --event: #1e6922;
   --brand-rule: linear-gradient(90deg, #ca167a, #437dd6 50%, #06d9ee);
+  /* Chart series, checked for colour-blind separation on --surface. */
+  --series-solid: #2f5fc2;
+  --series-react: #b3136c;
 
   --tok-comment: #696a70;
   --tok-string: #b3136c;
@@ -57,6 +60,8 @@
   --accent: #a6b8ff;
   --accent-wash: #262f55;
   --event: #77b27b;
+  --series-solid: #6f93f2;
+  --series-react: #e0559a;
 
   --tok-comment: #9b9ca3;
   --tok-string: #f3a1c9;
@@ -470,3 +475,46 @@ body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; bac
 .brand-logo.on-dark { display: none; }
 :root[data-theme='dark'] .brand-logo.on-dark { display: block; }
 :root[data-theme='dark'] .brand-logo.on-light { display: none; }
+
+/* ── Charts: one measure each, bars from a shared zero ───────────────── */
+
+.chart {
+  margin: 20px 0 0;
+  padding: 20px 24px 22px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.chart figcaption { display: grid; gap: 2px; margin-bottom: 4px; }
+.chart figcaption strong { font-weight: 600; }
+.chart figcaption span { font-size: var(--size-small); color: var(--text-soft); }
+.chart-group-label { margin: 14px 0 4px; font-size: var(--size-small); font-weight: 500; color: var(--text-soft); }
+.chart-row {
+  display: grid;
+  grid-template-columns: minmax(0, 20em) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 3px 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.chart-series { margin-left: 4px; color: var(--text-faint); white-space: nowrap; }
+.chart-track { display: flex; align-items: center; gap: 8px; min-width: 0; padding-right: 5.5em; }
+.chart-bar { flex: none; height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; }
+.chart-bar.solid { background: var(--series-solid); }
+.chart-bar.react { background: var(--series-react); }
+.chart-value { font-variant-numeric: tabular-nums; white-space: nowrap; margin-right: -5.5em; }
+/* The number for a screen reader, where the bar and its label are hidden. */
+.chart-value-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chart-row:hover .chart-name { color: var(--text); }
+.chart-name { color: var(--text-soft); }
+.chart-row:hover .chart-bar { filter: brightness(1.12); }
+
+@media (max-width: 860px) {
+  .chart { padding: 16px; }
+  .chart-row { grid-template-columns: 1fr; gap: 2px; padding: 6px 0; }
+}
+@media (forced-colors: active) {
+  .chart-bar { background: CanvasText; forced-color-adjust: none; }
+  .chart-bar.react { background: repeating-linear-gradient(45deg, CanvasText 0 3px, Canvas 3px 6px); border: 1px solid CanvasText; }
+}
