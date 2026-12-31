@@ -29,10 +29,10 @@ const THEMES: { value: ThemePreference; label: string }[] = [
   { value: 'dark', label: 'Dark' },
 ];
 
-/** Guide text and notes mark code with backticks; show those runs as code. */
+/** Guide text and notes mark code with backticks; show those runs as code. A short name stays on one line. */
 const Inline: Component<{ text: string }> = (props) => (
   <For each={props.text.split('`').map((text, i) => ({ text, code: i % 2 === 1 }))}>
-    {(part) => (part.code ? <code>{part.text}</code> : part.text)}
+    {(part) => (part.code ? <code class={{ short: part.text.length <= 28 }}>{part.text}</code> : part.text)}
   </For>
 );
 

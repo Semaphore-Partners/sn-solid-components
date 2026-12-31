@@ -69,7 +69,7 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
@@ -81,17 +81,30 @@ body {
   line-height: 1.6;
   color: var(--text);
   background: var(--page);
+  /* Never fake a bold or an italic the family does not have. */
   font-synthesis: none;
+  font-kerning: normal;
+  font-optical-sizing: auto;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Plex's x-height. A fallback face is scaled to it, so text keeps its size
+     and its line breaks when the web font arrives. */
+  font-size-adjust: 0.516;
+  hanging-punctuation: first;
+  overflow-wrap: break-word;
 }
-h1, h2, h3 { font-weight: 600; text-wrap: balance; }
-p, li { text-wrap: pretty; }
+/* Headings and short leads break into lines of even length; running text
+   avoids a last line of one word. */
+h1, h2, h3, thead th, .intro p:first-of-type { text-wrap: balance; }
+h1, h2, h3 { font-weight: 600; }
+p, li, td, tbody th { text-wrap: pretty; }
+a { text-decoration-skip-ink: auto; }
 
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 
-code { font-family: var(--font-code); font-size: 0.875em; }
+code { font-family: var(--font-code); font-size: 0.875em; font-variant-ligatures: none; }
 /* Code named in a sentence sits on a faint ground, so it reads as a name. */
 p code, li code, td code, th code {
   padding: 0.1em 0.3em;
@@ -100,6 +113,7 @@ p code, li code, td code, th code {
   color: var(--text);
   overflow-wrap: anywhere;
 }
+code.short { white-space: nowrap; }
 
 .layout { display: flex; align-items: flex-start; min-height: 100vh; }
 
@@ -285,7 +299,13 @@ p code, li code, td code, th code {
   gap: 12px;
   align-items: center;
   padding: 28px 24px;
-  /* The components paint with Horizon's own background, so the stage does too. */
+  /* The components paint with Horizon's own background, so the stage does too,
+     and their type is left as an instance sets it. */
+  font-size-adjust: none;
+  hanging-punctuation: none;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
+  text-rendering: auto;
   background: rgb(var(--now-color--neutral-0));
   color: rgb(var(--now-color--neutral-18));
 }
@@ -327,6 +347,8 @@ p code, li code, td code, th code {
   font-size: var(--size-small);
   line-height: 1.7;
   tab-size: 2;
+  font-variant-ligatures: none;
+  hanging-punctuation: none;
   color: var(--text);
 }
 .code pre code { font-size: inherit; }
@@ -360,6 +382,7 @@ p code, li code, td code, th code {
   align-items: baseline;
   padding: 10px 20px;
   font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
 }
 .events-label { flex-shrink: 0; font-weight: 500; color: var(--text-faint); }
 .events-empty { color: var(--text-faint); }
@@ -419,7 +442,7 @@ p code, li code, td code, th code {
 
 /* A comparison: the first column names the row. Lines only, no boxes. */
 .table-wrap { margin-top: 20px; overflow-x: auto; }
-.guide table { width: 100%; min-width: 560px; table-layout: fixed; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }
+.guide table { font-variant-numeric: tabular-nums; width: 100%; min-width: 560px; table-layout: fixed; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }
 .guide th, .guide td { padding: 10px 24px 10px 0; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
 .guide thead th { padding-top: 0; border-bottom-color: var(--line); font-weight: 600; }
 .guide thead th:first-child { width: 9em; }
