@@ -1,7 +1,9 @@
 import { render } from '@solidjs/web';
-// The Horizon theme is here for the page's own two typefaces only. The
-// components below are styled by the stylesheets their entries import.
-import '@servicenow/sass-theme/theme.scss';
+// The components below are styled by the stylesheets their entries import.
+import '@fontsource-variable/ibm-plex-sans/wght.css';
+import '@fontsource-variable/ibm-plex-sans/wght-italic.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-400-italic.css';
 import './styles.css';
 import { App, type Site } from './App';
 import { categories } from './ui-demos';
@@ -11,8 +13,8 @@ const site: Site = {
   id: 'ui',
   tagline: 'Solid 2 components',
   intro: [
-    "Solid 2 components that mirror ServiceNow's `@servicenow/ui-react`: the same names, markup and stylesheets, built on Kobalte and `@servicenow/ui-sdk`. They are plain Solid components, with no Horizon elements under them, so they run anywhere Solid does.",
-    'Every component below is live. Entries shown in italics in the list talk to an instance, so they have usage only, or a preview driven by sample data where the note says so.',
+    "Solid 2 components that mirror ServiceNow's `@servicenow/ui-react`: the same names, markup and stylesheets, on Kobalte and `@servicenow/ui-sdk`.",
+    'Everything below runs live. Entries in italics need an instance, so they show usage or a preview on sample data.',
   ],
   guide,
   categories,

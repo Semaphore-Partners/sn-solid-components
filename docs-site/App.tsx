@@ -125,6 +125,35 @@ const GuideBlock: Component<{ block: Block }> = (props) => {
       </div>
     );
   }
+  if ('table' in b) {
+    return (
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <For each={b.table.head}>{(cell) => <th scope="col">{cell}</th>}</For>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={b.table.rows}>
+              {(row) => (
+                <tr>
+                  <th scope="row">{row[0]}</th>
+                  <For each={row.slice(1)}>
+                    {(cell) => (
+                      <td>
+                        <Inline text={cell} />
+                      </td>
+                    )}
+                  </For>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </div>
+    );
+  }
   if ('list' in b) {
     return (
       <ul>

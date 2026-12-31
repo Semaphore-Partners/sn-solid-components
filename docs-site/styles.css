@@ -2,10 +2,12 @@
  * The site wears Semaphore Partners' brand: the blue, magenta and cyan of the
  * logo on its near-white and near-black grounds. Blue is the working accent;
  * the three together appear once, as the rule across the top of the page.
- * Syntax colours are the same three hues. Type is the two families the
- * Horizon theme already bundles (Cabin for headings, Source Sans Pro for
- * text). The demo stages keep Horizon's own colours, so components look as
- * they do on an instance.
+ * Syntax colours are the same three hues. The demo stages keep Horizon's own
+ * colours and type, so components look as they do on an instance.
+ *
+ * Type is IBM Plex, sans and mono: half of every page is code, and the pair
+ * is drawn to sit on one line together. Sizes step by a major third from 16:
+ * 13, 16, 20, 25, 39. Prose keeps to 64 characters a line.
  */
 
 :root {
@@ -20,9 +22,6 @@
   --text-faint: #6b6c70;
   --accent: #2f5fc2;
   --accent-wash: #e6ecfb;
-  --note-text: #583a0e;
-  --note-bg: #f7e4c8;
-  --note-line: #eaba75;
   --event: #1e6922;
   --brand-rule: linear-gradient(90deg, #ca167a, #437dd6 50%, #06d9ee);
 
@@ -34,9 +33,14 @@
   --tok-number: #a0302b;
   --tok-punct: #6b6c70;
 
-  --font-text: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-head: 'Cabin', var(--font-text);
-  --font-code: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+  --font-text: 'IBM Plex Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-code: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --size-small: 0.8125rem;
+  --size-body: 1rem;
+  --size-section: 1.25rem;
+  --size-category: 1.5625rem;
+  --size-title: 2.4375rem;
+  --measure: 64ch;
   --sidebar: 264px;
 }
 
@@ -52,9 +56,6 @@
   --text-faint: #8f9096;
   --accent: #a6b8ff;
   --accent-wash: #262f55;
-  --note-text: #f7e4c8;
-  --note-bg: #3a2a10;
-  --note-line: #855714;
   --event: #77b27b;
 
   --tok-comment: #9b9ca3;
@@ -76,16 +77,29 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: var(--font-text);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: var(--size-body);
+  line-height: 1.6;
   color: var(--text);
   background: var(--page);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
+h1, h2, h3 { font-weight: 600; text-wrap: balance; }
+p, li { text-wrap: pretty; }
 
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 
 code { font-family: var(--font-code); font-size: 0.875em; }
+/* Code named in a sentence sits on a faint ground, so it reads as a name. */
+p code, li code, td code, th code {
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  background: var(--sunken);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
 
 .layout { display: flex; align-items: flex-start; min-height: 100vh; }
 
@@ -106,13 +120,12 @@ code { font-family: var(--font-code); font-size: 0.875em; }
 }
 
 .brand-name {
-  font-family: var(--font-head);
-  font-weight: 700;
-  font-size: 18px;
+  font-weight: 600;
+  font-size: 1rem;
   letter-spacing: -0.01em;
   text-decoration: none;
 }
-.brand p { margin: 2px 0 0; font-size: 14px; color: var(--text-faint); }
+.brand p { margin: 0; font-size: var(--size-small); line-height: 1.4; color: var(--text-faint); }
 
 /* The switch between the site's two pages. */
 .pages {
@@ -128,8 +141,8 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   flex: 1;
   padding: 5px 8px;
   border-radius: 5px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--size-small);
+  font-weight: 500;
   text-align: center;
   text-decoration: none;
   color: var(--text-soft);
@@ -160,13 +173,13 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   padding: 4px 0;
   border-radius: 5px;
   text-align: center;
-  font-size: 14px;
+  font-size: var(--size-small);
   color: var(--text-soft);
 }
 .theme-switch input:checked + span {
   background: var(--surface);
   color: var(--text);
-  font-weight: 600;
+  font-weight: 500;
   box-shadow: 0 0 0 1px var(--line);
 }
 .theme-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -183,17 +196,16 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .filter::placeholder { color: var(--text-faint); }
 
 .sidebar h2 {
-  margin: 20px 0 4px;
+  margin: 24px 0 4px;
   padding: 0 10px;
-  font-family: var(--font-head);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-faint);
+  font-size: var(--size-small);
+  font-weight: 600;
+  color: var(--text);
 }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
 .sidebar li a {
@@ -201,7 +213,8 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   padding: 4px 10px;
   border-left: 2px solid transparent;
   border-radius: 0 5px 5px 0;
-  font-size: 15px;
+  font-size: 0.875rem;
+  line-height: 1.45;
   text-decoration: none;
   color: var(--text-soft);
 }
@@ -211,50 +224,50 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   border-left-color: var(--accent);
   background: var(--accent-wash);
   color: var(--text);
-  font-weight: 600;
+  font-weight: 500;
 }
-.nav-empty { padding: 0 10px; font-size: 14px; color: var(--text-faint); }
+.nav-empty { padding: 0 10px; font-size: 0.875rem; color: var(--text-faint); }
 
 /* ── Content ─────────────────────────────────────────────────────────── */
 
-.content { flex: 1; min-width: 0; max-width: 1000px; padding: 48px 56px 120px; }
+.content { flex: 1; min-width: 0; max-width: 960px; padding: 64px 56px 120px; }
 
-.intro { margin-bottom: 24px; }
 .intro h1 {
-  margin: 0 0 12px;
-  font-family: var(--font-head);
-  font-size: 40px;
+  margin: 0 0 16px;
+  font-size: var(--size-title);
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
-.intro p { margin: 0 0 8px; max-width: 68ch; color: var(--text-soft); font-size: 17px; }
+/* The one large paragraph on the page: what this is, in a sentence or two. */
+.intro p {
+  margin: 0;
+  max-width: 44ch;
+  font-size: var(--size-section);
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+.intro p + p { margin-top: 12px; max-width: var(--measure); font-size: var(--size-body); line-height: 1.6; }
 
 .category {
-  margin: 56px 0 0;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--text);
-  font-family: var(--font-head);
-  font-size: 24px;
-  letter-spacing: -0.01em;
+  margin: 88px 0 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--size-category);
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
-.demo { margin-top: 36px; scroll-margin-top: 24px; }
+.demo { margin-top: 48px; scroll-margin-top: 24px; }
+.category + .demo { margin-top: 32px; }
 
 .demo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.demo-head h3 { margin: 0; font-family: var(--font-head); font-size: 19px; }
+.demo-head h3 { margin: 0; font-size: var(--size-section); line-height: 1.3; letter-spacing: -0.01em; }
 .demo-head h3 a { text-decoration: none; }
-.demo-head h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.demo-head .tag { color: var(--text-faint); white-space: nowrap; }
+.demo-head h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.demo-head .tag { font-size: var(--size-small); color: var(--text-faint); white-space: nowrap; }
 
-.note {
-  margin: 10px 0 0;
-  padding: 8px 12px;
-  border-left: 3px solid var(--note-line);
-  border-radius: 0 6px 6px 0;
-  background: var(--note-bg);
-  color: var(--note-text);
-  font-size: 15px;
-}
+/* What a component is for, in the same voice as the guide. */
+.note { margin: 6px 0 0; max-width: var(--measure); color: var(--text-soft); }
 
 /* One frame per component: the live stage, its source, then what it emitted. */
 .frame {
@@ -311,8 +324,8 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   padding: 16px 72px 16px 20px;
   overflow-x: auto;
   font-family: var(--font-code);
-  font-size: 13px;
-  line-height: 1.65;
+  font-size: var(--size-small);
+  line-height: 1.7;
   tab-size: 2;
   color: var(--text);
 }
@@ -327,14 +340,15 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   background: var(--surface);
   color: var(--text-soft);
   font: inherit;
-  font-size: 13px;
+  font-size: 0.75rem;
+  line-height: 1.5;
   cursor: pointer;
 }
 .copy:hover { color: var(--text); border-color: var(--text-faint); }
 
 .tok-comment { color: var(--tok-comment); font-style: italic; }
 .tok-string { color: var(--tok-string); }
-.tok-tag { color: var(--tok-tag); font-weight: 600; }
+.tok-tag { color: var(--tok-tag); }
 .tok-attr { color: var(--tok-attr); }
 .tok-keyword { color: var(--tok-keyword); }
 .tok-number { color: var(--tok-number); }
@@ -345,9 +359,9 @@ code { font-family: var(--font-code); font-size: 0.875em; }
   gap: 16px;
   align-items: baseline;
   padding: 10px 20px;
-  font-size: 13px;
+  font-size: var(--size-small);
 }
-.events-label { flex-shrink: 0; font-weight: 600; color: var(--text-faint); }
+.events-label { flex-shrink: 0; font-weight: 500; color: var(--text-faint); }
 .events-empty { color: var(--text-faint); }
 .events ol {
   list-style: none;
@@ -380,13 +394,15 @@ code { font-family: var(--font-code); font-size: 0.875em; }
     background: var(--sunken);
     color: var(--text);
     font: inherit;
-    font-size: 15px;
+    font-size: 0.875rem;
     cursor: pointer;
   }
   .sidebar nav { display: none; overflow: visible; padding-bottom: 8px; }
   .sidebar nav.open { display: block; }
-  .content { padding: 28px 16px 80px; }
-  .intro h1 { font-size: 30px; }
+  .content { padding: 32px 16px 80px; }
+  .intro h1 { font-size: 1.875rem; }
+  .intro p { font-size: 1.125rem; }
+  .category { margin-top: 64px; }
   .demo-head { flex-direction: column; gap: 2px; }
   .stage { padding: 20px 16px; }
 }
@@ -394,10 +410,21 @@ code { font-family: var(--font-code); font-size: 0.875em; }
 /* ── Guide: prose sections that share the demos' rhythm ──────────────── */
 
 .guide > p,
-.guide > ul { max-width: 68ch; margin: 12px 0 0; color: var(--text-soft); font-size: 17px; }
-.guide > ul { padding-left: 20px; }
+.guide > ul { max-width: var(--measure); margin: 12px 0 0; }
+.guide > ul { padding-left: 1.25em; }
+.guide li { padding-left: 0.25em; }
+.guide li::marker { color: var(--text-faint); }
 .guide li + li { margin-top: 6px; }
-.guide code { color: var(--text); }
+.guide > .frame { margin-top: 16px; }
+
+/* A comparison: the first column names the row. Lines only, no boxes. */
+.table-wrap { margin-top: 20px; overflow-x: auto; }
+.guide table { width: 100%; min-width: 560px; table-layout: fixed; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }
+.guide th, .guide td { padding: 10px 24px 10px 0; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+.guide thead th { padding-top: 0; border-bottom-color: var(--line); font-weight: 600; }
+.guide thead th:first-child { width: 9em; }
+.guide tbody th { font-weight: 500; color: var(--text-soft); }
+.guide tr > :last-child { padding-right: 0; }
 
 /* ── Source link beside the brand ────────────────────────────────────── */
 
@@ -411,9 +438,9 @@ code { font-family: var(--font-code); font-size: 0.875em; }
 body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; background: var(--brand-rule); z-index: 10; }
 .brand-id { display: flex; align-items: center; min-width: 0; }
 .brand-logo { width: 30px; height: 30px; flex: none; }
-.brand-id .brand-name { font-size: 17px; white-space: nowrap; }
+.brand-id .brand-name { font-size: 0.9375rem; white-space: nowrap; }
 .brand-id { gap: 9px; }
-.brand-id p { white-space: nowrap; font-size: 13px; }
+.brand-id p { white-space: nowrap; }
 .brand { gap: 4px; }
 .repo-link { width: 30px; height: 30px; margin: 0 -6px 0 0; }
 .brand-id { gap: 8px; }

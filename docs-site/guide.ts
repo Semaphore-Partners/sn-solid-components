@@ -1,10 +1,15 @@
 /*
- * The written half of the docs site: how to install the library, host it in a
- * workspace component or on a UI Page, and the handful of patterns that differ from what a
- * React or plain-Solid developer would guess. Text marks code with backticks.
+ * The written half of the Seismic page: how to install the library, host it in
+ * a workspace component or on a UI Page, and the patterns that differ from
+ * what a React or plain-Solid developer would guess. Text marks code with backticks.
  */
 
-export type Block = { p: string } | { code: string } | { list: string[] };
+export type Block =
+  | { p: string }
+  | { code: string }
+  | { list: string[] }
+  /** A comparison. Each row starts with what it compares. */
+  | { table: { head: string[]; rows: string[][] } };
 
 import { which } from './which';
 
@@ -21,16 +26,13 @@ export const guide: GuideSection[] = [
     title: 'Install',
     blocks: [
       {
-        p: 'The library has no runtime dependencies of its own. It needs Solid 2 and its web renderer, which your app installs.',
+        p: 'The library needs Solid 2 and its web renderer, and nothing else. On Solid 1.9, see Using Solid 1 below.',
       },
       {
         code: `pnpm add @semaphore-partners/sn-solid-components solid-js @solidjs/web`,
       },
       {
-        p: 'This is the Solid 2 line. For an app still on Solid 1.9, see Using Solid 1 at the end of this guide.',
-      },
-      {
-        p: 'The library refers to `now-button`, `now-input` and the rest by tag name and never registers them. On a UI Page the instance supplies them when the page loads. In a workspace component you install the ones you use; the next section shows how.',
+        p: 'The wrappers name `now-button` and the rest by tag and never register them. A UI Page gets them from the instance; a workspace component installs the ones it uses.',
       },
     ],
   },
@@ -39,13 +41,10 @@ export const guide: GuideSection[] = [
     title: 'Get the ServiceNow CLI',
     blocks: [
       {
-        p: 'A workspace component is built, previewed and deployed by ServiceNow\'s component CLI, `now-cli`. It is the only route for custom components into workspaces and UI Builder. It is a different tool from the ServiceNow SDK (`now-sdk`), which builds UI Pages and Fluent apps; here the SDK is used only to sign in.',
+        p: '`now-cli` (`@servicenow/cli`) builds, previews and deploys a workspace component. Run it as a dev dependency of the project. The ServiceNow SDK, `now-sdk`, is a different tool, used here only to sign in.',
       },
       {
-        p: 'This guide runs `now-cli` directly, as a dev dependency of the project (`@servicenow/cli` on npm). Each project pins its own version, and no password is stored. ServiceNow also ships it as the `ui-component` extension of its older `snc` tool; that route is not covered here.',
-      },
-      {
-        p: 'The quickest start is the starter project, which has the CLI, Solid and this library already wired together:',
+        p: 'The starter has the CLI, Solid and this library wired together:',
       },
       {
         code: `npx degit Semaphore-Partners/sn-solid-components/starter incident-card
@@ -53,29 +52,23 @@ cd incident-card
 npm install`,
       },
       {
-        p: 'Sign in to your instance once with the SDK, which stores an OAuth login under a name you choose. The starter\'s scripts expect `dev`:',
+        p: 'Sign in once with the SDK. The starter\'s scripts expect the alias `dev`:',
       },
       {
         code: `npx now-sdk auth --add https://acme.service-now.com --type oauth --alias dev`,
       },
       {
-        p: 'Then two commands cover the work:',
+        p: 'Two commands cover the work. `develop` proxies the paths listed in `now-cli.json` to your instance:',
       },
       {
         code: `npm run develop   # preview locally; /api calls are proxied to the instance
 npm run deploy    # build the component and write it to the instance`,
       },
       {
-        list: [
-          '`develop` serves the component from `example/element.js` and proxies the paths listed in `now-cli.json` to your instance, so it works against real data.',
-          '`deploy` writes the component to the instance, where it appears in UI Builder under the label in `now-ui.json`.',
-        ],
+        p: '`scripts/now-cli.mjs` passes a fresh token from the SDK login to `now-cli` as `--loginHost` and `--oAuthToken`. `scripts/snc-shim/snc` answers the `snc version` check `now-cli` makes at startup. Neither is in the CLI\'s help, so check both when you upgrade `@servicenow/cli`.',
       },
       {
-        p: 'Two small files in the starter make `now-cli` work on its own. `scripts/now-cli.mjs` takes a fresh token from the SDK login and passes it to `now-cli` as `--loginHost` and `--oAuthToken`. `scripts/snc-shim/snc` answers `snc version`, which `now-cli` asks at startup and exits without. Neither option is in the CLI\'s help, so check both files when you upgrade `@servicenow/cli`.',
-      },
-      {
-        p: 'The starter is what `now-cli project` scaffolds, with the pieces in the next section added. It is tested with `@servicenow/cli` 30.2.0 on Node 22 and 24. Keep TypeScript on 5: the CLI\'s type checker fails with 6.',
+        p: 'Tested with `@servicenow/cli` 30.2.0 on Node 22 and 24. Keep TypeScript on 5: the CLI\'s type checker fails with 6.',
       },
     ],
   },
@@ -84,26 +77,26 @@ npm run deploy    # build the component and write it to the instance`,
     title: 'Build a workspace component',
     blocks: [
       {
-        p: 'The CLI builds a component with ServiceNow\'s own renderer, so a Solid app goes into a workspace as two layers: a thin shell registered with `createCustomElement`, and inside it a custom element that mounts Solid. Vite compiles the Solid layer into one file, and the shell imports it.',
+        p: 'The CLI builds with ServiceNow\'s own renderer, so a Solid app goes in as two layers: a thin shell registered with `createCustomElement`, and inside it a custom element that mounts Solid. Vite compiles the Solid layer into one file the shell imports.',
       },
       {
-        p: 'The starter already has every piece below. This section explains each one, so you can change it or add the same thing to a project of your own.',
+        p: 'The starter already has every piece below.',
       },
       {
-        p: 'The project depends on the library, Solid, and Vite with Solid\'s plugin:',
+        p: 'Install the library, Solid, and Vite with Solid\'s plugin:',
       },
       {
         code: `npm install @semaphore-partners/sn-solid-components solid-js @solidjs/web
 npm install --save-dev vite @solidjs/vite-plugin typescript@5`,
       },
       {
-        p: 'It also needs the ServiceNow package for each element the app renders. The wrappers render `now-button` and the rest by tag name but do not register them, and a workspace only loads the elements a component declares:',
+        p: 'Install the ServiceNow package for each element the app renders. A workspace loads only the elements a component declares:',
       },
       {
         code: `npm install @servicenow/now-button @servicenow/now-input`,
       },
       {
-        p: 'Write the app as you would any Solid 2 component. This one, in `src/incident-card/app/App.tsx`, loads an incident and adds a work note to it:',
+        p: 'Write the app as any Solid 2 component. This one, `src/incident-card/app/App.tsx`, loads an incident and adds a work note:',
       },
       {
         code: `import {
@@ -177,14 +170,14 @@ function IncidentNote(props: { sysId: string }) {
       },
       {
         list: [
-          '`incident` is an async read: a memo whose function returns a promise. It asks again when `sysId` changes. `<Loading>` covers the first wait, and `<Errored>` shows a failed request.',
-          '`addNote` is an action. Each `yield` waits for a promise, and what follows it lands on screen as one change: the field clears as the refreshed incident arrives.',
-          '`saving` is an optimistic signal. It turns true on the click and goes back to false by itself when the action ends, however it ends.',
-          '`getIncident` and `addWorkNote` are two small `fetch` calls in `app/incident.ts`. They return promises and throw on a failed response.',
+          '`incident` is an async read. `<Loading>` covers the first wait and `<Errored>` a failed request.',
+          '`addNote` is an action. What follows each `yield` lands on screen as one change.',
+          '`saving` is an optimistic signal: true on the click, false again when the action ends.',
+          '`getIncident` and `addWorkNote` are `fetch` calls in `app/incident.ts` that throw on a failed response.',
         ],
       },
       {
-        p: 'The inner element mounts that app. `defineElement` registers it: the second argument names each input and its starting value, and the component receives them as props.',
+        p: '`defineElement` registers the inner element. The second argument names each input and its starting value, and the component receives them as props.',
       },
       {
         code: `// src/incident-card/app/index.tsx
@@ -194,10 +187,10 @@ import App from './App';
 defineElement('incident-card-app', { sysId: '' }, App);`,
       },
       {
-        p: 'Each input is a property on the element (`sysId`) and an attribute in kebab-case (`sys-id`). An attribute is text, so it is read by the type of the starting value: a number is parsed, a boolean is true when the attribute is present, and an object is parsed as JSON. To pass an object without turning it into text, set the property.',
+        p: 'Each input is a property (`sysId`) and a kebab-case attribute (`sys-id`). An attribute is text, read by the type of the starting value: a number is parsed, a boolean is true when present, an object is parsed as JSON. To pass an object as it is, set the property.',
       },
       {
-        p: 'The CLI\'s build does not compile Solid\'s JSX, so Vite builds the app into one file beside the shell:',
+        p: 'The CLI does not compile Solid\'s JSX, so Vite builds the app into one file beside the shell:',
       },
       {
         code: `// vite.config.ts
@@ -218,7 +211,7 @@ export default defineConfig({
 });`,
       },
       {
-        p: 'The shell is the component the platform sees. It imports the ServiceNow packages you installed, which registers their elements, then imports the built file and renders the inner element:',
+        p: 'The shell is what the platform sees. It imports the ServiceNow packages, which registers their elements, then the built file:',
       },
       {
         code: `// src/incident-card/index.js
@@ -241,10 +234,10 @@ createCustomElement('x-acme-incident-card', {
 });`,
       },
       {
-        p: 'The shell renders into a shadow root, and the app sits inside it. Page stylesheets do not reach it, so the app\'s CSS belongs in the shell\'s `styles`.',
+        p: 'The app sits inside the shell\'s shadow root, where page stylesheets do not reach. Put its CSS in the shell\'s `styles`.',
       },
       {
-        p: 'Declare the component in `now-ui.json`, listing every element the app renders under `innerComponents`:',
+        p: 'Declare the component in `now-ui.json`, with every element the app renders under `innerComponents`:',
       },
       {
         code: `{
@@ -265,10 +258,10 @@ createCustomElement('x-acme-incident-card', {
 }`,
       },
       {
-        p: 'The tag and the scope both carry the instance\'s vendor code, `acme` here. Yours is the system property `glide.appcreator.company.code`. An instance refuses a deploy whose tag does not start with `x-<code>-` or `<code>-`; the local preview does not check, so replace `acme` before the first deploy.',
+        p: 'The tag and the scope carry the instance\'s vendor code, `acme` here; yours is the system property `glide.appcreator.company.code`. An instance refuses a tag that does not start with `x-<code>-` or `<code>-`. The local preview does not check.',
       },
       {
-        p: 'Build the app before the CLI runs, so the shell always imports a current `lib/app.js`. In `package.json`:',
+        p: 'Build the app before the CLI runs, so the shell imports a current `lib/app.js`:',
       },
       {
         code: `"scripts": {
@@ -277,10 +270,10 @@ createCustomElement('x-acme-incident-card', {
 }`,
       },
       {
-        p: 'After a deploy the component is in UI Builder\'s component list under the label you gave it. Add it to a workspace page and bind its `sysId` property to the record.',
+        p: 'After a deploy, the component is in UI Builder under its label. Add it to a page and bind `sysId` to the record.',
       },
       {
-        p: 'jsdom does not register the ServiceNow elements, so tests cannot show that they render. Check a change to what the app draws on an instance.',
+        p: 'jsdom does not register the ServiceNow elements, so check what the app draws on an instance.',
       },
     ],
   },
@@ -289,7 +282,7 @@ createCustomElement('x-acme-incident-card', {
     title: 'Set up a UI Page',
     blocks: [
       {
-        p: 'The wrappers also run on a ServiceNow SDK UI Page (SDK 4 or newer). A UI Page can be built other ways too; a workspace component cannot, which is why that setup comes first. A page is an HTML entry, a Solid entry module, a build step that compiles JSX, and a Fluent record that publishes it.',
+        p: 'The wrappers also run on a ServiceNow SDK UI Page, SDK 4 or newer: an HTML entry, a Solid entry module, a build step that compiles JSX, and a Fluent record that publishes it.',
       },
       { p: 'The HTML entry loads ServiceNow\'s globals, then your module:' },
       {
@@ -312,7 +305,7 @@ import App from './app';
 render(() => <App />, document.getElementById('root')!);`,
       },
       {
-        p: 'The SDK builds client code with Rollup in `now.prebuild.mjs`. Compile JSX there with Solid\'s Babel plugin, ahead of ServiceNow\'s own plugins:',
+        p: 'The SDK builds client code with Rollup in `now.prebuild.mjs`. Compile JSX there with Solid\'s Babel plugin, ahead of ServiceNow\'s plugins:',
       },
       {
         code: `import babel from '@rollup/plugin-babel';
@@ -356,7 +349,7 @@ UiPage({
     title: 'Handlers and events',
     blocks: [
       {
-        p: 'ServiceNow\'s components announce changes with custom events named like `NOW_BUTTON#CLICKED`. Each wrapper gives those a prop name (`onClicked`, `onValueSet`) and calls your handler with the payload first and the raw event second.',
+        p: 'ServiceNow\'s components announce changes with events named like `NOW_BUTTON#CLICKED`. Each wrapper gives those a prop (`onClicked`, `onValueSet`) and calls your handler with the payload first and the event second.',
       },
       {
         code: `<Input
@@ -374,10 +367,10 @@ UiPage({
 />`,
       },
       {
-        p: 'This is the one place the API differs from ServiceNow\'s React library, where handlers receive the event and read `event.detail.payload`.',
+        p: 'ServiceNow\'s React library passes the event, and you read `event.detail.payload`. That is the one difference in the API.',
       },
       {
-        p: 'A handler can change at any time without the listener being re-attached: the wrapper looks up the current handler when the event arrives.',
+        p: 'A handler can change at any time; the listener is not re-attached.',
       },
     ],
   },
@@ -386,7 +379,7 @@ UiPage({
     title: 'Who owns a field\'s value',
     blocks: [
       {
-        p: 'A field shows what you pass in `value`. When the user types, the component tells you with `onValueSet` and waits for you to pass the new value back. Keep it in a signal:',
+        p: 'A field shows what you pass in `value`. When the user types, `onValueSet` tells you, and the field waits for the new value. Keep it in a signal:',
       },
       {
         code: `const [title, setTitle] = createSignal('');
@@ -395,7 +388,7 @@ UiPage({
   onValueSet={({ value }) => setTitle(value)} />`,
       },
       {
-        p: 'If you only need the value when the form is submitted, add `manageValue` and the component keeps its own state. Other props follow the same naming: `manageSelectedItem`, `manageChecked`, `manageOpened`.',
+        p: 'To read the value only on submit, add `manageValue` and the component keeps its own state. The same goes for `manageSelectedItem`, `manageChecked` and `manageOpened`.',
       },
       {
         code: `<Input label="Short description" value="Printer offline" manageValue />`,
@@ -407,7 +400,7 @@ UiPage({
     title: 'Records and forms',
     blocks: [
       {
-        p: '`RecordProvider` loads one record and shares it with everything inside, so a working form is the provider plus the pieces you want. Change `sysId` and it loads the other record:',
+        p: '`RecordProvider` loads one record and shares it with everything inside. Change `sysId` and it loads the other record:',
       },
       {
         code: `<RecordProvider table="incident" sysId={sysId()}>
@@ -418,7 +411,7 @@ UiPage({
 </RecordProvider>`,
       },
       {
-        p: 'Your own components read the same record with `useRecord()`. Read its properties inside JSX or an effect, where Solid can track them, and only what you read will update:',
+        p: 'Your own components read the record with `useRecord()`. Read its properties in JSX or an effect, and only what you read updates:',
       },
       {
         code: `function SaveHint() {
@@ -431,7 +424,7 @@ UiPage({
 }`,
       },
       {
-        p: 'Records need an instance, so these components cannot run on this site. Their entries below show usage only.',
+        p: 'Records need an instance, so their entries below show usage only.',
       },
     ],
   },
@@ -456,7 +449,7 @@ UiPage({
     title: 'Coming from the React library',
     blocks: [
       {
-        p: 'Component, prop and handler names match `@servicenow/react-components`, so most of a migration is changing the import and deleting React plumbing.',
+        p: 'Component, prop and handler names match `@servicenow/react-components`. Most of a migration is changing the import and deleting React plumbing.',
       },
       {
         list: [
@@ -474,10 +467,12 @@ UiPage({
     title: 'Using Solid 1',
     blocks: [
       {
-        p: 'Apps on Solid 1.9 use the 0.1 line of this library. It has the same components, props and handlers as everything on this site, and it gets fixes but not new features.',
+        p: 'Apps on Solid 1.9 use the 0.1 line: the same components, props and handlers, with fixes but no new features.',
       },
       { code: `pnpm add @semaphore-partners/sn-solid-components@solid-1 solid-js` },
-      { p: 'The setup differs from the Solid 2 steps above in these places:' },
+      {
+        p: 'The setup differs here:',
+      },
       {
         list: [
           'Solid 1 has no `@solidjs/web` package. Import `render` from `solid-js/web`.',
@@ -495,7 +490,7 @@ import App from './app';
 render(() => <App />, document.getElementById('root')!);`,
       },
       {
-        p: 'When you move the app to Solid 2, install the library without the `@solid-1` tag. Your use of these components does not change.',
+        p: 'To move to Solid 2, install the library without the `@solid-1` tag. Your use of the components does not change.',
       },
     ],
   },
