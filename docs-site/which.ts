@@ -10,7 +10,7 @@ export const which: GuideSection = {
   title: 'Two sets of components',
   blocks: [
     {
-      p: 'Both draw the Horizon look. Start with the Solid components, and use the Seismic wrappers for what only the platform\'s elements do. They mix: a bundle holds only what it imports.',
+      p: 'Semaphore\'s `sn-solid-components` holds two sets of components. Both draw the Horizon look. Start with the Solid components, and use the Seismic wrappers for what only the platform\'s elements do. They mix: a bundle holds only what it imports.',
     },
     {
       table: {
@@ -63,7 +63,7 @@ export const measured: GuideSection = {
   title: 'What each costs',
   blocks: [
     {
-      p: 'Solid and React are two ways to write the same screen, and ServiceNow publishes its components for React. What a screen is drawn with matters more than which of the two wrote it: Seismic elements, or plain HTML.',
+      p: 'Solid and React are two ways to write the same screen, and each company publishes for one: ServiceNow for React, Semaphore for Solid. What a screen is drawn with matters more than which of the two wrote it: Seismic elements, or plain HTML.',
     },
     { chart: { title: 'Draw 1,000 buttons', unit: 'Time until they are on screen', suffix: 'ms', groups: four(111, 113, 18, 19) } },
     {

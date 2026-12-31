@@ -113,7 +113,7 @@ style.textContent = tokens + dialog + overlay;
 shadowRoot.prepend(style);`,
       },
       {
-        p: 'Or let the library add them: `adoptSheets(shadowRoot, [tokens, Dialog, Overlay])`, with `adoptSheets` from `/ui/adopted` and the stylesheets from `/ui/adopted/sheets`. `?inline` is Vite\'s way to import a stylesheet as text.',
+        p: 'Or let `sn-solid-components` add them: `adoptSheets(shadowRoot, [tokens, Dialog, Overlay])`, with `adoptSheets` from `/ui/adopted` and the stylesheets from `/ui/adopted/sheets`. `?inline` is Vite\'s way to import a stylesheet as text.',
       },
     ],
   },

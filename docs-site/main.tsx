@@ -15,7 +15,7 @@ const site: Site = {
   id: 'horizon',
   tagline: 'Solid 2 wrappers for Seismic',
   intro: [
-    "Solid 2 wrappers for ServiceNow's Seismic components: typed props, handlers that receive the payload, and records as stores.",
+    "Semaphore's Solid 2 wrappers for ServiceNow's Seismic components: typed props, handlers that receive the payload, and records as stores.",
     "Everything below runs live on the real elements from ServiceNow's published packages. Entries in italics need an instance, so they show usage only.",
   ],
   guide,

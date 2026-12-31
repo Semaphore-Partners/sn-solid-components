@@ -13,7 +13,7 @@ const site: Site = {
   id: 'ui',
   tagline: 'Solid 2 components',
   intro: [
-    "Solid 2 components that mirror ServiceNow's `@servicenow/ui-react`: the same names, markup and stylesheets, on Kobalte and `@servicenow/ui-sdk`.",
+    "Semaphore's Solid 2 components that mirror ServiceNow's `@servicenow/ui-react`: the same names, markup and stylesheets, on Kobalte and `@servicenow/ui-sdk`.",
     'Everything below runs live. Entries in italics need an instance, so they show usage or a preview on sample data.',
   ],
   guide,

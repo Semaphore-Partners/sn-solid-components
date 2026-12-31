@@ -45,7 +45,7 @@ export const guide: GuideSection[] = [
     title: 'Install',
     blocks: [
       {
-        p: 'The library needs Solid 2 and its web renderer, and nothing else. On Solid 1.9, see Using Solid 1 below.',
+        p: '`sn-solid-components` needs Solid 2 and its web renderer, and nothing else. On Solid 1.9, see Using Solid 1 below.',
       },
       {
         code: `pnpm add @semaphore-partners/sn-solid-components solid-js @solidjs/web`,
@@ -63,7 +63,7 @@ export const guide: GuideSection[] = [
         p: '`now-cli` (`@servicenow/cli`) builds, previews and deploys a workspace component. Run it as a dev dependency of the project. The ServiceNow SDK, `now-sdk`, is a different tool, used here only to sign in.',
       },
       {
-        p: 'The starter has the CLI, Solid and this library wired together:',
+        p: 'The starter has the CLI, Solid and `sn-solid-components` wired together:',
       },
       {
         code: `npx degit Semaphore-Partners/sn-solid-components/starter incident-card
@@ -102,7 +102,7 @@ npm run deploy    # build the component and write it to the instance`,
         p: 'The starter already has every piece below.',
       },
       {
-        p: 'Install the library, Solid, and Vite with Solid\'s plugin:',
+        p: 'Install `sn-solid-components`, Solid, and Vite with Solid\'s plugin:',
       },
       {
         code: `npm install @semaphore-partners/sn-solid-components solid-js @solidjs/web
@@ -509,7 +509,7 @@ import App from './app';
 render(() => <App />, document.getElementById('root')!);`,
       },
       {
-        p: 'To move to Solid 2, install the library without the `@solid-1` tag. Your use of the components does not change.',
+        p: 'To move to Solid 2, install `sn-solid-components` without the `@solid-1` tag. Your use of the components does not change.',
       },
     ],
   },
