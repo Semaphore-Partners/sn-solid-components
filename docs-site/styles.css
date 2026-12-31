@@ -27,6 +27,9 @@
   /* Chart series, checked for colour-blind separation on --surface. */
   --series-solid: #2f5fc2;
   --series-react: #b3136c;
+  /* Where each series' gradient ends, at the length of the longest bar. */
+  --series-solid-end: #19a7d8;
+  --series-react-end: #e86aa9;
 
   --tok-comment: #696a70;
   --tok-string: #b3136c;
@@ -62,6 +65,8 @@
   --event: #77b27b;
   --series-solid: #6f93f2;
   --series-react: #e0559a;
+  --series-solid-end: #4fd8ee;
+  --series-react-end: #f7a8cd;
 
   --tok-comment: #9b9ca3;
   --tok-string: #f3a1c9;
@@ -352,6 +357,8 @@ code.short { white-space: nowrap; }
   font-size: var(--size-small);
   line-height: 1.7;
   tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
   font-variant-ligatures: none;
   hanging-punctuation: none;
   color: var(--text);
@@ -500,9 +507,11 @@ body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; bac
 }
 .chart-series { margin-left: 4px; color: var(--text-faint); white-space: nowrap; }
 .chart-track { display: flex; align-items: center; gap: 8px; min-width: 0; padding-right: 5.5em; }
-.chart-bar { flex: none; height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; }
-.chart-bar.solid { background: var(--series-solid); }
-.chart-bar.react { background: var(--series-react); }
+.chart-bar { flex: none; height: 14px; min-width: 2px; border-radius: 0 4px 4px 0; background-repeat: no-repeat; }
+/* Blue into cyan and magenta into pink: the logo's hues. A bar starts on its
+   series colour, which is the one checked for colour-blind separation. */
+.chart-bar.solid { background-color: var(--series-solid); background-image: linear-gradient(90deg in oklch, var(--series-solid), var(--series-solid-end)); }
+.chart-bar.react { background-color: var(--series-react); background-image: linear-gradient(90deg in oklch, var(--series-react), var(--series-react-end)); }
 .chart-value { font-variant-numeric: tabular-nums; white-space: nowrap; margin-right: -5.5em; }
 /* The number for a screen reader, where the bar and its label are hidden. */
 .chart-value-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -515,6 +524,19 @@ body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; bac
   .chart-row { grid-template-columns: 1fr; gap: 2px; padding: 6px 0; }
 }
 @media (forced-colors: active) {
-  .chart-bar { background: CanvasText; forced-color-adjust: none; }
-  .chart-bar.react { background: repeating-linear-gradient(45deg, CanvasText 0 3px, Canvas 3px 6px); border: 1px solid CanvasText; }
+  .chart-bar.solid { background: CanvasText; forced-color-adjust: none; }
+  .chart-bar.react { background: repeating-linear-gradient(45deg, CanvasText 0 3px, Canvas 3px 6px); border: 1px solid CanvasText; forced-color-adjust: none; }
+}
+
+/* ── Corner shapes, where the browser has them ───────────────────────── */
+
+/* Squircles for the surfaces, which read softer at the same size; a bar ends
+   in a point, like the tip of a pen; a name in code has its corners cut. */
+@supports (corner-shape: squircle) {
+  .frame, .chart { border-radius: 20px; corner-shape: squircle; }
+  .pages, .theme-switch, .filter, .nav-toggle { border-radius: 12px; corner-shape: squircle; }
+  .pages a, .theme-switch span, .copy { border-radius: 8px; corner-shape: squircle; }
+  .sidebar li a { border-radius: 0 8px 8px 0; corner-shape: squircle; }
+  .chart-bar { border-radius: 0 7px 7px 0; corner-shape: bevel; }
+  p code, li code, td code, th code { border-radius: 5px; corner-shape: bevel; }
 }

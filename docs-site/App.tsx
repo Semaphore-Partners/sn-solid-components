@@ -143,7 +143,12 @@ const BarChart: Component<{ chart: Chart }> = (props) => {
                     {bar.name} <span class="chart-series">{SERIES[bar.series]}</span>
                   </span>
                   <span class="chart-track" aria-hidden="true">
-                    <span class={`chart-bar ${bar.series}`} style={{ width: `${(bar.value / max) * 100}%` }} />
+                    <span class={`chart-bar ${bar.series}`} style={{
+                        width: `${(bar.value / max) * 100}%`,
+                        // The gradient is as wide as the longest bar, so each bar shows as much of it as it has earned.
+                        'background-size': `${(max / bar.value) * 100}% 100%`,
+                      }}
+                    />
                     <span class="chart-value">{amount(bar.value)}</span>
                   </span>
                   <span class="chart-value-text">{amount(bar.value)}</span>

@@ -80,7 +80,11 @@ import '@semaphore-partners/sn-solid-components/ui/Button.css';`,
       },
       {
         code: `import { render } from '@solidjs/web';
-import { Dialog, DialogContent, DialogTrigger } from '@semaphore-partners/sn-solid-components/ui/adopted/Dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+} from '@semaphore-partners/sn-solid-components/ui/adopted/Dialog';
 import { PortalMountProvider } from '@semaphore-partners/sn-solid-components/ui/unstyled';
 
 const app = document.createElement('div');
@@ -155,13 +159,20 @@ import { createSignal, For, isPending, Loading, Errored, refresh } from 'solid-j
 const form = createGlideForm(() => ({ table: 'incident', sysId: props.sysId }));
 
 const [offset, setOffset] = createSignal(0);
-const list = createGlideList(() => ({ table: 'incident', query: 'active=true', limit: 20, offset: offset() }));
+const list = createGlideList(() => ({
+  table: 'incident',
+  query: 'active=true',
+  limit: 20,
+  offset: offset(),
+}));
 
 <Errored fallback={(error) => <p>Couldn't load: {String(error())}</p>}>
   <Loading fallback="Loading…">
     <h1>{form().data.short_description}</h1>
     <ul class={{ stale: isPending(() => list()) }}>
-      <For each={list().records}>{(record) => <li>{record.fields.number.displayValue}</li>}</For>
+      <For each={list().records}>
+        {(record) => <li>{record.fields.number.displayValue}</li>}
+      </For>
     </ul>
     <button onClick={() => setOffset(offset() + 20)}>Next</button>
     <button onClick={() => refresh(list)}>Refresh</button>
