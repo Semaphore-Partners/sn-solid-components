@@ -130,7 +130,8 @@ const BarChart: Component<{ chart: Chart }> = (props) => {
     <figure class="chart">
       <figcaption>
         <strong>{props.chart.title}</strong>
-        <span>{props.chart.unit}</span>
+        {/* Every measure charted here is a cost. */}
+        <span>{props.chart.unit}. Shorter is better.</span>
       </figcaption>
       <For each={props.chart.groups}>
         {(group) => (
