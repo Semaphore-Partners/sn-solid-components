@@ -23,6 +23,15 @@ same way, so only the layer above them differs.
 
 Both use the same stylesheets and class names.
 
+**The order sheet: Solid and React alone**
+
+| Page | What it is |
+|---|---|
+| `sheet-solid` | A plain table, Solid 2. Each quantity is a signal and each figure a memo. |
+| `sheet-react` | The same table, React 19. Rows and groups memoised, each figure memoised. |
+
+No component library on either side. See [The order sheet](#the-order-sheet).
+
 ## Operations
 
 Modelled on [js-framework-benchmark](https://github.com/krausest/js-framework-benchmark):
@@ -40,6 +49,31 @@ one, which the second family does at 1,000 buttons: run that family larger.
 For the Seismic components it leaves out the drawing they do afterwards, so
 read "to paint" for the first family.
 
+## The order sheet
+
+The pages above mostly draw things. This one changes what is already drawn.
+Each row's total comes from its quantity, its price and the sheet's tax rate;
+each 100 rows have a subtotal; the sheet has a grand total and a count of rows
+over a threshold. So one quantity feeds four figures, three levels deep.
+
+| Operation | What it does |
+|---|---|
+| `cell` | Changes one quantity. |
+| `ticker` | Changes 1,000 quantities one at a time, the page brought up to date after each. |
+| `batch` | Changes the same 1,000 as one change. The control for `ticker`. |
+| `rate` | Changes the tax rate, which every row depends on. |
+
+Read "call" here (`syncMedian` in the result file; "call + layout" in the
+report adds one layout): every page paints within a frame or two, so "to
+paint" hides the difference. The runner keeps its own copy of the sheet and
+fails a run whose page shows a different figure.
+
+Solid's page counts the rows over the threshold a group at a time. Written as
+one memo over every row it re-read the whole sheet on each change, and at
+10,000 rows its `ticker` took 167 ms against React's 63 ms (ten runs). React's
+page could be made to skip more with a hand-built store and a subscription per
+row; it is written as a careful app has it, not as a signals library.
+
 ## Run it
 
 ```sh
@@ -47,12 +81,33 @@ read "to paint" for the first family.
 node bench/build.mjs                                   # one page per implementation
 node bench/run.mjs --impl seismic,solid,react --label local-wrappers
 node bench/run.mjs --impl ui-solid,ui-react --rows 10000 --formRows 1000 --label local-ui
+node bench/run.mjs --impl sheet-solid,sheet-react --rows 10000 --label local-sheet
 node bench/run.mjs --cpu 4 …                           # with the CPU slowed 4x
+node bench/run.mjs --runs 10 --rounds 10 …             # 100 runs a page, the pages taking turns
 node bench/report.mjs bench/results/*.json             # print saved results again
 ```
 
 `run.mjs` writes `bench/results/<label>-<time>.json`. Its other flags are at
-the top of the file.
+the top of the file. `report-html.mjs` draws every result file at the top of
+that folder, and its text is written around the 21 December sets there; later
+sets are kept in a folder named for their date (`results/2026-12-31/`).
+
+`--rounds` opens every page afresh each round and pools the samples, so a
+machine that warms up or is busy for a while slows every page alike. The
+report gives each operation's median and the middle half of its runs.
+
+## Memory
+
+Read five times a round, each after a forced collection, with the buttons
+mounted and again with the list cleared:
+
+- `heap MB` is the JS heap with the buttons mounted, and `heap empty MB` what
+  the page holds before any. The elements themselves are kept outside the JS
+  heap, so this leaves them out.
+- `page MB` is the whole page's memory, elements included
+  (`measureUserAgentSpecificMemory`). Local runs only: it needs the isolation
+  headers `run.mjs`'s server sends.
+- `elements` counts what the buttons put in the page, inside shadow roots too.
 
 ## On an instance
 
@@ -83,6 +138,9 @@ measure records, lists or forms loading from the instance.
   family.
 - Heap is read after a forced collection locally. In a connected browser
   nothing can force one, so the figure includes garbage: do not compare it.
+- ui-react's select is given its five options as child components, and the
+  `/ui` one as an array: each is the way its library asks for them. Much of
+  the form gap between the two is that select.
 
 ## Probes
 

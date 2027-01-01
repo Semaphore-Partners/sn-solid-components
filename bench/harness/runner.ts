@@ -76,18 +76,54 @@ export interface Results {
   where: string;
   userAgent: string;
   when: string;
-  /** JS heap with the list mounted, in MB; Chrome only, and coarse without --enable-precise-memory-info. */
+  /**
+   * JS heap with the list mounted, in MB: the median of five mounts, each read
+   * after a forced collection. Chrome only, and coarse without
+   * --enable-precise-memory-info. It leaves out the elements themselves,
+   * which the browser keeps outside the JS heap.
+   */
   heapWithRowsMb: number | null;
+  /** The same reading with the list cleared: what the page holds before any row. */
+  heapEmptyMb: number | null;
+  /** Each mount's reading with the list mounted, in MB. */
+  heapSamples: number[];
+  /**
+   * The whole page's memory with the list mounted, elements included, in MB.
+   * Only where the page is cross-origin isolated, which run.mjs's server makes it.
+   */
+  pageWithRowsMb: number | null;
+  /** Elements the list put in the page, counting those inside shadow roots. */
+  elements: number;
   scenarios: ScenarioResult[];
 }
 
-const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
-const task = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
-const settle = async () => {
+export const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
+export const task = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+export const settle = async () => {
   await frame();
   await frame();
   await task();
 };
+
+/** Elements under a node, counting those inside shadow roots. */
+function elementsIn(node: ParentNode): number {
+  let count = 0;
+  for (const element of node.querySelectorAll('*')) {
+    count += 1;
+    if (element.shadowRoot) count += elementsIn(element.shadowRoot);
+  }
+  return count;
+}
+
+const HEAP_READINGS = 5;
+const megabytes = (bytes: number) => round(bytes / 1048576);
+/** The JS heap after a forced collection, or null where the browser does not say. */
+function heap(): number | null {
+  const collect = (globalThis as { gc?: unknown }).gc;
+  if (typeof collect === 'function') collect();
+  const memory = (performance as { memory?: { usedJSHeapSize: number } }).memory;
+  return memory ? memory.usedJSHeapSize : null;
+}
 
 /** Text an element has drawn, through its shadow root and those of the elements in it. */
 function drawn(element: Element | undefined): string {
@@ -186,7 +222,7 @@ interface Scenario {
 }
 
 const label = (run: number, mark = '') => (id: number) => `Row ${id}${mark && ` ${mark}${run}`}`;
-async function until(done: () => boolean, timeout = 60000): Promise<number> {
+export async function until(done: () => boolean, timeout = 60000): Promise<number> {
   const start = performance.now();
   for (;;) {
     const at = await frame();
@@ -273,12 +309,12 @@ const formReady = async (driver: Driver, host: HTMLElement, options: Options, _r
 ];
 }
 
-const median = (values: number[]) => {
+export const median = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = sorted.length >> 1;
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 };
-const round = (value: number) => Math.round(value * 10) / 10;
+export const round = (value: number) => Math.round(value * 10) / 10;
 
 async function measure(scenario: Scenario, driver: Driver, host: HTMLElement, options: Options, status: (text: string) => void) {
   const samples: number[] = [];
@@ -309,9 +345,11 @@ async function measure(scenario: Scenario, driver: Driver, host: HTMLElement, op
 
 export function defineBench(driver: Driver, dom: Dom = horizonDom): void {
   const all = scenarios(dom);
-  const listed = async (options: Options) => {
-    driver.clear();
-    await settle();
+  const listed = async (options: Options, clearFirst = true) => {
+    if (clearFirst) {
+      driver.clear();
+      await settle();
+    }
     driver.create(options.rows, (id) => `Row ${id}`);
     await until(() => dom.rows(host).length === options.rows && dom.text(dom.rows(host)[options.rows - 1]).includes(`Row ${options.rows}`));
     await settle();
@@ -369,11 +407,24 @@ export function defineBench(driver: Driver, dom: Dom = horizonDom): void {
           workMedian: round(median(work)),
         });
       }
-      await listed(options);
-      const collect = (globalThis as { gc?: unknown }).gc;
-      if (typeof collect === 'function') collect();
-      const memory = (performance as { memory?: { usedJSHeapSize: number } }).memory;
-      const heapWithRowsMb = memory ? round(memory.usedJSHeapSize / 1048576) : null;
+      const empty: number[] = [];
+      const withRows: number[] = [];
+      for (let reading = 0; reading < HEAP_READINGS; reading += 1) {
+        driver.clear();
+        await settle();
+        const before = heap();
+        await listed(options, false);
+        const after = heap();
+        if (before !== null && after !== null) {
+          empty.push(megabytes(before));
+          withRows.push(megabytes(after));
+        }
+      }
+      const heapWithRowsMb = withRows.length ? round(median(withRows)) : null;
+      const heapEmptyMb = empty.length ? round(median(empty)) : null;
+      const elements = elementsIn(host);
+      const measureMemory = (performance as { measureUserAgentSpecificMemory?: () => Promise<{ bytes: number }> }).measureUserAgentSpecificMemory;
+      const pageWithRowsMb = measureMemory && crossOriginIsolated ? megabytes((await measureMemory.call(performance)).bytes) : null;
       driver.clear();
       await settle();
       const results: Results = {
@@ -384,12 +435,16 @@ export function defineBench(driver: Driver, dom: Dom = horizonDom): void {
         userAgent: navigator.userAgent,
         when: new Date().toISOString(),
         heapWithRowsMb,
+        heapEmptyMb,
+        heapSamples: withRows,
+        pageWithRowsMb,
+        elements,
         scenarios,
       };
       status.textContent = 'done';
       output.textContent =
         scenarios.map((s) => `${s.name.padEnd(14)} median ${String(s.median).padStart(8)} ms   (min ${s.min}, max ${s.max}; call + layout ${s.workMedian})`).join('\n') +
-        `\nheap with rows  ${heapWithRowsMb ?? 'n/a'} MB`;
+        `\nheap with rows  ${heapWithRowsMb ?? 'n/a'} MB (empty ${heapEmptyMb ?? 'n/a'}), page ${pageWithRowsMb ?? 'n/a'} MB, ${elements} elements`;
       (window as unknown as { __benchResults?: Results }).__benchResults = results;
       return results;
     } catch (error) {
