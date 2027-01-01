@@ -5,6 +5,7 @@
  */
 import type { GuideSection } from './guide';
 import { measured, which } from './which';
+import { setup } from './setup';
 
 export const guide: GuideSection[] = [
   which,
@@ -34,6 +35,7 @@ import { NowForm } from '@semaphore-partners/sn-solid-components/ui/NowForm';`,
       },
     ],
   },
+  ...setup('ui'),
   {
     id: 'unstyled',
     title: 'Styled and unstyled',
