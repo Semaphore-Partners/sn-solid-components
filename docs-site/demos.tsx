@@ -247,7 +247,11 @@ const forms: Demo[] = [
     id: 'radio-buttons', title: 'RadioButtons', tag: 'now-radio-buttons',
     code: `<RadioButtons name="priority" label="Priority" layout="horizontal"
   value="p2" manageValue
-  options={[{ id: 'p1', label: '1 - High' }, { id: 'p2', label: '2 - Medium' }, { id: 'p3', label: '3 - Low' }]}
+  options={[
+    { id: 'p1', label: '1 - High' },
+    { id: 'p2', label: '2 - Medium' },
+    { id: 'p3', label: '3 - Low' },
+  ]}
   onValueSet={({ name, value }) => …} />`,
     render: (log) => (
       <RadioButtons name="priority" label="Priority" layout="horizontal"
@@ -434,8 +438,11 @@ const display: Demo[] = [
   content="Adjust your filters and try again." illustration="no-search-results" />`,
     note: 'heading is a required object — a bare string throws inside the element.',
     render: () => (
-      <TemplateMessage heading={{ label: 'No records found', level: '3' }}
-        content="Adjust your filters and try again." illustration="no-search-results" />
+      // The element fills its container and centres in it, so it needs one with a height.
+      <div class="fill" style={{ height: '200px' }}>
+        <TemplateMessage heading={{ label: 'No records found', level: '3' }}
+          content="Adjust your filters and try again." illustration="no-search-results" />
+      </div>
     ),
   },
   {
@@ -502,7 +509,10 @@ const feedback: Demo[] = [
     code: `const [opened, setOpened] = createSignal(false);
 <Modal opened={opened()} headerLabel="Confirm change" size="sm"
   content="Apply this change to the record?"
-  footerActions={[{ label: 'Cancel', variant: 'secondary' }, { label: 'Apply', variant: 'primary' }]}
+  footerActions={[
+    { label: 'Cancel', variant: 'secondary' },
+    { label: 'Apply', variant: 'primary' },
+  ]}
   onFooterActionClicked={({ action }) => setOpened(false)}
   onOpenedSet={({ value }) => setOpened(value)} />`,
     render: (log) => <ModalDemo log={log} />,
@@ -537,7 +547,9 @@ const structure: Demo[] = [
   {
     id: 'accordion', title: 'Accordion', tag: 'now-accordion + now-accordion-item',
     code: `<Accordion headingLevel="3">
-  <AccordionItem header="Section one" expanded onExpandedSet={({ value }) => …}>…</AccordionItem>
+  <AccordionItem header="Section one" expanded onExpandedSet={({ value }) => …}>
+    …
+  </AccordionItem>
   <AccordionItem header="Section two">…</AccordionItem>
 </Accordion>`,
     render: (log) => (
@@ -555,7 +567,12 @@ const structure: Demo[] = [
   },
   {
     id: 'breadcrumbs', title: 'Breadcrumbs', tag: 'now-breadcrumbs',
-    code: `<Breadcrumbs items={[{ label: 'Home', href: '#' }, { label: 'Incidents', href: '#' }, { label: 'INC0010023' }]}
+    code: `<Breadcrumbs
+  items={[
+    { label: 'Home', href: '#' },
+    { label: 'Incidents', href: '#' },
+    { label: 'INC0010023' },
+  ]}
   onItemClicked={(item) => …} />`,
     render: (log) => (
       <Breadcrumbs items={[{ label: 'Home', href: '#breadcrumbs' }, { label: 'Incidents', href: '#breadcrumbs' }, { label: 'INC0010023' }]}
@@ -647,10 +664,10 @@ const sampleData: Demo[] = [
 ];
 
 const USERS = [
-  { id: 'abel.tuter',           label: 'Abel Tuter',           sublabel: 'Service Desk' },
-  { id: 'beth.anglin',          label: 'Beth Anglin',          sublabel: 'Network Operations' },
+  { id: 'abel.tuter', label: 'Abel Tuter', sublabel: 'Service Desk' },
+  { id: 'beth.anglin', label: 'Beth Anglin', sublabel: 'Network Operations' },
   { id: 'charlie.whitherspoon', label: 'Charlie Whitherspoon', sublabel: 'Field Services' },
-  { id: 'don.goodliffe',        label: 'Don Goodliffe',        sublabel: 'Database Administration' },
+  { id: 'don.goodliffe', label: 'Don Goodliffe', sublabel: 'Database Administration' },
 ];
 
 const RECORD_ACTIONS = [

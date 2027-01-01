@@ -259,7 +259,9 @@ const actions: Demo[] = [
       <DropdownMenuItem variant="negative" onSelect={remove}>Delete</DropdownMenuItem>
     </DropdownMenuGroup>
     <DropdownMenuSeparator />
-    <DropdownMenuCheckboxItem checked={watching()} onChange={setWatching}>Watch</DropdownMenuCheckboxItem>
+    <DropdownMenuCheckboxItem checked={watching()} onChange={setWatching}>
+      Watch
+    </DropdownMenuCheckboxItem>
     <DropdownMenuRadioGroup value={view()} onChange={setView}>
       <DropdownMenuRadioItem value="list">List</DropdownMenuRadioItem>
       <DropdownMenuRadioItem value="board">Board</DropdownMenuRadioItem>
@@ -413,7 +415,12 @@ const inputs: Demo[] = [
   },
   {
     id: 'radio-group', title: 'RadioGroup', tag: 'ui/RadioGroup',
-    code: `<RadioGroup defaultValue="2" orientation="horizontal" aria-label="Priority" onChange={(value) => …}>
+    code: `<RadioGroup
+  defaultValue="2"
+  orientation="horizontal"
+  aria-label="Priority"
+  onChange={(value) => …}
+>
   <RadioGroupItem value="1" label="Critical" />
   <RadioGroupItem value="2" label="High" />
   <RadioGroupItem value="3" label="Moderate" disabled />
@@ -449,8 +456,14 @@ const inputs: Demo[] = [
   placeholder="Category"
   options={[
     { value: 'none', label: 'None' },
-    { label: 'Hardware', options: [{ value: 'laptop', label: 'Laptop' }, { value: 'phone', label: 'Phone' }] },
-    { label: 'Software', options: [{ value: 'email', label: 'Email' }, { value: 'vpn', label: 'VPN' }] },
+    {
+      label: 'Hardware',
+      options: [{ value: 'laptop', label: 'Laptop' }, { value: 'phone', label: 'Phone' }],
+    },
+    {
+      label: 'Software',
+      options: [{ value: 'email', label: 'Email' }, { value: 'vpn', label: 'VPN' }],
+    },
   ]}
 >
   …
@@ -931,7 +944,9 @@ const overlays: Demo[] = [
     </AlertDialogHeader>
     <AlertDialogFooter>
       <AlertDialogCancel as={Button} variant="secondary">Cancel</AlertDialogCancel>
-      <AlertDialogAction as={Button} variant="negative" onClick={remove}>Delete</AlertDialogAction>
+      <AlertDialogAction as={Button} variant="negative" onClick={remove}>
+        Delete
+      </AlertDialogAction>
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>`,
@@ -1209,7 +1224,11 @@ const records: Demo[] = [
     properties: {
       number: { type: 'string', title: 'Number', readOnly: true },
       short_description: { type: 'string', title: 'Short description' },
-      state: { type: 'string', title: 'State', oneOf: [{ const: '1', title: 'New' }, { const: '2', title: 'In progress' }] },
+      state: {
+        type: 'string',
+        title: 'State',
+        oneOf: [{ const: '1', title: 'New' }, { const: '2', title: 'In progress' }],
+      },
       urgency: { type: 'string', title: 'Urgency', enum: ['High', 'Medium', 'Low'] },
       opened_at: { type: 'string', title: 'Opened', format: 'date-time' },
       active: { type: 'boolean', title: 'Active' },
@@ -1245,7 +1264,9 @@ const records: Demo[] = [
   <NowField name="description" label="What happened" rows={8} />
   <NowField
     name="priority"
-    render={(field) => <PriorityPicker value={field.value} onChange={field.setValue} errors={field.errors} />}
+    render={(field) => (
+      <PriorityPicker value={field.value} onChange={field.setValue} errors={field.errors} />
+    )}
   />
 </NowForm>`,
   },
@@ -1317,8 +1338,11 @@ const records: Demo[] = [
   {
     id: 'record-states', title: 'Loading and failure', tag: 'ui/NowList', hasEvents: false,
     note: 'The first load, pending and failed: one pretend instance never answers and another always refuses. `errorMessage` replaces the failure text, and `preventDefault()` in `onError` hides the component\'s own.',
-    code: `<NowList table="incident" defaultLimit={5} />          {/* an outline of five rows until the first page arrives */}
-<NowForm table="incident" sysId={sysId} />              {/* an outline of fields */}
+    code: `{/* An outline of five rows until the first page arrives. */}
+<NowList table="incident" defaultLimit={5} />
+
+{/* An outline of fields. */}
+<NowForm table="incident" sysId={sysId} />
 
 <NowList
   table="incident"
@@ -1370,7 +1394,12 @@ const records: Demo[] = [
     id: 'create-glide-list', title: 'createGlideList', tag: 'ui/createGlideList',
     note: 'One page of a table\'s list as data: rows, columns, the total and the order applied. The total is what this user may see: a query business rule filters rows without saying so.',
     code: `const [offset, setOffset] = createSignal(0);
-const list = createGlideList(() => ({ table: 'incident', query: 'active=true', limit: 20, offset: offset() }));
+const list = createGlideList(() => ({
+  table: 'incident',
+  query: 'active=true',
+  limit: 20,
+  offset: offset(),
+}));
 
 <Loading fallback="Loading…">
   <ul class={{ stale: isPending(() => list()) }}>
@@ -1394,7 +1423,10 @@ const list = createGlideList(() => ({ table: 'incident', query: 'active=true', l
     note: 'Deletes a record. `remove` resolves with the messages the instance sent, and rejects with the failure after putting it in `error()`.',
     code: `const record = createGlideDelete(() => ({ table: 'incident', sysId: props.sysId }));
 
-<button disabled={record.status() === 'deleting'} onClick={() => record.remove().then(props.onDeleted)}>
+<button
+  disabled={record.status() === 'deleting'}
+  onClick={() => record.remove().then(props.onDeleted)}
+>
   Delete
 </button>`,
   },

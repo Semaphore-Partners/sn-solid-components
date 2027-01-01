@@ -36,7 +36,8 @@ export const which: GuideSection = {
 
 /*
  * Medians of ten runs from bench/results (21 December 2026): local-all for
- * 1,000 buttons and 100 form rows, local-ui for ten times that. Times are
+ * 1,000 buttons and 100 form rows, local-ui for ten times that. The closing
+ * paragraph's figures are from demo5-wrappers (an instance) and local-all-cpu4. Times are
  * "to paint"; script is each page's built, minified size.
  */
 const four = (wrappers: number, reactWrappers: number, ui: number, uiReact: number) => [
@@ -81,7 +82,7 @@ export const measured: GuideSection = {
     { chart: { title: 'Draw 10,000 buttons', unit: 'Time until they are on screen', suffix: 'ms', groups: html(50, 126) } },
     { chart: { title: 'Draw a form of 1,000 rows', unit: 'Time until they are on screen', suffix: 'ms', groups: html(132, 496) } },
     {
-      p: 'Medians of ten runs in headless Chrome on one laptop, from `bench/` in the repository. Anything reaches the screen on a frame, and frames are about 17 ms apart, so 18 ms and 19 ms are the same result. Read the bars as ratios, not as times your app will see.',
+      p: 'Each bar is the median of ten runs in Chrome. The gaps are not one machine\'s accident: the Seismic figures came out the same on a ServiceNow instance (112 ms and 117 ms for 1,000 buttons), and with the CPU slowed four times the gap grew, to 549 ms on Seismic elements against 24 ms as plain HTML. Anything reaches the screen on a frame, and frames are about 17 ms apart, so 18 ms and 19 ms are the same result. `bench/README.md` in the repository has the commands to run it on your own machine.',
     },
   ],
 };
