@@ -34,9 +34,11 @@
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       })();
     </script>
+    <!-- Nothing is drawn until the page has built itself, so the fade from the
+         other page (styles.css) ends on this one and not on a blank sheet. -->
+    <script type="module" blocking="render" src="/ui-main.tsx"></script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/ui-main.tsx"></script>
   </body>
 </html>

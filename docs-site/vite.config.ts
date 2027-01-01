@@ -124,6 +124,23 @@ function illustrationAssets(): Plugin {
   };
 }
 
+/**
+ * Each page's script holds the browser from drawing until the page has built
+ * itself (`blocking="render"` in the HTML), so that the fade from the other
+ * page ends on a built page. The build writes the script tag afresh without
+ * the attribute, so it is put back.
+ */
+function blockingEntry(): Plugin {
+  return {
+    name: 'docs-blocking-entry',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => html.replace(/<script type="module"(?! blocking)/g, '<script type="module" blocking="render"'),
+    },
+  };
+}
+
 export default defineConfig(({ command }) => ({
   root: docsDir,
   // GitHub Pages serves the site under /<repo>/; the workflow sets DOCS_BASE.
@@ -144,7 +161,7 @@ export default defineConfig(({ command }) => ({
   // Solid packages /ui is built on (Kobalte and its primitives ship JSX under
   // the `solid` condition). The seismic packages' snabbdom JSX belongs to
   // seismic().
-  plugins: [seismic(), solid({ exclude: /@servicenow[+/]/ }), illustrationAssets()],
+  plugins: [seismic(), solid({ exclude: /@servicenow[+/]/ }), illustrationAssets(), blockingEntry()],
   define: {
     /*
      * The seismic packages assume a bundler that shims node globals. They read
