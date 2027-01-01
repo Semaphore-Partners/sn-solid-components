@@ -28,7 +28,7 @@ wrappers. An app can use both: a bundle holds only what it imports.
 | What is on the page | Plain HTML that Solid owns | ServiceNow's `now-*` custom elements, each in its own shadow root |
 | Where it runs | Anywhere Solid does; a form or list reaches the instance over REST | The basic components anywhere the elements are loaded; the record components only on an instance |
 | Drawing 1,000 buttons | On screen in the next frame, about 18 ms | About 110 ms, seven frames. The wrappers are 3 ms of it; the rest is each element drawing itself after your code has finished |
-| Script for a page of buttons, inputs, selects and checkboxes | 189 kB minified, Solid included | 1.6 MB minified. The wrappers are 50 kB of it; the rest is the elements |
+| Script for a page of buttons, inputs, selects and checkboxes | 190 kB minified, Solid included | 1.6 MB minified. The wrappers are 50 kB of it; the rest is the elements |
 | Theme | Horizon's default, light and dark; override the `--ds-*` properties to change it | Follows the instance's theme, customised or not |
 | Forms | Fields, validation, choices, references, save, delete and UI actions | The platform's own form: all of that plus UI policies, related lists, the activity stream and attachments |
 | Styling | Yours to restyle, or use unstyled | ServiceNow's, behind shadow roots |
@@ -41,8 +41,9 @@ Reach for the wrappers when a screen needs what only the platform's form does
 customised instance theme, or when it should match the workspace around it
 exactly and change with it on each upgrade.
 
-The two measured rows are medians of ten runs in headless Chrome on one laptop
-(21 December 2026), from the benchmark in `bench/`; `pnpm bench` runs it again.
+The two measured rows are medians of 100 runs in headless Chrome on one laptop
+(31 December 2026), the pages taking turns, from the benchmark in `bench/`;
+`pnpm bench` runs it again.
 They show what a screen with many controls costs to put up: read them as a
 ratio, not as times your app will see. `bench/README.md` says what each
 operation is and how to read "to paint" against "call + layout".

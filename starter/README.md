@@ -38,4 +38,4 @@ and 24; `deploy` was run against an Australia instance. TypeScript stays on 5:
 the CLI's type checker fails with 6.
 
 The guide has the reasoning behind each piece:
-<https://semaphore-partners.github.io/sn-solid-components/#workspace>
+<https://semaphore-partners.github.io/sn-solid-components/seismic.html#workspace>

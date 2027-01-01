@@ -152,61 +152,101 @@ code.short { white-space: nowrap; }
 .brand p { margin: 0; font-size: var(--size-small); line-height: 1.4; color: var(--text-faint); }
 
 /* The switch between the site's two pages. */
-.pages {
-  display: flex;
-  gap: 4px;
-  margin: 0 0 12px;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--sunken);
-}
-.pages a {
-  flex: 1;
-  padding: 5px 8px;
-  border-radius: 5px;
-  font-size: var(--size-small);
-  font-weight: 500;
-  text-align: center;
-  text-decoration: none;
-  color: var(--text-soft);
-}
-.pages a:hover { color: var(--text); }
-.pages a[aria-current='page'] {
-  background: var(--surface);
-  color: var(--accent);
-  box-shadow: 0 0 0 1px var(--line);
-}
-
-.theme-switch {
+/*
+ * The two switches: a track, and a thumb that slides to the choice, or to the
+ * option under the pointer. --at is the thumb's column, counted from 0 and
+ * set inline.
+ */
+.track {
+  --ease: 260ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   margin: 0;
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--sunken);
 }
+.pages { margin-bottom: 12px; }
+/* Every option names its column: the thumb takes the first cell, and an
+   option placed automatically would step past it. */
+.track > :nth-child(1 of a, label) { grid-area: 1 / 1; }
+.track > :nth-child(2 of a, label) { grid-area: 1 / 2; }
+.track > :nth-child(3 of a, label) { grid-area: 1 / 3; }
+/* A cell of the track's own grid, so it is one column wide exactly. */
+.track .thumb {
+  grid-area: 1 / 1;
+  border-radius: 5px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.08);
+  transform: translateX(calc(var(--at, 0) * 100%));
+  transition: transform var(--ease);
+}
+.track a, .track label { position: relative; z-index: 1; }
+.track a, .theme-switch span {
+  display: block;
+  padding: 5px 8px;
+  font-size: var(--size-small);
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text-soft);
+  transition: color 160ms linear;
+}
+
+/* Pointing at an option moves the thumb there, after the moment it takes to
+   mean it, so a click chooses where the thumb already is. Nothing else
+   changes until the click: the theme does not preview. */
+.track:has(> :nth-child(1 of a, label):hover) { --at: 0 !important; }
+.track:has(> :nth-child(2 of a, label):hover) { --at: 1 !important; }
+.track:has(> :nth-child(3 of a, label):hover) { --at: 2 !important; }
+.track:has(> :is(a, label):hover) .thumb { transition-delay: 90ms; }
+
+/* The thumb's option is in full colour, and the one it has left goes quiet. */
+.pages a[aria-current='page'], .pages a:hover { color: var(--accent); }
+.pages:has(a:hover) a[aria-current='page']:not(:hover) { color: var(--text-soft); }
+.pages a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 5px; }
+
 .theme-switch legend {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
 }
-.theme-switch label { position: relative; cursor: pointer; }
+.theme-switch label { cursor: pointer; }
 .theme-switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.theme-switch span {
-  display: block;
-  padding: 4px 0;
-  border-radius: 5px;
-  text-align: center;
-  font-size: var(--size-small);
-  color: var(--text-soft);
+.theme-switch input:checked + span, .theme-switch label:hover span { color: var(--text); }
+.theme-switch:has(label:hover) label:not(:hover) input:checked + span { color: var(--text-soft); }
+.theme-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 5px; }
+
+/*
+ * A change of theme fades the whole picture (theme.ts). The theme switch is
+ * left out of that picture and shown live, so its thumb slides through the
+ * fade instead of dissolving in place.
+ */
+.theme-switch { view-transition-name: theme-switch; }
+:root.theme-fade::view-transition-old(root),
+:root.theme-fade::view-transition-new(root) {
+  animation-duration: 420ms;
+  animation-timing-function: ease;
 }
-.theme-switch input:checked + span {
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 500;
-  box-shadow: 0 0 0 1px var(--line);
+::view-transition-old(theme-switch) { display: none; }
+::view-transition-new(theme-switch) { animation: none; }
+
+/*
+ * The two pages are two documents. Going from one to the other fades between
+ * them, and the page switch's thumb, named on both, slides across.
+ */
+.pages .thumb { view-transition-name: pages-thumb; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
 }
-.theme-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+::view-transition-group(pages-thumb) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .track .thumb, .track a, .theme-switch span { transition: none; }
+}
 
 .nav-toggle { display: none; }
 
@@ -250,6 +290,20 @@ code.short { white-space: nowrap; }
   color: var(--text);
   font-weight: 500;
 }
+
+/*
+ * Anything that changes state eases into it: the section the page has
+ * reached, a link or button under the pointer, the search box taking focus.
+ * Short, so following the page down its sections never lags behind it.
+ */
+.sidebar li a, .copy, .filter, .nav-toggle, .repo-link {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+.filter:focus-visible { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+@media (prefers-reduced-motion: reduce) {
+  .sidebar li a, .copy, .filter, .nav-toggle, .repo-link { transition: none; }
+}
+
 .nav-empty { padding: 0 10px; font-size: 0.875rem; color: var(--text-faint); }
 
 /* ── Content ─────────────────────────────────────────────────────────── */
@@ -379,6 +433,7 @@ code.short { white-space: nowrap; }
   cursor: pointer;
 }
 .copy:hover { color: var(--text); border-color: var(--text-faint); }
+.copy[data-copied] { color: var(--accent); border-color: var(--accent); background: var(--accent-wash); }
 
 .tok-comment { color: var(--tok-comment); font-style: italic; }
 .tok-string { color: var(--tok-string); }
@@ -432,8 +487,24 @@ code.short { white-space: nowrap; }
     font-size: 0.875rem;
     cursor: pointer;
   }
-  .sidebar nav { display: none; overflow: visible; padding-bottom: 8px; }
-  .sidebar nav.open { display: block; }
+  /* The menu opens by fading down into place, and closes the same way back. */
+  .sidebar nav {
+    display: none;
+    overflow: visible;
+    padding-bottom: 8px;
+    opacity: 0;
+    translate: 0 -6px;
+    transition: opacity 180ms ease, translate 180ms ease, display 180ms allow-discrete;
+  }
+  .sidebar nav.open {
+    display: block;
+    opacity: 1;
+    translate: 0;
+    @starting-style { opacity: 0; translate: 0 -6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar nav { transition: none; }
+  }
   .content { padding: 32px 16px 80px; }
   .intro h1 { font-size: 1.875rem; }
   .intro p { font-size: 1.125rem; }
@@ -535,7 +606,7 @@ body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; bac
 @supports (corner-shape: squircle) {
   .frame, .chart { border-radius: 20px; corner-shape: squircle; }
   .pages, .theme-switch, .filter, .nav-toggle { border-radius: 12px; corner-shape: squircle; }
-  .pages a, .theme-switch span, .copy { border-radius: 8px; corner-shape: squircle; }
+  .track .thumb, .copy { border-radius: 8px; corner-shape: squircle; }
   .sidebar li a { border-radius: 0 8px 8px 0; corner-shape: squircle; }
   .chart-bar { border-radius: 0 7px 7px 0; corner-shape: bevel; }
   p code, li code, td code, th code { border-radius: 5px; corner-shape: bevel; }

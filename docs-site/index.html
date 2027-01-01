@@ -20,7 +20,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <script>
       // The guide to the Seismic wrappers was on this page; send its links on.
-      if (/^#(cli|workspace|setup|handlers|values|records|solid-rules|solid-1)$/.test(location.hash)) {
+      if (/^#(handlers|values|records|solid-rules|solid-1)$/.test(location.hash)) {
         location.replace('./seismic.html' + location.hash);
       }
     </script>
@@ -34,9 +34,11 @@
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       })();
     </script>
+    <!-- Nothing is drawn until the page has built itself, so the fade from the
+         other page (styles.css) ends on this one and not on a blank sheet. -->
+    <script type="module" blocking="render" src="/ui-main.tsx"></script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/ui-main.tsx"></script>
   </body>
 </html>

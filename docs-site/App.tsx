@@ -57,7 +57,7 @@ const CodeBlock: Component<{ code: string }> = (props) => {
   };
   return (
     <div class="code">
-      <button type="button" class="copy" onClick={copy} aria-live="polite">
+      <button type="button" class="copy" data-copied={copied() ? '' : undefined} onClick={copy} aria-live="polite">
         {copied() ? 'Copied' : 'Copy'}
       </button>
       <pre tabindex="0">
@@ -234,7 +234,7 @@ const GuideArticle: Component<{ section: GuideSection }> = (props) => (
 );
 
 const ThemeSwitch: Component = () => (
-  <fieldset class="theme-switch">
+  <fieldset class="theme-switch track" style={{ '--at': THEMES.findIndex((t) => t.value === preference()) }}>
     <legend>Theme</legend>
     <For each={THEMES}>
       {(t) => (
@@ -250,6 +250,7 @@ const ThemeSwitch: Component = () => (
         </label>
       )}
     </For>
+    <span class="thumb" aria-hidden="true" />
   </fieldset>
 );
 
@@ -317,7 +318,12 @@ export const App: Component<{ site: Site }> = (props) => {
             </svg>
           </a>
         </div>
-        <div class="pages" role="navigation" aria-label="Libraries">
+        <div
+          class="pages track"
+          role="navigation"
+          aria-label="Libraries"
+          style={{ '--at': PAGES.findIndex((page) => page.id === siteId) }}
+        >
           <For each={PAGES}>
             {(page) => (
               <a href={page.href} title={page.title} aria-current={page.id === siteId ? 'page' : undefined}>
@@ -325,6 +331,7 @@ export const App: Component<{ site: Site }> = (props) => {
               </a>
             )}
           </For>
+          <span class="thumb" aria-hidden="true" />
         </div>
         <ThemeSwitch />
         <button

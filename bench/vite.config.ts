@@ -14,7 +14,8 @@ const benchDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(benchDir, '..');
 export const IMPLEMENTATIONS = ['seismic', 'solid', 'react', 'ui-solid', 'ui-react'];
 // bench/probe is built the same way, by bench/probe.mjs; it is not one of the timed pages.
-const PAGES = [...IMPLEMENTATIONS, 'probe'];
+// The sheet pages are the cascade benchmark (harness/sheet.ts): a job of their own, not a sixth and seventh way to do the others'.
+const PAGES = [...IMPLEMENTATIONS, 'sheet-solid', 'sheet-react', 'probe'];
 const implementation = process.env.BENCH_IMPL ?? 'solid';
 if (!PAGES.includes(implementation)) throw new Error(`BENCH_IMPL must be one of ${PAGES.join(', ')}`);
 const read = (file: string) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -61,7 +62,7 @@ export default defineConfig(async (env) => {
     .flat(Infinity as 1)
     .filter((plugin: PluginOption) => {
       const name = (plugin as Plugin | null)?.name ?? '';
-      return name && !name.includes('solid') && name !== 'docs-illustration-assets';
+      return name && !name.includes('solid') && name !== 'docs-illustration-assets' && name !== 'docs-blocking-entry';
     });
   // Resolve every Horizon package from the repo root, whoever imports it.
   const horizon = fs
